@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmstead</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game">
+    <!-- Header -->
+    <header id="header">
+      <h1>Farmstead</h1>
+      <div id="clock"></div>
+    </header>
+
+    <!-- Main farm layout -->
+    <main id="farm">
+      <!-- Left: Crops area -->
+      <section id="crops-area">
+        <h2>Crops</h2>
+        <div id="crop-grid">
+          <!-- 8 soil patches rendered by crops.js -->
+        </div>
+      </section>
+
+      <!-- Right: Barn + Grazing -->
+      <aside id="right-side">
+        <section id="barn-area">
+          <h2>Barn</h2>
+          <div id="barn-content">
+            <div class="barn-graphic">🏠</div>
+          </div>
+        </section>
+        <section id="grazing-area">
+          <h2>Grazing Fields</h2>
+          <div id="grazing-content">
+            <div class="grazing-graphic">🌳🐄🌳</div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom toolbar -->
+    <nav id="toolbar">
+      <button class="toolbar-btn" id="btn-inventory">📦 Inventory</button>
+      <button class="toolbar-btn" id="btn-journal">📖 Journal</button>
+      <button class="toolbar-btn" id="btn-settings">⚙️ Settings</button>
+    </nav>
+  </div>
+
+  <!-- Task creation modal -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal">
+      <h3 id="modal-title">Plant a New Task</h3>
+      <form id="task-form">
+        <label for="task-title">Task Title</label>
+        <input type="text" id="task-title" placeholder="What needs doing?" required>
+
+        <label for="task-desc">Description</label>
+        <textarea id="task-desc" rows="3" placeholder="Details about this task..."></textarea>
+
+        <label for="task-timeframe">Timeframe</label>
+        <select id="task-timeframe">
+          <option value="3600000">1 hour</option>
+          <option value="14400000">4 hours</option>
+          <option value="86400000" selected>1 day</option>
+          <option value="259200000">3 days</option>
+          <option value="604800000">1 week</option>
+        </select>
+
+        <label for="task-note">Note (optional)</label>
+        <textarea id="task-note" rows="2" placeholder="Any extra notes..."></textarea>
+
+        <input type="hidden" id="task-patch-id" value="">
+
+        <div class="modal-buttons">
+          <button type="button" id="btn-cancel" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">🌱 Plant</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Crop detail tooltip -->
+  <div id="crop-tooltip" class="hidden">
+    <h4 id="tooltip-title"></h4>
+    <p id="tooltip-desc"></p>
+    <p id="tooltip-time"></p>
+    <p id="tooltip-note"></p>
+    <div class="tooltip-buttons">
+      <button id="btn-harvest" class="btn-primary hidden">🌾 Harvest</button>
+      <button id="btn-uproot" class="btn-secondary">🗑️ Uproot</button>
+      <button id="btn-close-tooltip" class="btn-secondary">Close</button>
+    </div>
+  </div>
+
+  <!-- Coming soon toast -->
+  <div id="toast" class="hidden">
+    <p id="toast-message"></p>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/crops.js"></script>
+  <script src="js/barn.js"></script>
+  <script src="js/grazing.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

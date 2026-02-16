@@ -1,0 +1,515 @@
+/* ===== Color Palette ===== */
+:root {
+  --bg-sky: #87CEEB;
+  --bg-grass: #4a7c2e;
+  --bg-dirt: #8B6914;
+  --soil-dark: #5c3d11;
+  --soil-light: #7a5a2e;
+  --barn-red: #8B2500;
+  --barn-roof: #5c1a00;
+  --wood: #DEB887;
+  --text-light: #fff;
+  --text-dark: #2c1810;
+  --ui-bg: #2c1810;
+  --ui-border: #5c3d11;
+  --modal-bg: #f5e6c8;
+  --btn-primary: #4a7c2e;
+  --btn-primary-hover: #3a6220;
+  --btn-secondary: #8B6914;
+  --btn-secondary-hover: #705510;
+  --danger: #c0392b;
+  --gold: #f0c040;
+  --pixel-border: 3px;
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Press Start 2P', monospace;
+  background: var(--bg-sky);
+  color: var(--text-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+  image-rendering: pixelated;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* ===== Game Container ===== */
+#game {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+}
+
+/* ===== Header ===== */
+#header {
+  background: var(--ui-bg);
+  color: var(--gold);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  border-bottom: var(--pixel-border) solid var(--ui-border);
+}
+
+#header h1 {
+  font-size: 16px;
+  text-shadow: 2px 2px 0 #000;
+}
+
+#clock {
+  font-size: 9px;
+  color: var(--text-light);
+}
+
+/* ===== Main Farm Layout ===== */
+#farm {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  gap: 0;
+  background: var(--bg-grass);
+  background-image:
+    radial-gradient(circle, #5a8c3a 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* ===== Crops Area (Left) ===== */
+#crops-area {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#crops-area h2 {
+  color: var(--text-light);
+  font-size: 12px;
+  text-shadow: 1px 1px 0 #000;
+  text-align: center;
+}
+
+#crop-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 10px;
+  flex: 1;
+  align-content: center;
+}
+
+/* ===== Soil Patch ===== */
+.soil-patch {
+  background: var(--soil-dark);
+  border: var(--pixel-border) solid var(--soil-light);
+  border-radius: 4px;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  position: relative;
+  min-height: 80px;
+  font-size: 32px;
+}
+
+.soil-patch::before {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 10%;
+  width: 80%;
+  height: 3px;
+  background: var(--soil-light);
+  opacity: 0.5;
+}
+
+.soil-patch:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.soil-patch.empty::after {
+  content: '+';
+  font-size: 24px;
+  color: var(--soil-light);
+  opacity: 0.5;
+}
+
+.soil-patch.planted {
+  background: var(--soil-dark);
+}
+
+/* Growth stages */
+.soil-patch .crop-sprite {
+  font-size: 36px;
+  animation: sprout 0.3s ease-out;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes sprout {
+  from {
+    transform: scale(0) translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Growing animation — gentle sway */
+.soil-patch.growing .crop-sprite {
+  animation: sway 2s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(3deg); }
+  75% { transform: rotate(-3deg); }
+}
+
+/* Ready to harvest — bounce */
+.soil-patch.ready .crop-sprite {
+  animation: bounce 0.6s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.soil-patch.ready {
+  box-shadow: 0 0 8px 2px var(--gold);
+}
+
+/* Overdue / wilted */
+.soil-patch.overdue .crop-sprite {
+  filter: grayscale(0.7) brightness(0.7);
+  transform: rotate(15deg);
+  animation: none;
+}
+
+/* Harvest animation */
+.soil-patch.harvesting .crop-sprite {
+  animation: harvest-pop 0.5s ease-out forwards;
+}
+
+@keyframes harvest-pop {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.8; }
+  100% { transform: scale(0) translateY(-30px); opacity: 0; }
+}
+
+.harvest-check {
+  font-size: 36px;
+  animation: check-appear 0.4s ease-out;
+}
+
+@keyframes check-appear {
+  from { transform: scale(0) rotate(-180deg); opacity: 0; }
+  to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* ===== Right Side (Barn + Grazing) ===== */
+#right-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-left: var(--pixel-border) solid #3a5c1e;
+}
+
+#barn-area, #grazing-area {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#barn-area:hover, #grazing-area:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+#barn-area h2, #grazing-area h2 {
+  color: var(--text-light);
+  font-size: 11px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+#barn-area {
+  background: linear-gradient(180deg, var(--bg-grass) 60%, #3a6220 100%);
+  border-bottom: var(--pixel-border) solid #3a5c1e;
+}
+
+#grazing-area {
+  background: linear-gradient(180deg, #3a6220 0%, var(--bg-grass) 100%);
+}
+
+.barn-graphic {
+  font-size: 64px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+}
+
+.grazing-graphic {
+  font-size: 48px;
+  letter-spacing: 8px;
+}
+
+#barn-content, #grazing-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== Bottom Toolbar ===== */
+#toolbar {
+  background: var(--ui-bg);
+  border-top: var(--pixel-border) solid var(--ui-border);
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+}
+
+.toolbar-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  background: var(--ui-border);
+  color: var(--text-light);
+  border: 2px solid var(--soil-light);
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.toolbar-btn:hover {
+  background: var(--btn-secondary);
+  transform: translateY(-2px);
+}
+
+.toolbar-btn:active {
+  transform: translateY(0);
+}
+
+/* ===== Modal ===== */
+#modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+#modal {
+  background: var(--modal-bg);
+  border: var(--pixel-border) solid var(--ui-border);
+  padding: 20px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+}
+
+#modal h3 {
+  font-size: 12px;
+  margin-bottom: 16px;
+  color: var(--text-dark);
+  text-align: center;
+}
+
+#task-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#task-form label {
+  font-size: 8px;
+  color: var(--ui-border);
+  margin-top: 4px;
+}
+
+#task-form input,
+#task-form textarea,
+#task-form select {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  padding: 8px;
+  border: 2px solid var(--ui-border);
+  background: #fff;
+  color: var(--text-dark);
+  resize: vertical;
+}
+
+#task-form input:focus,
+#task-form textarea:focus,
+#task-form select:focus {
+  outline: none;
+  border-color: var(--btn-primary);
+  box-shadow: 0 0 0 2px rgba(74, 124, 46, 0.3);
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+
+/* ===== Buttons ===== */
+.btn-primary, .btn-secondary {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  padding: 8px 16px;
+  border: 2px solid;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn-primary {
+  background: var(--btn-primary);
+  color: var(--text-light);
+  border-color: #2c5a14;
+}
+
+.btn-primary:hover {
+  background: var(--btn-primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--btn-secondary);
+  color: var(--text-light);
+  border-color: #5c4a10;
+}
+
+.btn-secondary:hover {
+  background: var(--btn-secondary-hover);
+  transform: translateY(-1px);
+}
+
+/* ===== Crop Tooltip ===== */
+#crop-tooltip {
+  position: fixed;
+  background: var(--modal-bg);
+  border: var(--pixel-border) solid var(--ui-border);
+  padding: 16px;
+  min-width: 260px;
+  max-width: 320px;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+  z-index: 90;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#crop-tooltip h4 {
+  font-size: 10px;
+  margin-bottom: 8px;
+  color: var(--text-dark);
+}
+
+#crop-tooltip p {
+  font-size: 8px;
+  margin-bottom: 6px;
+  color: var(--ui-border);
+  word-wrap: break-word;
+}
+
+.tooltip-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.tooltip-buttons button {
+  font-size: 8px;
+  padding: 6px 10px;
+}
+
+/* ===== Toast ===== */
+#toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ui-bg);
+  color: var(--gold);
+  padding: 12px 24px;
+  border: 2px solid var(--gold);
+  font-size: 9px;
+  z-index: 200;
+  animation: toast-in 0.3s ease-out;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ===== Utility ===== */
+.hidden {
+  display: none !important;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 700px) {
+  #farm {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  #right-side {
+    border-left: none;
+    border-top: var(--pixel-border) solid #3a5c1e;
+    flex-direction: row;
+  }
+
+  #barn-area, #grazing-area {
+    padding: 12px;
+  }
+
+  .barn-graphic { font-size: 40px; }
+  .grazing-graphic { font-size: 32px; }
+
+  #crop-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .soil-patch {
+    min-height: 60px;
+    font-size: 24px;
+  }
+
+  .soil-patch .crop-sprite {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  #crop-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+  }
+
+  #header h1 { font-size: 12px; }
+
+  .toolbar-btn {
+    font-size: 8px;
+    padding: 6px 10px;
+  }
+}
