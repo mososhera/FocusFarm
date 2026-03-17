@@ -1,515 +1,629 @@
-/* ===== Color Palette ===== */
-:root {
-  --bg-sky: #87CEEB;
-  --bg-grass: #4a7c2e;
-  --bg-dirt: #8B6914;
-  --soil-dark: #5c3d11;
-  --soil-light: #7a5a2e;
-  --barn-red: #8B2500;
-  --barn-roof: #5c1a00;
-  --wood: #DEB887;
-  --text-light: #fff;
-  --text-dark: #2c1810;
-  --ui-bg: #2c1810;
-  --ui-border: #5c3d11;
-  --modal-bg: #f5e6c8;
-  --btn-primary: #4a7c2e;
-  --btn-primary-hover: #3a6220;
-  --btn-secondary: #8B6914;
-  --btn-secondary-hover: #705510;
-  --danger: #c0392b;
-  --gold: #f0c040;
-  --pixel-border: 3px;
-}
-
-/* ===== Reset & Base ===== */
-*, *::before, *::after {
-  box-sizing: border-box;
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+* {
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
 }
 
 body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #0c3921; /* matches the farm map's grass edge — no visible gap */
   font-family: 'Press Start 2P', monospace;
-  background: var(--bg-sky);
-  color: var(--text-dark);
-  min-height: 100vh;
-  overflow-x: hidden;
-  image-rendering: pixelated;
-  font-size: 10px;
-  line-height: 1.6;
 }
 
-/* ===== Game Container ===== */
-#game {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  min-height: 100vh;
-}
-
-/* ===== Header ===== */
+/* ============================================================
+   HEADER
+   Fixed bar at the top. z-index 50 keeps it above the map
+   but below the modal overlay (z-index 100).
+   ============================================================ */
 #header {
-  background: var(--ui-bg);
-  color: var(--gold);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 20px;
-  border-bottom: var(--pixel-border) solid var(--ui-border);
-}
-
-#header h1 {
-  font-size: 16px;
-  text-shadow: 2px 2px 0 #000;
-}
-
-#clock {
-  font-size: 9px;
-  color: var(--text-light);
-}
-
-/* ===== Main Farm Layout ===== */
-#farm {
-  display: grid;
-  grid-template-columns: 55% 45%;
-  gap: 0;
-  background: var(--bg-grass);
-  background-image:
-    radial-gradient(circle, #5a8c3a 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-/* ===== Crops Area (Left) ===== */
-#crops-area {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-#crops-area h2 {
-  color: var(--text-light);
-  font-size: 12px;
-  text-shadow: 1px 1px 0 #000;
-  text-align: center;
-}
-
-#crop-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 10px;
-  flex: 1;
-  align-content: center;
-}
-
-/* ===== Soil Patch ===== */
-.soil-patch {
-  background: var(--soil-dark);
-  border: var(--pixel-border) solid var(--soil-light);
-  border-radius: 4px;
-  aspect-ratio: 1;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 56px;
+  background: #1a0e08;
+  border-bottom: 3px solid #5a3020;
+  box-shadow: 0 2px 0 #8b5e3c;
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.1s, box-shadow 0.1s;
-  position: relative;
-  min-height: 80px;
-  font-size: 32px;
+  gap: 16px;
+  padding: 0 24px;
+  z-index: 50;
 }
 
-.soil-patch::before {
-  content: '';
+#header-title {
+  font-size: 14px;
+  color: #f5c842;
+  letter-spacing: 2px;
+}
+
+
+/* ============================================================
+   MAP LAYERS
+   ============================================================ */
+#viewport {
+  position: fixed;
+  top: 56px;        /* sit below the 56px header */
+  left: 0;
+  width: 100%;
+  height: calc(100vh - 56px);
+  overflow: hidden;
+}
+
+#map-world {
   position: absolute;
-  bottom: 4px;
-  left: 10%;
-  width: 80%;
-  height: 3px;
-  background: var(--soil-light);
-  opacity: 0.5;
+  top: 0;
+  left: 0;
+  user-select: none;
+  transform-origin: 0 0; /* scale anchors to top-left so translate coords stay simple */
+}
+
+/*
+  The farm map background.
+  The source image is 3280×3500 — we display it at exactly half (1640×1750).
+  This is called "2x" rendering: the image has extra pixels for sharpness.
+*/
+#farm-map {
+  width: 1640px;
+  height: 1750px;
+  background-image: url('../assets/images/farm-bg.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  position: relative; /* Child elements (barn, pen, etc.) position relative to this */
+}
+
+/* ============================================================
+   PIXEL ART RENDERING
+   By default, browsers use "bilinear" smoothing when scaling images up.
+   This makes pixel art look blurry. "pixelated" keeps the crisp pixel edges.
+   ============================================================ */
+img, .pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges; /* Firefox fallback */
+  draggable: false;
+}
+
+/* ============================================================
+   BARN
+   The reference image is 3197×3414 — our map displays at 1640×1750.
+   Scale factor: 1640/3197 = 0.513.
+   Barn in reference: approx x=790, y=200, 490px wide.
+   Barn native image: 832×1248 (ratio 2:3).
+   We display at 250×375px (30% of native), centred over the pen.
+
+   z-index 5 is LOWER than the fence (z-index 10) so the fence's
+   top row overlaps the barn's lower body — creating the Stardew
+   Valley depth effect where the barn sits "inside" the enclosure.
+   ============================================================ */
+#barn {
+  position: absolute;
+  left: 400px;   /* = BARN_LEFT in chicken.js */
+  top: 118px;    /* = BARN_BOTTOM(243) - height(175) + 50px offset */
+  width: 158px;  /* 264px × 0.6 */
+  height: 175px; /* 292px × 0.6 */
+  cursor: pointer;
+  z-index: 5;
+}
+
+#barn img {
+  width: 100%;
+  height: 100%;
+}
+
+#barn:hover img {
+  filter: brightness(1.15) drop-shadow(0 0 8px rgba(255, 200, 50, 0.6));
+}
+
+/* ============================================================
+   CHICKEN PEN
+   Reference: fence starts at approx x=250, y=650 in the 3197px image.
+   On map: x=128 → 120px, y=333 → 330px.
+   z-index 10 sits above the barn (5) so the fence visually
+   crosses in front of the barn's lower walls and door area.
+   ============================================================ */
+/*
+  #chicken-pen sits at (0,0) in farm-map so that all child fence pieces
+  with position:absolute are positioned directly in farm-map coordinates.
+  z-index:10 means the whole pen renders above the barn (z-index:5).
+*/
+#chicken-pen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 10;
+}
+
+/*
+  FENCE PIECES — all at 4× native scale
+  ─────────────────────────────────────────────────────────────────
+  Piece               Native    4× display    Role
+  fence-up-to-right   12×30     48×120        top-left corner
+                                              (flip for top-right)
+  fence-middle-part   16×27     64×108        horizontal tiling
+  fence-up             9×31     36×124        vertical side post
+  fence-block          9×27     36×108        bottom corner cap
+  ─────────────────────────────────────────────────────────────────
+
+  CSS background-repeat tiles an image across the element.
+  background-size sets how large ONE tile is displayed.
+*/
+
+/* Fence pieces are now individually positioned divs created by chicken.js.
+   No CSS classes needed — all sizing and image paths are set inline. */
+
+/*
+  The pen interior: the clickable area where chickens live.
+  Clicking here opens the "add chicken task" modal.
+*/
+#pen-interior {
+  position: relative; /* Chickens are positioned inside here */
+  cursor: pointer;
+  /* Background is transparent — you see the grass map underneath */
+}
+
+#pen-interior:hover {
+  background: rgba(255, 255, 150, 0.08); /* Subtle highlight on hover */
+}
+
+/* ============================================================
+   CHICKENS
+   32×32px sprites displayed at 3× = 96×96px.
+   ============================================================ */
+.chicken {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  cursor: pointer;
+  z-index: 20;
+  /* transform-origin: center — default, no change needed */
+}
+
+.chicken img {
+  width: 100%;
+  height: 100%;
+}
+
+/* When walking right, flip the sprite horizontally */
+.chicken.facing-right img {
+  transform: scaleX(-1);
+}
+
+/* Tooltip showing the task name above the chicken */
+.chicken-label {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 6px;
+  padding: 3px 6px;
+  white-space: nowrap;
+  border-radius: 2px;
+  pointer-events: none; /* Don't block mouse events */
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.chicken:hover .chicken-label {
+  opacity: 1;
+}
+
+/* ============================================================
+   CROP FIELD
+   Reference image (3197×3414) → map display (1640×1750), scale 0.513.
+   Patches start at approx x=2120, y=780 in reference.
+   On map: x≈1088→1080px, y≈400px.
+
+   Two groups of 5 cols × 3 rows with a 50px gap between them.
+   Each patch: soil-patch.png native 49×48 — displayed at 1.5× = 74×72px.
+   ============================================================ */
+#crop-field {
+  position: absolute;
+  left: 880px;
+  top: 280px;
+}
+
+.soil-patch {
+  position: absolute;
+  width: 44px;   /* 74px × 0.6 ≈ 44px */
+  height: 43px;  /* 72px × 0.6 ≈ 43px */
+  cursor: pointer;
+  background-size: 100% 100%;
 }
 
 .soil-patch:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 0 2px var(--gold);
+  filter: brightness(1.1);
 }
 
-.soil-patch.empty::after {
-  content: '+';
-  font-size: 24px;
-  color: var(--soil-light);
-  opacity: 0.5;
+/* Crop sprite centred on the soil patch */
+.crop-sprite {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
-.soil-patch.planted {
-  background: var(--soil-dark);
+/* Task label below the crop */
+.crop-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 6px;
+  padding: 3px 6px;
+  white-space: nowrap;
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  margin-top: 2px;
 }
 
-/* Growth stages */
-.soil-patch .crop-sprite {
-  font-size: 36px;
-  animation: sprout 0.3s ease-out;
-  position: relative;
-  z-index: 1;
+.soil-patch:hover .crop-label {
+  opacity: 1;
 }
 
-@keyframes sprout {
-  from {
-    transform: scale(0) translateY(10px);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-  }
+/* When a crop reaches final stage, it pulses to signal completion */
+.crop-complete .crop-sprite {
+  animation: pulse 1.5s ease-in-out infinite;
 }
 
-/* Growing animation — gentle sway */
-.soil-patch.growing .crop-sprite {
-  animation: sway 2s ease-in-out infinite;
+@keyframes pulse {
+  0%, 100% { filter: brightness(1); }
+  50%       { filter: brightness(1.4) drop-shadow(0 0 6px rgba(255, 220, 50, 0.8)); }
 }
 
-@keyframes sway {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(3deg); }
-  75% { transform: rotate(-3deg); }
-}
-
-/* Ready to harvest — bounce */
-.soil-patch.ready .crop-sprite {
-  animation: bounce 0.6s ease-in-out infinite;
-}
-
-@keyframes bounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-
-.soil-patch.ready {
-  box-shadow: 0 0 8px 2px var(--gold);
-}
-
-/* Overdue / wilted */
-.soil-patch.overdue .crop-sprite {
-  filter: grayscale(0.7) brightness(0.7);
-  transform: rotate(15deg);
-  animation: none;
-}
-
-/* Harvest animation */
-.soil-patch.harvesting .crop-sprite {
-  animation: harvest-pop 0.5s ease-out forwards;
-}
-
-@keyframes harvest-pop {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.5); opacity: 0.8; }
-  100% { transform: scale(0) translateY(-30px); opacity: 0; }
-}
-
-.harvest-check {
-  font-size: 36px;
-  animation: check-appear 0.4s ease-out;
-}
-
-@keyframes check-appear {
-  from { transform: scale(0) rotate(-180deg); opacity: 0; }
-  to { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-
-/* ===== Right Side (Barn + Grazing) ===== */
-#right-side {
+/* ============================================================
+   MODAL OVERLAY
+   A semi-transparent dark layer that covers everything when open.
+   The modal box sits centred on top of this.
+   ============================================================ */
+#modal-overlay {
+  position: fixed; /* Fixed = always covers the full screen, even while panning */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 100; /* High number = draws on top of everything */
   display: flex;
-  flex-direction: column;
-  gap: 0;
-  border-left: var(--pixel-border) solid #3a5c1e;
+  align-items: center;
+  justify-content: center;
 }
 
-#barn-area, #grazing-area {
+#modal-overlay.hidden {
+  display: none; /* Completely hide when not in use */
+}
+
+/* The actual dialog box */
+#modal-box {
+  background: #2c1810;
+  border: 4px solid #8b5e3c;
+  box-shadow:
+    0 0 0 2px #5a3020,
+    0 0 0 6px #8b5e3c,
+    0 8px 32px rgba(0, 0, 0, 0.8);
+  padding: 24px 28px;
+  min-width: 340px;
+  max-width: 480px;
+  color: #f5e6d0;
+}
+
+#modal-title {
+  font-size: 10px;
+  color: #f5c842;
+  margin-bottom: 20px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+#modal-body {
+  font-family: sans-serif; /* Body text is easier to read in a normal font */
+}
+
+/* Form elements inside the modal */
+.modal-label {
+  display: block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #c8a87a;
+  margin-bottom: 6px;
+  margin-top: 14px;
+}
+
+.modal-input {
+  width: 100%;
+  padding: 8px 10px;
+  background: #1a0e08;
+  border: 2px solid #5a3020;
+  color: #f5e6d0;
+  font-size: 13px;
+  font-family: sans-serif;
+  outline: none;
+}
+
+.modal-input:focus {
+  border-color: #f5c842;
+}
+
+/* Plant type selector buttons */
+.plant-options {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.plant-btn {
   flex: 1;
-  padding: 16px;
+  background: #1a0e08;
+  border: 2px solid #5a3020;
+  color: #c8a87a;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  padding: 8px 4px;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.8;
+}
+
+.plant-btn:hover,
+.plant-btn.selected {
+  border-color: #f5c842;
+  color: #f5c842;
+  background: #2e1a0e;
+}
+
+.plant-btn img {
+  display: block;
+  margin: 0 auto 4px;
+  width: 32px;
+  height: 32px;
+}
+
+/* Time options */
+.time-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.time-btn {
+  background: #1a0e08;
+  border: 2px solid #5a3020;
+  color: #c8a87a;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.time-btn:hover,
+.time-btn.selected {
+  border-color: #f5c842;
+  color: #f5c842;
+}
+
+/* Action buttons row at the bottom of the modal */
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.btn-confirm,
+.btn-cancel {
+  flex: 1;
+  padding: 10px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-confirm {
+  background: #4a7c3f;
+  color: #c8f0b0;
+  border: 2px solid #6ab050;
+}
+
+.btn-confirm:hover {
+  background: #5a9c4f;
+}
+
+.btn-cancel {
+  background: #5a2020;
+  color: #f0b0b0;
+  border: 2px solid #8a3030;
+}
+
+.btn-cancel:hover {
+  background: #7a3030;
+}
+
+/* ============================================================
+   BARN TASK LIST
+   Learning tasks shown inside the barn modal.
+   ============================================================ */
+.task-list {
+  list-style: none;
+  margin-top: 12px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.task-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #3a2010;
+  font-size: 12px;
+  font-family: sans-serif;
+  color: #f5e6d0;
+}
+
+.task-list li.done {
+  text-decoration: line-through;
+  color: #7a6050;
+}
+
+.task-check {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #f5c842;
+}
+
+/* ============================================================
+   ZOOM WIDGET
+   Fixed to the bottom-right corner, above the map but below the modal.
+   The slider is rotated –90° so it reads bottom = 0% (zoomed out)
+   and top = 100% (zoomed in), matching natural expectation.
+   ============================================================ */
+#zoom-widget {
+  position: fixed;
+  right: 24px;
+  bottom: 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  cursor: pointer;
-  transition: background 0.2s;
+  z-index: 60;
 }
 
-#barn-area:hover, #grazing-area:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-#barn-area h2, #grazing-area h2 {
-  color: var(--text-light);
-  font-size: 11px;
-  text-shadow: 1px 1px 0 #000;
-}
-
-#barn-area {
-  background: linear-gradient(180deg, var(--bg-grass) 60%, #3a6220 100%);
-  border-bottom: var(--pixel-border) solid #3a5c1e;
-}
-
-#grazing-area {
-  background: linear-gradient(180deg, #3a6220 0%, var(--bg-grass) 100%);
-}
-
-.barn-graphic {
-  font-size: 64px;
-  text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
-}
-
-.grazing-graphic {
-  font-size: 48px;
-  letter-spacing: 8px;
-}
-
-#barn-content, #grazing-content {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* ===== Bottom Toolbar ===== */
-#toolbar {
-  background: var(--ui-bg);
-  border-top: var(--pixel-border) solid var(--ui-border);
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 16px;
-}
-
-.toolbar-btn {
+#zoom-in-btn,
+#zoom-out-btn {
+  width: 43px;
+  height: 43px;
+  background: #1a0e08;
+  border: 2px solid #5a3020;
+  color: #f5c842;
   font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
-  background: var(--ui-border);
-  color: var(--text-light);
-  border: 2px solid var(--soil-light);
-  padding: 8px 14px;
+  font-size: 19px;
+  line-height: 1;
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
-}
-
-.toolbar-btn:hover {
-  background: var(--btn-secondary);
-  transform: translateY(-2px);
-}
-
-.toolbar-btn:active {
-  transform: translateY(0);
-}
-
-/* ===== Modal ===== */
-#modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  padding: 0;
+  box-shadow: 0 2px 0 #5a3020;
 }
 
-#modal {
-  background: var(--modal-bg);
-  border: var(--pixel-border) solid var(--ui-border);
-  padding: 20px;
-  width: 90%;
-  max-width: 400px;
-  box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+#zoom-in-btn:hover,
+#zoom-out-btn:hover {
+  border-color: #f5c842;
+  background: #2e1a0e;
 }
 
-#modal h3 {
-  font-size: 12px;
-  margin-bottom: 16px;
-  color: var(--text-dark);
+#zoom-in-btn:active,
+#zoom-out-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/*
+  The track wrapper is 54px wide × 210px tall (1.5× original).
+  The slider inside runs 165px vertically.
+*/
+#zoom-slider-track {
+  width: 43px;
+  height: 168px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a0e08;
+  border: 2px solid #5a3020;
+  box-shadow: 0 2px 0 #5a3020;
+}
+
+#zoom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;      /* makes min at bottom, max at top */
+  width: 10px;
+  height: 132px;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Track */
+#zoom-slider::-webkit-slider-runnable-track {
+  width: 4px;
+  background: #5a3020;
+  border-radius: 2px;
+}
+#zoom-slider::-moz-range-track {
+  width: 4px;
+  background: #5a3020;
+  border-radius: 2px;
+}
+
+/* Thumb */
+#zoom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  background: #f5c842;
+  border: 2px solid #1a0e08;
+  border-radius: 0; /* keep the pixel-art square look */
+  cursor: pointer;
+  margin-left: -4px;
+}
+#zoom-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: #f5c842;
+  border: 2px solid #1a0e08;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+#zoom-label {
+  width: 43px;
+  padding: 5px 0;
+  background: #1a0e08;
+  border: 2px solid #5a3020;
+  box-shadow: 0 2px 0 #5a3020;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: #f5c842;
   text-align: center;
 }
 
-#task-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-#task-form label {
-  font-size: 8px;
-  color: var(--ui-border);
-  margin-top: 4px;
-}
-
-#task-form input,
-#task-form textarea,
-#task-form select {
+/* ============================================================
+   DOLLAR FLOAT ANIMATION
+   Appears at the chicken's position when "Sell Chicken" is clicked.
+   Floats upward and fades out over 1.2 seconds.
+   ============================================================ */
+.dollar-float {
+  position: absolute;
   font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
-  padding: 8px;
-  border: 2px solid var(--ui-border);
-  background: #fff;
-  color: var(--text-dark);
-  resize: vertical;
+  font-size: 18px;
+  color: #f5c842;
+  text-shadow: 0 0 8px rgba(255, 200, 50, 0.9);
+  pointer-events: none;
+  z-index: 50;
+  animation: dollar-rise 1.2s ease-out forwards;
 }
 
-#task-form input:focus,
-#task-form textarea:focus,
-#task-form select:focus {
-  outline: none;
-  border-color: var(--btn-primary);
-  box-shadow: 0 0 0 2px rgba(74, 124, 46, 0.3);
-}
-
-.modal-buttons {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-  justify-content: flex-end;
-}
-
-/* ===== Buttons ===== */
-.btn-primary, .btn-secondary {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
-  padding: 8px 16px;
-  border: 2px solid;
-  cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
-}
-
-.btn-primary {
-  background: var(--btn-primary);
-  color: var(--text-light);
-  border-color: #2c5a14;
-}
-
-.btn-primary:hover {
-  background: var(--btn-primary-hover);
-  transform: translateY(-1px);
-}
-
-.btn-secondary {
-  background: var(--btn-secondary);
-  color: var(--text-light);
-  border-color: #5c4a10;
-}
-
-.btn-secondary:hover {
-  background: var(--btn-secondary-hover);
-  transform: translateY(-1px);
-}
-
-/* ===== Crop Tooltip ===== */
-#crop-tooltip {
-  position: fixed;
-  background: var(--modal-bg);
-  border: var(--pixel-border) solid var(--ui-border);
-  padding: 16px;
-  min-width: 260px;
-  max-width: 320px;
-  box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
-  z-index: 90;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-#crop-tooltip h4 {
-  font-size: 10px;
-  margin-bottom: 8px;
-  color: var(--text-dark);
-}
-
-#crop-tooltip p {
-  font-size: 8px;
-  margin-bottom: 6px;
-  color: var(--ui-border);
-  word-wrap: break-word;
-}
-
-.tooltip-buttons {
-  display: flex;
-  gap: 6px;
-  margin-top: 10px;
-  flex-wrap: wrap;
-}
-
-.tooltip-buttons button {
-  font-size: 8px;
-  padding: 6px 10px;
-}
-
-/* ===== Toast ===== */
-#toast {
-  position: fixed;
-  bottom: 80px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--ui-bg);
-  color: var(--gold);
-  padding: 12px 24px;
-  border: 2px solid var(--gold);
-  font-size: 9px;
-  z-index: 200;
-  animation: toast-in 0.3s ease-out;
-}
-
-@keyframes toast-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(20px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-
-/* ===== Utility ===== */
-.hidden {
-  display: none !important;
-}
-
-/* ===== Responsive ===== */
-@media (max-width: 700px) {
-  #farm {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-  }
-
-  #right-side {
-    border-left: none;
-    border-top: var(--pixel-border) solid #3a5c1e;
-    flex-direction: row;
-  }
-
-  #barn-area, #grazing-area {
-    padding: 12px;
-  }
-
-  .barn-graphic { font-size: 40px; }
-  .grazing-graphic { font-size: 32px; }
-
-  #crop-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .soil-patch {
-    min-height: 60px;
-    font-size: 24px;
-  }
-
-  .soil-patch .crop-sprite {
-    font-size: 28px;
-  }
-}
-
-@media (max-width: 480px) {
-  #crop-grid {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(4, 1fr);
-  }
-
-  #header h1 { font-size: 12px; }
-
-  .toolbar-btn {
-    font-size: 8px;
-    padding: 6px 10px;
-  }
+@keyframes dollar-rise {
+  0%   { transform: translateY(0px);   opacity: 1; }
+  60%  { transform: translateY(-60px); opacity: 1; }
+  100% { transform: translateY(-90px); opacity: 0; }
 }

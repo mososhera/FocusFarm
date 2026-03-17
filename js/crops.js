@@ -1,340 +1,416 @@
-/**
- * crops.js — Crops area logic for Farmstead
- *
- * Handles: rendering soil patches, planting tasks, growth timers,
- * harvesting, uprooting, and the crop detail tooltip.
- */
+// ============================================================
+// crops.js — Crop Field & Growth Timer System
+// ============================================================
+//
+// This file handles:
+//   1. Laying out a grid of soil patches on the map
+//   2. Clicking a patch opens a modal: choose plant type + task name + time
+//   3. Each planted crop grows through stages based on elapsed time
+//   4. When the timer completes, the crop reaches its final stage
+//
+// GROWTH SYSTEM:
+//   - Turnip:      3 stages after seed: sprout → growth → FINAL (fastest)
+//   - Cauliflower: 4 stages after seed: sprout → growth-1 → growth-2 → FINAL
+//   - Watermelon:  4 stages after seed: sprout → growth-01 → growth-02 → FINAL
+//
+//   The user picks a total duration. Each stage = total / numStages.
+//   A setInterval checks every 10 seconds and advances the stage when due.
+// ============================================================
 
-const Crops = {
-  PATCH_COUNT: 8,
 
-  // Growth stage sprites and thresholds (% of timeframe elapsed)
-  STAGES: [
-    { emoji: '🌱', name: 'seed',     threshold: 0 },
-    { emoji: '🌿', name: 'sprout',   threshold: 0.25 },
-    { emoji: '🌻', name: 'growing',  threshold: 0.60 },
-    { emoji: '🍓', name: 'ready',    threshold: 1.0 },
-  ],
+// ============================================================
+// SECTION 1: PLANT DEFINITIONS
+// ============================================================
 
-  // Overdue threshold: 50% past the timeframe
-  OVERDUE_MULTIPLIER: 1.5,
-
-  growthInterval: null,
-  activePatchId: null, // which patch the tooltip is showing for
-
-  /**
-   * Initialize the crops area: render patches, load saved tasks, start timer.
-   */
-  init() {
-    this.renderPatches();
-    this.loadSavedTasks();
-    this.startGrowthTimer();
-    this.bindModalEvents();
-    this.bindTooltipEvents();
+const PLANTS = {
+  turnip: {
+    label: 'Turnip',
+    // Sprite paths for each growth stage, in order
+    stages: [
+      'assets/images/crops/turnip/turnip-seed.png',
+      'assets/images/crops/turnip/turnip-sprout.png',
+      'assets/images/crops/turnip/turnip-growth.png',
+      'assets/images/crops/turnip/turnip-final.png',
+    ],
+    // Number of stages AFTER the seed (used to calculate time per stage)
+    // Turnip has 3 growing stages, so it's the "fastest" per stage
+    growStages: 3,
   },
-
-  /**
-   * Render 8 empty soil patches into #crop-grid.
-   */
-  renderPatches() {
-    const grid = document.getElementById('crop-grid');
-    grid.innerHTML = '';
-    for (let i = 0; i < this.PATCH_COUNT; i++) {
-      const patch = document.createElement('div');
-      patch.className = 'soil-patch empty';
-      patch.dataset.patchId = i.toString();
-      patch.addEventListener('click', () => this.onPatchClick(i));
-      grid.appendChild(patch);
-    }
+  cauliflower: {
+    label: 'Cauliflower',
+    stages: [
+      'assets/images/crops/cauliflower/cauliflower-seed.png',
+      'assets/images/crops/cauliflower/cauliflower-sprout.png',
+      'assets/images/crops/cauliflower/cauliflower-growth-1.png',
+      'assets/images/crops/cauliflower/cauliflower-growth-2.png',
+      'assets/images/crops/cauliflower/cauliflower-final.png',
+    ],
+    growStages: 4,
   },
-
-  /**
-   * Load tasks from storage and render them into their patches.
-   */
-  loadSavedTasks() {
-    const tasks = Storage.load();
-    tasks.forEach(task => {
-      if (task.patchId !== undefined && !task.harvested) {
-        this.renderCropInPatch(task.patchId, task);
-      }
-    });
-  },
-
-  /**
-   * Handle clicking on a soil patch.
-   */
-  onPatchClick(patchId) {
-    const patch = document.querySelector(`[data-patch-id="${patchId}"]`);
-    if (patch.classList.contains('empty')) {
-      this.openModal(patchId);
-    } else {
-      this.showTooltip(patchId);
-    }
-  },
-
-  // ===== Modal =====
-
-  openModal(patchId) {
-    document.getElementById('task-patch-id').value = patchId;
-    document.getElementById('task-form').reset();
-    document.getElementById('task-patch-id').value = patchId;
-    document.getElementById('modal-overlay').classList.remove('hidden');
-    document.getElementById('task-title').focus();
-  },
-
-  closeModal() {
-    document.getElementById('modal-overlay').classList.add('hidden');
-  },
-
-  bindModalEvents() {
-    document.getElementById('btn-cancel').addEventListener('click', () => {
-      this.closeModal();
-    });
-
-    document.getElementById('modal-overlay').addEventListener('click', (e) => {
-      if (e.target === document.getElementById('modal-overlay')) {
-        this.closeModal();
-      }
-    });
-
-    document.getElementById('task-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      this.plantTask();
-    });
-  },
-
-  /**
-   * Create a new task from the modal form and plant it.
-   */
-  plantTask() {
-    const title = document.getElementById('task-title').value.trim();
-    const desc = document.getElementById('task-desc').value.trim();
-    const timeframe = parseInt(document.getElementById('task-timeframe').value, 10);
-    const note = document.getElementById('task-note').value.trim();
-    const patchId = parseInt(document.getElementById('task-patch-id').value, 10);
-
-    if (!title) return;
-
-    const task = {
-      id: 'task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-      title,
-      description: desc,
-      timeframe,       // duration in ms
-      note,
-      patchId,
-      plantedAt: Date.now(),
-      harvested: false,
-    };
-
-    Storage.addTask(task);
-    this.renderCropInPatch(patchId, task);
-    this.closeModal();
-  },
-
-  /**
-   * Render a crop emoji in the given patch based on its growth stage.
-   */
-  renderCropInPatch(patchId, task) {
-    const patch = document.querySelector(`[data-patch-id="${patchId}"]`);
-    if (!patch) return;
-
-    patch.classList.remove('empty');
-    patch.classList.add('planted');
-    patch.dataset.taskId = task.id;
-
-    const stage = this.getGrowthStage(task);
-    this.updatePatchVisual(patch, task, stage);
-  },
-
-  /**
-   * Determine the current growth stage of a task.
-   */
-  getGrowthStage(task) {
-    const elapsed = Date.now() - task.plantedAt;
-    const progress = elapsed / task.timeframe;
-
-    if (progress >= this.OVERDUE_MULTIPLIER) {
-      return { ...this.STAGES[3], status: 'overdue' };
-    }
-
-    // Find the highest stage we've reached
-    let current = this.STAGES[0];
-    for (const stage of this.STAGES) {
-      if (progress >= stage.threshold) {
-        current = stage;
-      }
-    }
-
-    if (progress >= 1.0) {
-      return { ...current, status: 'ready' };
-    }
-    return { ...current, status: 'growing' };
-  },
-
-  /**
-   * Update the visual appearance of a patch.
-   */
-  updatePatchVisual(patch, task, stage) {
-    // Clear previous state classes
-    patch.classList.remove('growing', 'ready', 'overdue');
-
-    // Set sprite
-    let sprite = patch.querySelector('.crop-sprite');
-    if (!sprite) {
-      sprite = document.createElement('span');
-      sprite.className = 'crop-sprite';
-      patch.appendChild(sprite);
-    }
-    sprite.textContent = stage.emoji;
-
-    // Set state class
-    patch.classList.add(stage.status);
-  },
-
-  /**
-   * Start interval to update all crop visuals every 10 seconds.
-   */
-  startGrowthTimer() {
-    this.growthInterval = setInterval(() => {
-      this.updateAllCrops();
-    }, 10000); // check every 10s
-
-    // Also run once immediately
-    this.updateAllCrops();
-  },
-
-  /**
-   * Update visuals for all planted patches.
-   */
-  updateAllCrops() {
-    const tasks = Storage.load();
-    tasks.forEach(task => {
-      if (task.patchId !== undefined && !task.harvested) {
-        const patch = document.querySelector(`[data-patch-id="${task.patchId}"]`);
-        if (patch && patch.classList.contains('planted')) {
-          const stage = this.getGrowthStage(task);
-          this.updatePatchVisual(patch, task, stage);
-        }
-      }
-    });
-  },
-
-  // ===== Tooltip =====
-
-  showTooltip(patchId) {
-    const tasks = Storage.load();
-    const task = tasks.find(t => t.patchId === patchId && !t.harvested);
-    if (!task) return;
-
-    this.activePatchId = patchId;
-
-    document.getElementById('tooltip-title').textContent = task.title;
-    document.getElementById('tooltip-desc').textContent = task.description || 'No description.';
-    document.getElementById('tooltip-note').textContent = task.note ? `Note: ${task.note}` : '';
-
-    // Time remaining
-    const elapsed = Date.now() - task.plantedAt;
-    const remaining = task.timeframe - elapsed;
-    const timeEl = document.getElementById('tooltip-time');
-
-    if (remaining <= 0) {
-      timeEl.textContent = '✅ Ready to harvest!';
-      document.getElementById('btn-harvest').classList.remove('hidden');
-    } else {
-      timeEl.textContent = `⏳ ${this.formatTime(remaining)} remaining`;
-      document.getElementById('btn-harvest').classList.add('hidden');
-    }
-
-    document.getElementById('crop-tooltip').classList.remove('hidden');
-  },
-
-  hideTooltip() {
-    document.getElementById('crop-tooltip').classList.add('hidden');
-    this.activePatchId = null;
-  },
-
-  bindTooltipEvents() {
-    document.getElementById('btn-close-tooltip').addEventListener('click', () => {
-      this.hideTooltip();
-    });
-
-    document.getElementById('btn-harvest').addEventListener('click', () => {
-      this.harvestCrop();
-    });
-
-    document.getElementById('btn-uproot').addEventListener('click', () => {
-      this.uprootCrop();
-    });
-  },
-
-  /**
-   * Harvest a completed crop — visual feedback then clear the patch.
-   */
-  harvestCrop() {
-    if (this.activePatchId === null) return;
-
-    const patchId = this.activePatchId;
-    const patch = document.querySelector(`[data-patch-id="${patchId}"]`);
-    const tasks = Storage.load();
-    const task = tasks.find(t => t.patchId === patchId && !t.harvested);
-
-    if (!task || !patch) return;
-
-    // Mark as harvested in storage
-    Storage.updateTask(task.id, { harvested: true });
-
-    this.hideTooltip();
-
-    // Harvest animation
-    patch.classList.add('harvesting');
-    setTimeout(() => {
-      patch.innerHTML = '';
-      const check = document.createElement('span');
-      check.className = 'harvest-check';
-      check.textContent = '✅';
-      patch.appendChild(check);
-
-      setTimeout(() => {
-        patch.innerHTML = '';
-        patch.className = 'soil-patch empty';
-        delete patch.dataset.taskId;
-      }, 800);
-    }, 500);
-  },
-
-  /**
-   * Uproot (remove) a crop from a patch.
-   */
-  uprootCrop() {
-    if (this.activePatchId === null) return;
-
-    const patchId = this.activePatchId;
-    const patch = document.querySelector(`[data-patch-id="${patchId}"]`);
-    const tasks = Storage.load();
-    const task = tasks.find(t => t.patchId === patchId && !t.harvested);
-
-    if (!task || !patch) return;
-
-    Storage.removeTask(task.id);
-    this.hideTooltip();
-
-    patch.innerHTML = '';
-    patch.className = 'soil-patch empty';
-    delete patch.dataset.taskId;
-  },
-
-  /**
-   * Format milliseconds into a human-readable string.
-   */
-  formatTime(ms) {
-    const seconds = Math.floor(ms / 1000);
-    const minutes = Math.floor(seconds / 60);
-    const hours = Math.floor(minutes / 60);
-    const days = Math.floor(hours / 24);
-
-    if (days > 0) return `${days}d ${hours % 24}h`;
-    if (hours > 0) return `${hours}h ${minutes % 60}m`;
-    if (minutes > 0) return `${minutes}m`;
-    return `${seconds}s`;
-  },
+  watermelon: {
+    label: 'Watermelon',
+    stages: [
+      'assets/images/crops/watermelon/watermelon-seed.png',
+      'assets/images/crops/watermelon/watermelon-sprout.png',
+      'assets/images/crops/watermelon/watermelon-growth-01.png',
+      'assets/images/crops/watermelon/watermelon-growth-02.png',
+      'assets/images/crops/watermelon/watermelon-final.png',
+    ],
+    growStages: 4,
+  }
 };
+
+// Time options for the crop timer (in minutes)
+const TIME_OPTIONS = [
+  { label: '25 min',   minutes: 25  },
+  { label: '50 min',   minutes: 50  },
+  { label: '1h 30m',   minutes: 90  },
+  { label: '2 hours',  minutes: 120 },
+  { label: '4 hours',  minutes: 240 },
+];
+
+
+// ============================================================
+// SECTION 2: SOIL PATCH GRID
+// ============================================================
+
+// ── Grid layout ──────────────────────────────────────────────────────────────
+//
+// The reference image shows TWO groups of patches on the right side of the map:
+//   Group 0 (top):    indices  0–14
+//   Group 1 (bottom): indices 15–29
+// Each group is 5 columns × 3 rows = 15 patches. Total: 30 patches.
+//
+// Patch size: soil-patch.png native 49×48 → displayed at 1.5× = 74×72px.
+//
+const GRID_COLS    = 5;
+const GRID_ROWS    = 3;   // rows per group
+const PATCH_W      = 44;  // 74px × 0.6 ≈ 44px
+const PATCH_H      = 43;  // 72px × 0.6 ≈ 43px
+const PATCH_GAP    = 5;   // 8px × 0.6 ≈ 5px
+const GROUP_GAP_PX = 30;  // 50px × 0.6 = 30px
+
+const CELL_W       = PATCH_W + PATCH_GAP;  // 82px
+const CELL_H       = PATCH_H + PATCH_GAP;  // 80px
+
+const TOTAL_PATCHES = 2 * GRID_COLS * GRID_ROWS; // 30
+
+function buildCropField() {
+  const field = document.getElementById('crop-field');
+
+  for (let i = 0; i < TOTAL_PATCHES; i++) {
+    const patchesPerGroup = GRID_COLS * GRID_ROWS; // 15
+    const group           = Math.floor(i / patchesPerGroup); // 0 or 1
+    const indexInGroup    = i % patchesPerGroup;
+    const row             = Math.floor(indexInGroup / GRID_COLS);
+    const col             = indexInGroup % GRID_COLS;
+
+    //
+    // y position: normal row offset PLUS an extra GROUP_GAP_PX for the second group.
+    // This pushes group 1 down by (3 rows × 80px + 50px gap) = 290px below group 0.
+    //
+    const x = col * CELL_W;
+    const y = row * CELL_H + group * (GRID_ROWS * CELL_H + GROUP_GAP_PX);
+
+    const patch = document.createElement('div');
+    patch.className = 'soil-patch';
+    patch.dataset.index = i;
+    patch.style.left = x + 'px';
+    patch.style.top  = y + 'px';
+    patch.style.backgroundImage = "url('assets/images/terrain/soil-patch.png')";
+
+    patch.addEventListener('click', () => {
+      if (window.hasDragged) return;
+      handlePatchClick(i, patch);
+    });
+
+    field.appendChild(patch);
+  }
+}
+
+
+// ============================================================
+// SECTION 3: CROP DATA & GROWTH
+// ============================================================
+
+// Each index in this array corresponds to a soil patch on the grid.
+// null = empty patch. Otherwise it's a crop object.
+let cropData = JSON.parse(localStorage.getItem('cropData') || 'null');
+
+// Initialise array if nothing is saved yet
+if (!cropData) {
+  // Array(30).fill(null) creates an array of 30 empty slots (one per soil patch)
+  cropData = Array(TOTAL_PATCHES).fill(null);
+}
+
+function saveCropData() {
+  localStorage.setItem('cropData', JSON.stringify(cropData));
+}
+
+//
+// A crop object looks like this:
+// {
+//   type:        'turnip' | 'cauliflower' | 'watermelon',
+//   taskText:    'Finish the report',
+//   totalMs:     5400000,   // total duration in milliseconds
+//   startTime:   1710600000000, // Date.now() when planted
+//   stageIndex:  1,         // which stage sprite to show (0 = seed, max = final)
+//   done:        false,     // has the crop reached its final stage?
+// }
+//
+
+// Calculate which stage a crop should be at, given elapsed time
+function calculateStage(crop) {
+  const plant       = PLANTS[crop.type];
+  const elapsed     = Date.now() - crop.startTime;
+  const totalStages = plant.stages.length - 1; // stages after seed = total - 1
+  const msPerStage  = crop.totalMs / totalStages;
+
+  // How many stages have passed?
+  const stagesPassed = Math.floor(elapsed / msPerStage);
+
+  // Clamp to max stage index (can't go past final)
+  return Math.min(stagesPassed, totalStages);
+}
+
+// Update a crop's visual sprite on screen
+function updateCropSprite(index) {
+  const crop  = cropData[index];
+  const patch = document.querySelector(`.soil-patch[data-index="${index}"]`);
+  if (!crop || !patch) return;
+
+  const stageIndex = calculateStage(crop);
+  cropData[index].stageIndex = stageIndex;
+
+  // Find or create the crop sprite element
+  let sprite = patch.querySelector('.crop-sprite');
+  if (!sprite) {
+    sprite = document.createElement('img');
+    sprite.className = 'crop-sprite';
+    sprite.draggable = false;
+    patch.appendChild(sprite);
+  }
+
+  // Find or create the label
+  let label = patch.querySelector('.crop-label');
+  if (!label) {
+    label = document.createElement('div');
+    label.className = 'crop-label';
+    patch.appendChild(label);
+  }
+
+  const plant    = PLANTS[crop.type];
+  sprite.src     = plant.stages[stageIndex];
+  sprite.alt     = plant.label;
+  label.textContent = crop.taskText;
+
+  // If we've reached the final stage, mark as done
+  const finalStageIndex = plant.stages.length - 1;
+  if (stageIndex >= finalStageIndex && !cropData[index].done) {
+    cropData[index].done = true;
+    patch.classList.add('crop-complete');
+    saveCropData();
+  }
+}
+
+// Restore all saved crops to their current stage on page load
+function restoreCrops() {
+  cropData.forEach((crop, index) => {
+    if (crop) updateCropSprite(index);
+  });
+}
+
+// Global growth ticker: checks all crops every 10 seconds
+function startGrowthTicker() {
+  setInterval(() => {
+    cropData.forEach((crop, index) => {
+      if (crop && !crop.done) {
+        updateCropSprite(index);
+        saveCropData();
+      }
+    });
+  }, 10000); // 10,000ms = every 10 seconds
+}
+
+
+// ============================================================
+// SECTION 4: MODAL — Click a Patch
+// ============================================================
+
+// Which patch index is currently being interacted with
+let activePatchIndex = null;
+
+function handlePatchClick(index, patchEl) {
+  const existing = cropData[index];
+
+  if (existing) {
+    // Patch is already planted — show info
+    openCropInfoModal(index);
+  } else {
+    // Empty patch — open planting form
+    activePatchIndex = index;
+    openPlantModal();
+  }
+}
+
+// --- Info modal for an already-planted crop ---
+function openCropInfoModal(index) {
+  const crop    = cropData[index];
+  const plant   = PLANTS[crop.type];
+  const stage   = calculateStage(crop);
+  const isDone  = stage >= plant.stages.length - 1;
+
+  const elapsed    = Date.now() - crop.startTime;
+  const remaining  = Math.max(0, crop.totalMs - elapsed);
+  const remMinutes = Math.ceil(remaining / 60000);
+
+  UI.show({
+    title: `🌱 ${plant.label}`,
+    body: `
+      <p style="font-family:sans-serif; color:#f5e6d0; font-size:13px; line-height:1.6; margin-bottom:12px;">
+        Task: <strong>${crop.taskText}</strong>
+      </p>
+      <p style="font-family:sans-serif; color:#c8a87a; font-size:12px; line-height:1.6;">
+        Stage: ${stage} / ${plant.stages.length - 1}<br>
+        ${isDone
+          ? '✅ Complete! Great work.'
+          : `⏳ ~${remMinutes} min remaining`}
+      </p>
+      <div class="modal-actions">
+        <button class="btn-confirm" id="crop-done-btn">Mark Done & Clear</button>
+        <button class="btn-cancel"  id="crop-close-btn">Close</button>
+      </div>
+    `,
+    onOpen() {
+      document.getElementById('crop-done-btn').addEventListener('click', () => {
+        clearCrop(index);
+        UI.hide();
+      });
+      document.getElementById('crop-close-btn').addEventListener('click', UI.hide);
+    }
+  });
+}
+
+// Remove a crop from a patch
+function clearCrop(index) {
+  cropData[index] = null;
+  saveCropData();
+
+  const patch = document.querySelector(`.soil-patch[data-index="${index}"]`);
+  if (patch) {
+    patch.classList.remove('crop-complete');
+    const sprite = patch.querySelector('.crop-sprite');
+    const label  = patch.querySelector('.crop-label');
+    if (sprite) sprite.remove();
+    if (label)  label.remove();
+  }
+}
+
+// --- Planting modal ---
+function openPlantModal() {
+  let selectedType    = null;
+  let selectedMinutes = null;
+
+  UI.show({
+    title: '🌾 Plant a Crop',
+    body: `
+      <label class="modal-label">Task name:</label>
+      <input type="text" id="crop-task-input" class="modal-input"
+             placeholder="e.g. Finish the report..." maxlength="60">
+
+      <label class="modal-label">Choose plant type:</label>
+      <div class="plant-options">
+        <button class="plant-btn" data-type="turnip">
+          <img src="assets/images/crops/turnip/turnip-sprout.png" alt="" style="width:48px;height:48px">
+          Turnip<br><span style="color:#7a9a5a; font-size:5px">Fast (3 stages)</span>
+        </button>
+        <button class="plant-btn" data-type="cauliflower">
+          <img src="assets/images/crops/cauliflower/cauliflower-sprout.png" alt="" style="width:48px;height:48px">
+          Cauli-<br>flower<br><span style="color:#7a9a5a; font-size:5px">Med (4 stages)</span>
+        </button>
+        <button class="plant-btn" data-type="watermelon">
+          <img src="assets/images/crops/watermelon/watermelon-sprout.png" alt="" style="width:48px;height:48px">
+          Melon<br><span style="color:#7a9a5a; font-size:5px">Slow (4 stages)</span>
+        </button>
+      </div>
+
+      <label class="modal-label">How long is this task?</label>
+      <div class="time-options">
+        ${TIME_OPTIONS.map(t =>
+          `<button class="time-btn" data-minutes="${t.minutes}">${t.label}</button>`
+        ).join('')}
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-confirm" id="plant-confirm-btn">Plant Seed</button>
+        <button class="btn-cancel"  id="plant-cancel-btn">Cancel</button>
+      </div>
+    `,
+
+    onOpen() {
+      // Plant type selection
+      document.querySelectorAll('.plant-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.plant-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedType = btn.dataset.type;
+        });
+      });
+
+      // Time selection
+      document.querySelectorAll('.time-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedMinutes = parseInt(btn.dataset.minutes);
+        });
+      });
+
+      // Confirm planting
+      document.getElementById('plant-confirm-btn').addEventListener('click', () => {
+        const taskText = document.getElementById('crop-task-input').value.trim();
+
+        // Validate all fields are filled
+        if (!taskText) {
+          alert('Please enter a task name.'); return;
+        }
+        if (!selectedType) {
+          alert('Please choose a plant type.'); return;
+        }
+        if (!selectedMinutes) {
+          alert('Please choose a duration.'); return;
+        }
+
+        plantCrop(activePatchIndex, selectedType, taskText, selectedMinutes);
+        UI.hide();
+      });
+
+      document.getElementById('plant-cancel-btn').addEventListener('click', UI.hide);
+    }
+  });
+}
+
+// --- Actually plant the crop ---
+function plantCrop(index, type, taskText, minutes) {
+  const crop = {
+    type,
+    taskText,
+    totalMs:    minutes * 60 * 1000, // convert minutes → milliseconds
+    startTime:  Date.now(),
+    stageIndex: 0,
+    done:       false,
+  };
+
+  cropData[index] = crop;
+  saveCropData();
+  updateCropSprite(index);
+}
+
+
+// ============================================================
+// SECTION 5: INITIALISE
+// ============================================================
+
+buildCropField();
+restoreCrops();
+startGrowthTicker();

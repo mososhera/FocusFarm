@@ -3,110 +3,100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Farmstead</title>
+  <title>Farmstead Focus</title>
+
+  <!--
+    Press Start 2P is a free pixel-art font from Google Fonts.
+    It gives the app that retro game feel. We load it from the internet here.
+    "preconnect" hints to the browser to connect early, making the font load faster.
+  -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
-  <div id="game">
-    <!-- Header -->
-    <header id="header">
-      <h1>Farmstead</h1>
-      <div id="clock"></div>
-    </header>
 
-    <!-- Main farm layout -->
-    <main id="farm">
-      <!-- Left: Crops area -->
-      <section id="crops-area">
-        <h2>Crops</h2>
-        <div id="crop-grid">
-          <!-- 8 soil patches rendered by crops.js -->
+  <!-- HEADER: fixed bar pinned to the top of the screen -->
+  <header id="header">
+    <span id="header-title">Focus Farm</span>
+  </header>
+
+  <!--
+    LAYER 1: viewport
+    The browser window "camera". Fixed size, clips anything outside it.
+    Sits below the header.
+  -->
+  <div id="viewport">
+
+    <!--
+      LAYER 2: map-world
+      The full farm world — bigger than the screen.
+      This is the element we move with transform: translate(x,y) when panning.
+    -->
+    <div id="map-world">
+
+      <!--
+        LAYER 3: farm-map
+        The background image layer. All interactive elements are placed
+        inside here, so their positions are relative to the map, not the screen.
+      -->
+      <div id="farm-map">
+
+        <!-- BARN: learning tasks. Positioned left side of map. -->
+        <div id="barn" class="clickable" title="Click to add a learning task">
+          <img src="assets/images/barn-3D.png" alt="Barn" draggable="false">
         </div>
-      </section>
 
-      <!-- Right: Barn + Grazing -->
-      <aside id="right-side">
-        <section id="barn-area">
-          <h2>Barn</h2>
-          <div id="barn-content">
-            <div class="barn-graphic">🏠</div>
-          </div>
-        </section>
-        <section id="grazing-area">
-          <h2>Grazing Fields</h2>
-          <div id="grazing-content">
-            <div class="grazing-graphic">🌳🐄🌳</div>
-          </div>
-        </section>
-      </aside>
-    </main>
+        <!-- CHICKEN PEN: fence enclosure for task chickens -->
+        <div id="chicken-pen">
+          <!-- Fence rows and the pen interior are built by chicken.js -->
+        </div>
 
-    <!-- Bottom toolbar -->
-    <nav id="toolbar">
-      <button class="toolbar-btn" id="btn-inventory">📦 Inventory</button>
-      <button class="toolbar-btn" id="btn-journal">📖 Journal</button>
-      <button class="toolbar-btn" id="btn-settings">⚙️ Settings</button>
-    </nav>
+        <!-- CROP FIELD: soil patches for timed tasks -->
+        <div id="crop-field">
+          <!-- Soil patches are built by crops.js -->
+        </div>
+
+      </div>
+    </div>
   </div>
 
-  <!-- Task creation modal -->
+  <!-- ZOOM WIDGET: bottom-right zoom controls -->
+  <div id="zoom-widget">
+    <button id="zoom-in-btn" title="Zoom in">+</button>
+    <div id="zoom-slider-track">
+      <input type="range" id="zoom-slider"
+             min="0" max="100" value="0"
+             orient="vertical">
+    </div>
+    <button id="zoom-out-btn" title="Zoom out">−</button>
+    <div id="zoom-label">0%</div>
+  </div>
+
+  <!--
+    MODAL OVERLAY
+    This sits outside the map so it always appears on top of everything.
+    class="hidden" hides it by default — ui.js shows/hides it when needed.
+  -->
   <div id="modal-overlay" class="hidden">
-    <div id="modal">
-      <h3 id="modal-title">Plant a New Task</h3>
-      <form id="task-form">
-        <label for="task-title">Task Title</label>
-        <input type="text" id="task-title" placeholder="What needs doing?" required>
-
-        <label for="task-desc">Description</label>
-        <textarea id="task-desc" rows="3" placeholder="Details about this task..."></textarea>
-
-        <label for="task-timeframe">Timeframe</label>
-        <select id="task-timeframe">
-          <option value="3600000">1 hour</option>
-          <option value="14400000">4 hours</option>
-          <option value="86400000" selected>1 day</option>
-          <option value="259200000">3 days</option>
-          <option value="604800000">1 week</option>
-        </select>
-
-        <label for="task-note">Note (optional)</label>
-        <textarea id="task-note" rows="2" placeholder="Any extra notes..."></textarea>
-
-        <input type="hidden" id="task-patch-id" value="">
-
-        <div class="modal-buttons">
-          <button type="button" id="btn-cancel" class="btn-secondary">Cancel</button>
-          <button type="submit" class="btn-primary">🌱 Plant</button>
-        </div>
-      </form>
+    <div id="modal-box">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
     </div>
   </div>
 
-  <!-- Crop detail tooltip -->
-  <div id="crop-tooltip" class="hidden">
-    <h4 id="tooltip-title"></h4>
-    <p id="tooltip-desc"></p>
-    <p id="tooltip-time"></p>
-    <p id="tooltip-note"></p>
-    <div class="tooltip-buttons">
-      <button id="btn-harvest" class="btn-primary hidden">🌾 Harvest</button>
-      <button id="btn-uproot" class="btn-secondary">🗑️ Uproot</button>
-      <button id="btn-close-tooltip" class="btn-secondary">Close</button>
-    </div>
-  </div>
-
-  <!-- Coming soon toast -->
-  <div id="toast" class="hidden">
-    <p id="toast-message"></p>
-  </div>
-
-  <script src="js/storage.js"></script>
-  <script src="js/crops.js"></script>
+  <!--
+    Scripts are loaded at the bottom so the HTML exists before JS runs.
+    Order matters: ui.js is loaded first because barn.js, chicken.js, and crops.js
+    all use the modal functions defined in ui.js.
+  -->
+  <script src="js/ui.js"></script>
   <script src="js/barn.js"></script>
-  <script src="js/grazing.js"></script>
+  <script src="js/chicken.js"></script>
+  <script src="js/crops.js"></script>
   <script src="js/app.js"></script>
+
 </body>
 </html>
