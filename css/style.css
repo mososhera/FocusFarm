@@ -429,7 +429,7 @@ img, .pixel-art {
   flex: 1;
   padding: 10px;
   font-family: 'Press Start 2P', monospace;
-  font-size: 8px;
+  font-size: 10px;
   cursor: pointer;
   border: none;
 }
