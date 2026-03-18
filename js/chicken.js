@@ -653,10 +653,10 @@ function openSellModal(chicken) {
   UI.show({
     title: '🐔 Task Chicken',
     body: `
-      <p style="font-family:sans-serif; color:#f5e6d0; font-size:13px; line-height:1.6; margin-bottom:16px;">
+      <p style="font-family:sans-serif; color:#f5e6d0; font-size:18px; line-height:1.6; margin-bottom:16px;">
         <strong>${chicken.taskText}</strong>
       </p>
-      <p style="font-family:sans-serif; color:#c8a87a; font-size:12px; line-height:1.6; margin-bottom:4px;">
+      <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.6; margin-bottom:4px;">
         Sell this chicken to mark the task as done and remove it from the pen.
       </p>
       <div class="modal-actions">
