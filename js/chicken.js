@@ -660,7 +660,7 @@ function openSellModal(chicken) {
         Sell this chicken to mark the task as done and remove it from the pen.
       </p>
       <div class="modal-actions">
-        <button class="btn-confirm" id="sell-confirm-btn">Sell Chicken 💰</button>
+        <button class="btn-confirm" id="sell-confirm-btn">Sell Chicken $</button>
         <button class="btn-cancel"  id="sell-cancel-btn">Keep Working</button>
       </div>
     `,
