@@ -179,10 +179,12 @@ function renderFence(container, x, y, numMids, numSideUps, opts = {}) {
       x, sideTopY + i * step, F_UP_W, F_UP_H, i + 1);
   }
 
-  // ── RIGHT SIDE — same depth-sort ─────────────────────────────────────────
+  // ── RIGHT SIDE — right-align posts to the right edge of fence-to-left ───────
+  // fenceUp.x = cornerX + cornerWidth - fenceUpWidth  (right edges flush)
+  const rightPostX = rightCornerX + F_END_W - F_UP_W;
   for (let i = 0; i < numSideUps; i++) {
     makePiece(container, 'fence-up',
-      rightCornerX, sideTopY + i * step, F_UP_W, F_UP_H, i + 1);
+      rightPostX, sideTopY + i * step, F_UP_W, F_UP_H, i + 1);
   }
 
   // ── BOTTOM ROW — corners at z-index 0; last fence-up (z-index numSideUps) renders in front
