@@ -73,13 +73,12 @@ const TL_X  = BARN_LEFT - F_END_W - 6 * F_MID_W - F_END_W;  // 258
 
 const SIDE_TOP_Y = TOP_Y + F_END_H;  // 175
 
-// ── Fence-up overlap (40%) ────────────────────────────────────────────────────
-const F_UP_STEP    = Math.round(F_UP_H * 0.6);  // 22px — 40% overlap
+// ── Fence-up overlap (50%) ────────────────────────────────────────────────────
+const F_UP_STEP    = Math.round(F_UP_H * 0.5);  // 19px — 50% overlap
 
-// Fence height scaled to 60% of original (740px → 444px).
-// ceil(444 / 22) = 21 pieces needed.
-const NUM_SIDE_UPS  = 21;
-const SIDE_BOTTOM_Y = SIDE_TOP_Y + NUM_SIDE_UPS * F_UP_STEP;  // 175 + 462 = 637
+// 25 tiles × 19px/tile = 475px — keeps the pen roughly the same height as before.
+const NUM_SIDE_UPS  = 25;
+const SIDE_BOTTOM_Y = SIDE_TOP_Y + NUM_SIDE_UPS * F_UP_STEP;  // 275 + 475 = 750
 
 // TR_X = TL_X + F_END_W + 21×F_MID_W = 258+14+399 = 671
 const NUM_BOTTOM_MIDS = 21;
@@ -87,9 +86,9 @@ const TR_X = TL_X + F_END_W + NUM_BOTTOM_MIDS * F_MID_W;   // 671
 
 // ── Interior bounds (the clickable chicken area) ──────────────────────────────
 const PEN_INTERIOR_X = TL_X + F_END_W;               // 272
-const PEN_INTERIOR_Y = SIDE_TOP_Y;                   // 175
+const PEN_INTERIOR_Y = SIDE_TOP_Y;                   // 275
 const PEN_INTERIOR_W = TR_X - PEN_INTERIOR_X;        // 399
-const PEN_INTERIOR_H = SIDE_BOTTOM_Y - SIDE_TOP_Y;   // 462
+const PEN_INTERIOR_H = SIDE_BOTTOM_Y - SIDE_TOP_Y;   // 475
 
 // ── Helper: create one fence piece div ───────────────────────────────────────
 //
@@ -119,64 +118,86 @@ function makePiece(container, imgName, x, y, w, h, zIndex = 'auto') {
   container.appendChild(div);
 }
 
+// ── renderFence ───────────────────────────────────────────────────────────────
+//
+// Draws a complete fenced enclosure. Reusable — call it with different origins
+// to place multiple pens anywhere on the map.
+//
+// Parameters:
+//   container  — parent DOM element (e.g. #chicken-pen)
+//   x, y       — top-left corner of the enclosure in map coordinates
+//   numMids    — number of fence-middle-part tiles in each horizontal row
+//   numSideUps — number of fence-up tiles per side (50% vertical overlap)
+//   opts       — optional:
+//     opts.barnGap = { left, right }
+//       Absolute map-x range of a barn opening in the top row.
+//       Middle tiles whose left edge falls in [left − F_END_W, right) are skipped.
+//       A fence-to-left end-cap is placed flush against the barn's left edge.
+//
+// Layout:
+//   TOP ROW:    fence-to-right | numMids × fence-middle-part | fence-to-left
+//               (barn gap tiles are omitted; end-cap placed at gap.left − F_END_W)
+//   LEFT SIDE:  numSideUps × fence-up, depth-sorted (z-index 1 → numSideUps)
+//   RIGHT SIDE: same depth-sorted stack
+//   BOTTOM ROW: fence-to-right | numMids × fence-middle-part | fence-to-left
+//
+function renderFence(container, x, y, numMids, numSideUps, opts = {}) {
+  const step         = Math.round(F_UP_H * 0.5); // 50% overlap between fence-up tiles
+  const rightCornerX = x + F_END_W + numMids * F_MID_W;
+  const sideTopY     = y + F_END_H;
+  const sideBottomY  = sideTopY + numSideUps * step;
+
+  // ── TOP ROW ────────────────────────────────────────────────────────────────
+  makePiece(container, 'fence-to-right', x, y, F_END_W, F_END_H);
+
+  for (let i = 0; i < numMids; i++) {
+    const tileX = x + F_END_W + i * F_MID_W;
+    // Skip tiles that fall inside the barn opening zone
+    if (opts.barnGap &&
+        tileX >= opts.barnGap.left - F_END_W &&
+        tileX <  opts.barnGap.right) continue;
+    makePiece(container, 'fence-middle-part', tileX, y, F_MID_W, F_MID_H);
+  }
+
+  // End-cap that "closes" the fence against the barn's left wall
+  if (opts.barnGap) {
+    makePiece(container, 'fence-to-left',
+      opts.barnGap.left - F_END_W, y, F_END_W, F_END_H);
+  }
+
+  makePiece(container, 'fence-to-left', rightCornerX, y, F_END_W, F_END_H);
+
+  // ── LEFT SIDE — depth-sorted so lower tiles render in front ──────────────
+  for (let i = 0; i < numSideUps; i++) {
+    makePiece(container, 'fence-up',
+      x, sideTopY + i * step, F_UP_W, F_UP_H, i + 1);
+  }
+
+  // ── RIGHT SIDE — same depth-sort ─────────────────────────────────────────
+  for (let i = 0; i < numSideUps; i++) {
+    makePiece(container, 'fence-up',
+      rightCornerX, sideTopY + i * step, F_UP_W, F_UP_H, i + 1);
+  }
+
+  // ── BOTTOM ROW ─────────────────────────────────────────────────────────────
+  makePiece(container, 'fence-to-right', x, sideBottomY, F_END_W, F_END_H);
+
+  for (let i = 0; i < numMids; i++) {
+    const tileX = x + F_END_W + i * F_MID_W;
+    makePiece(container, 'fence-middle-part', tileX, sideBottomY, F_MID_W, F_MID_H);
+  }
+
+  // Bottom-right corner — raised to front layer so it overlaps the right fence-up
+  makePiece(container, 'fence-to-left', rightCornerX, sideBottomY, F_END_W, F_END_H, 5);
+}
+
 function buildFence() {
   const pen = document.getElementById('chicken-pen');
   pen.innerHTML = '';
 
-  // ── TOP-LEFT ROW ─────────────────────────────────────────────────────────
-  // fence-to-left  adjacent to barn's left edge (rail points LEFT into row)
-  makePiece(pen, 'fence-to-left',
-    BARN_LEFT - F_END_W, TOP_Y, F_END_W, F_END_H);
-
-  // 6 × fence-middle going LEFT from the fence-to-left
-  for (let i = 1; i <= 6; i++) {
-    makePiece(pen, 'fence-middle-part',
-      BARN_LEFT - F_END_W - i * F_MID_W, TOP_Y, F_MID_W, F_MID_H);
-  }
-
-  // fence-to-right — top-left CORNER (post faces inward/right)
-  makePiece(pen, 'fence-to-right', TL_X, TOP_Y, F_END_W, F_END_H);
-
-  // ── LEFT SIDE (going DOWN) ────────────────────────────────────────────────
-  // 12 × fence-up stacked below the top-left corner.
-  // Each piece uses F_UP_STEP (not F_UP_H) so consecutive posts overlap by
-  // F_UP_OVERLAP pixels, preventing any gap from transparent image edges.
-  for (let i = 0; i < NUM_SIDE_UPS; i++) {
-    makePiece(pen, 'fence-up',
-      TL_X, SIDE_TOP_Y + i * F_UP_STEP, F_UP_W, F_UP_H);
-  }
-
-  // fence-to-right — bottom-left CORNER
-  makePiece(pen, 'fence-to-right', TL_X, SIDE_BOTTOM_Y, F_END_W, F_END_H);
-
-  // ── BOTTOM ROW (going RIGHT) ──────────────────────────────────────────────
-  // 21 × fence-middle starting just right of the bottom-left corner
-  for (let i = 0; i < NUM_BOTTOM_MIDS; i++) {
-    makePiece(pen, 'fence-middle-part',
-      TL_X + F_END_W + i * F_MID_W, SIDE_BOTTOM_Y, F_MID_W, F_MID_H);
-  }
-
-  // fence-to-left — bottom-right CORNER (matches bottom-left corner style, front layer)
-  makePiece(pen, 'fence-to-left', TR_X, SIDE_BOTTOM_Y, F_END_W, F_END_H, 5);
-
-  // ── RIGHT SIDE (going UP) ─────────────────────────────────────────────────
-  // Same logic as the left side — use F_UP_STEP to close gaps.
-  for (let i = 0; i < NUM_SIDE_UPS; i++) {
-    makePiece(pen, 'fence-up',
-      TR_X, SIDE_TOP_Y + i * F_UP_STEP, F_UP_W, F_UP_H);
-  }
-
-  // fence-to-right — top-right CORNER
-  makePiece(pen, 'fence-to-right', TR_X, TOP_Y, F_END_W, F_END_H);
-
-  // ── TOP-RIGHT ROW (going LEFT, back to barn's right edge) ────────────────
-  // Rightmost piece (flush against the top-right corner): fence-to-left
-  makePiece(pen, 'fence-to-left', TR_X - F_END_W, TOP_Y, F_END_W, F_END_H);
-  // Remaining 5 × fence-middle going left toward the barn
-  for (let i = 1; i <= 5; i++) {
-    makePiece(pen, 'fence-middle-part',
-      TR_X - F_END_W - i * F_MID_W, TOP_Y, F_MID_W, F_MID_H);
-  }
+  renderFence(pen, TL_X, TOP_Y, NUM_BOTTOM_MIDS, NUM_SIDE_UPS, {
+    barnGap: { left: BARN_LEFT, right: BARN_RIGHT },
+  });
 
   // ── PEN INTERIOR (the clickable chicken area) ─────────────────────────────
   const interior = document.createElement('div');
@@ -263,15 +284,121 @@ class Chicken {
     label.textContent = this.taskText;
     div.appendChild(label);
 
+    // ── Long-press to drag, short-press to open sell modal ───────────────────
     //
-    // Click the chicken itself → open a "sell" modal for that specific chicken.
-    // e.stopPropagation() prevents the click from also triggering the pen-interior
-    // click handler (which would open the "add chicken" modal instead).
+    // After LONG_PRESS_MS milliseconds held down, drag mode activates:
+    //   - cursor becomes a grabbing hand
+    //   - the chicken's walk animation pauses
+    //   - mousemove repositions the chicken within the pen
+    // On mouseup:
+    //   - if dragging: drop, save new position, resume animation
+    //   - if short press: open the sell modal (same as before)
     //
-    div.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (window.hasDragged) return;
-      openSellModal(this);
+    const LONG_PRESS_MS  = 300;
+    const DRAG_FPS       = 12;
+    let pressTimer       = null;
+    let dragAnimInterval = null;
+    let isDragging       = false;
+    let dragOffX         = 0;  // grab point inside the chicken element (screen px)
+    let dragOffY         = 0;
+
+    const onMove = (e) => {
+      if (!isDragging) return;
+
+      // Convert screen coords → pen-interior coords.
+      // pan and effectiveScale() come from app.js (loaded after this file,
+      // but these handlers only fire at interaction time, when app.js is ready).
+      const scale = effectiveScale();
+      const mapX  = (e.clientX       - pan.offsetX) / scale;
+      const mapY  = (e.clientY - HEADER_H - pan.offsetY) / scale;
+
+      let newX = mapX - PEN_INTERIOR_X - dragOffX / scale;
+      let newY = mapY - PEN_INTERIOR_Y - dragOffY / scale;
+
+      // Clamp to pen bounds
+      newX = Math.max(this.bounds.left,  Math.min(this.bounds.right,  newX));
+      newY = Math.max(this.bounds.top,   Math.min(this.bounds.bottom, newY));
+
+      this.x = newX;
+      this.y = newY;
+      div.style.left = newX + 'px';
+      div.style.top  = newY + 'px';
+    };
+
+    const onUp = () => {
+      clearTimeout(pressTimer);
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup',   onUp);
+
+      if (isDragging) {
+        isDragging = false;
+        div.style.cursor  = '';
+        div.style.zIndex  = '';
+        div.style.width   = '';  // restore CSS 46px
+        div.style.height  = '';
+        // Stop drag animation
+        clearInterval(dragAnimInterval);
+        dragAnimInterval = null;
+        // Persist the new position
+        const entry = chickenData.find(d => d.id === this.id);
+        if (entry) { entry.x = this.x; entry.y = this.y; saveChickens(); }
+        // Resume animation from a stopped state
+        this.enterState('stop');
+      } else {
+        // Short press → sell modal
+        if (!window.hasDragged) openSellModal(this);
+      }
+    };
+
+    // Prevent clicks on the chicken from bubbling to pen-interior (which would
+    // open the "add chicken" modal). The sell/drag logic runs via mousedown/mouseup.
+    div.addEventListener('click', (e) => e.stopPropagation());
+
+    div.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.stopPropagation(); // don't trigger pen-interior's "add chicken" handler
+
+      isDragging = false;
+
+      // Record where inside the chicken div we clicked (for accurate dragging)
+      const rect = div.getBoundingClientRect();
+      dragOffX = e.clientX - rect.left;
+      dragOffY = e.clientY - rect.top;
+
+      pressTimer = setTimeout(() => {
+        isDragging = true;
+        this.state = 'dragging'; // prevents stop/loaf anonymous timeouts from overriding the drag sprite
+        div.style.cursor = 'grabbing';
+        div.style.zIndex  = '30';  // float above other chickens (normally z-index:20)
+        div.style.width   = '55px'; // 46px × 1.2
+        div.style.height  = '55px';
+        // Pause walk so it doesn't fight the drag position updates
+        clearInterval(this.walkInterval);
+        clearTimeout(this.timer);
+        this.walkInterval = null;
+        this.timer = null;
+
+        // Pick drag animation sequence by probability:
+        //   70% → D1 sequence (3 frames)
+        //   30% → D2 sequence (4 frames, D2-01 repeated as bridge)
+        const useD1  = Math.random() < 0.5;
+        const frames = useD1
+          ? ['chicken-D1-01', 'chicken-D1-02', 'chicken-D1-03']
+          : ['chicken-D2-01', 'chicken-D2-02', 'chicken-D2-01', 'chicken-D2-03'];
+        const fps    = useD1 ? DRAG_FPS : 2;
+        let frameIdx = 0;
+        const imgEl  = div.querySelector('img');
+
+        imgEl.src = `assets/images/chicken/${frames[0]}.png`;
+        dragAnimInterval = setInterval(() => {
+          frameIdx = (frameIdx + 1) % frames.length;
+          imgEl.src = `assets/images/chicken/${frames[frameIdx]}.png`;
+        }, Math.round(1000 / fps));
+
+        document.addEventListener('mousemove', onMove);
+      }, LONG_PRESS_MS);
+
+      document.addEventListener('mouseup', onUp);
     });
 
     document.getElementById('pen-interior').appendChild(div);
