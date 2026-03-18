@@ -180,7 +180,7 @@ img, .pixel-art {
   position: absolute;
   width: 46px;
   height: 46px;
-  cursor: pointer;
+  cursor: grab;
   z-index: 20;
   /* transform-origin: center — default, no change needed */
 }
@@ -316,9 +316,9 @@ img, .pixel-art {
     0 0 0 2px #5a3020,
     0 0 0 6px #8b5e3c,
     0 8px 32px rgba(0, 0, 0, 0.8);
-  padding: 24px 28px;
-  min-width: 340px;
-  max-width: 480px;
+  padding: 34px 39px;
+  min-width: 476px;
+  max-width: 672px;
   color: #f5e6d0;
 }
 
