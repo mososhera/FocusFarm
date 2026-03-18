@@ -74,11 +74,15 @@ const TL_X  = BARN_LEFT - F_END_W - 6 * F_MID_W - F_END_W;  // 258
 const SIDE_TOP_Y = TOP_Y + F_END_H;  // 175
 
 // ── Fence-up overlap (50%) ────────────────────────────────────────────────────
-const F_UP_STEP    = Math.round(F_UP_H * 0.5);  // 19px — 50% overlap
+const F_UP_STEP = Math.round(F_UP_H * 0.5);  // 19px — 50% overlap between consecutive posts
 
-// 25 tiles × 19px/tile = 475px — keeps the pen roughly the same height as before.
+// How far the first fence-up tile tucks up behind the corner cap (40% of post height).
+// This closes the visual gap at the corner-to-side join.
+const CORNER_UP_OVERLAP = Math.round(F_UP_H * 0.4);  // 15px
+
+// 25 tiles × 19px/tile, starting CORNER_UP_OVERLAP above SIDE_TOP_Y.
 const NUM_SIDE_UPS  = 25;
-const SIDE_BOTTOM_Y = SIDE_TOP_Y + NUM_SIDE_UPS * F_UP_STEP;  // 275 + 475 = 750
+const SIDE_BOTTOM_Y = SIDE_TOP_Y - CORNER_UP_OVERLAP + NUM_SIDE_UPS * F_UP_STEP;  // 735
 
 // TR_X = TL_X + F_END_W + 21×F_MID_W = 258+14+399 = 671
 const NUM_BOTTOM_MIDS = 21;
@@ -142,32 +146,34 @@ function makePiece(container, imgName, x, y, w, h, zIndex = 'auto') {
 //   BOTTOM ROW: fence-to-right | numMids × fence-middle-part | fence-to-left
 //
 function renderFence(container, x, y, numMids, numSideUps, opts = {}) {
-  const step         = Math.round(F_UP_H * 0.5); // 50% overlap between fence-up tiles
-  const rightCornerX = x + F_END_W + numMids * F_MID_W;
-  const sideTopY     = y + F_END_H;
-  const sideBottomY  = sideTopY + numSideUps * step;
+  const step          = Math.round(F_UP_H * 0.5);  // 50% overlap between posts
+  const cornerOverlap = Math.round(F_UP_H * 0.4);  // 40% tuck-in at corner joins
+  const rightCornerX  = x + F_END_W + numMids * F_MID_W;
 
-  // ── TOP ROW ────────────────────────────────────────────────────────────────
-  makePiece(container, 'fence-to-right', x, y, F_END_W, F_END_H);
+  // The first fence-up starts ABOVE the bottom of the corner cap by cornerOverlap px,
+  // so the post tucks behind the cap with no gap — same visual density as post-to-post.
+  const sideTopY    = y + F_END_H - cornerOverlap;
+  const sideBottomY = sideTopY + numSideUps * step;
+
+  // ── TOP ROW — corners at z-index 0 so fence-up tiles render in front ───────
+  makePiece(container, 'fence-to-right', x, y, F_END_W, F_END_H, 0);
 
   for (let i = 0; i < numMids; i++) {
     const tileX = x + F_END_W + i * F_MID_W;
-    // Skip tiles that fall inside the barn opening zone
     if (opts.barnGap &&
         tileX >= opts.barnGap.left - F_END_W &&
         tileX <  opts.barnGap.right) continue;
     makePiece(container, 'fence-middle-part', tileX, y, F_MID_W, F_MID_H);
   }
 
-  // End-cap that "closes" the fence against the barn's left wall
   if (opts.barnGap) {
     makePiece(container, 'fence-to-left',
-      opts.barnGap.left - F_END_W, y, F_END_W, F_END_H);
+      opts.barnGap.left - F_END_W, y, F_END_W, F_END_H, 0);
   }
 
-  makePiece(container, 'fence-to-left', rightCornerX, y, F_END_W, F_END_H);
+  makePiece(container, 'fence-to-left', rightCornerX, y, F_END_W, F_END_H, 0);
 
-  // ── LEFT SIDE — depth-sorted so lower tiles render in front ──────────────
+  // ── LEFT SIDE — z-index ascending so lower (closer) posts render in front ──
   for (let i = 0; i < numSideUps; i++) {
     makePiece(container, 'fence-up',
       x, sideTopY + i * step, F_UP_W, F_UP_H, i + 1);
@@ -179,16 +185,15 @@ function renderFence(container, x, y, numMids, numSideUps, opts = {}) {
       rightCornerX, sideTopY + i * step, F_UP_W, F_UP_H, i + 1);
   }
 
-  // ── BOTTOM ROW ─────────────────────────────────────────────────────────────
-  makePiece(container, 'fence-to-right', x, sideBottomY, F_END_W, F_END_H);
+  // ── BOTTOM ROW — corners at z-index 0; last fence-up (z-index numSideUps) renders in front
+  makePiece(container, 'fence-to-right', x, sideBottomY, F_END_W, F_END_H, 0);
 
   for (let i = 0; i < numMids; i++) {
     const tileX = x + F_END_W + i * F_MID_W;
     makePiece(container, 'fence-middle-part', tileX, sideBottomY, F_MID_W, F_MID_H);
   }
 
-  // Bottom-right corner — raised to front layer so it overlaps the right fence-up
-  makePiece(container, 'fence-to-left', rightCornerX, sideBottomY, F_END_W, F_END_H, 5);
+  makePiece(container, 'fence-to-left', rightCornerX, sideBottomY, F_END_W, F_END_H, 0);
 }
 
 function buildFence() {
