@@ -587,7 +587,7 @@ function openChickenModal() {
   UI.show({
     title: '🐔 Add a Task',
     body: `
-      <p style="color:#c8a87a; font-size:10px; font-family:sans-serif; line-height:1.6; margin-bottom:12px;">
+      <p style="color:#c8a87a; font-size:14px; font-family:sans-serif; line-height:1.6; margin-bottom:12px;">
         Each chicken represents one task.<br>They'll roam the pen while you work!
       </p>
 
