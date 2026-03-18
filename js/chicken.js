@@ -73,16 +73,17 @@ const TL_X  = BARN_LEFT - F_END_W - 6 * F_MID_W - F_END_W;  // 258
 
 const SIDE_TOP_Y = TOP_Y + F_END_H;  // 175
 
-// ── Fence-up overlap (50%) ────────────────────────────────────────────────────
-const F_UP_STEP = Math.round(F_UP_H * 0.5);  // 19px — 50% overlap between consecutive posts
-
-// How far the first fence-up tile tucks up behind the corner cap (40% of post height).
-// This closes the visual gap at the corner-to-side join.
+// How far the first/last fence-up tile tucks behind the corner cap (40% of post height).
 const CORNER_UP_OVERLAP = Math.round(F_UP_H * 0.4);  // 15px
 
-// 25 tiles × 19px/tile, starting CORNER_UP_OVERLAP above SIDE_TOP_Y.
-const NUM_SIDE_UPS  = 25;
-const SIDE_BOTTOM_Y = SIDE_TOP_Y - CORNER_UP_OVERLAP + NUM_SIDE_UPS * F_UP_STEP;  // 735
+// ── Bottom corner sprite: fence-up-to-right (native 12×30 at 2× × 0.6) ──────
+const F_UTR_W = Math.round(12 * 2 * 0.6);  // 14px — matches F_END_W; layout unchanged
+const F_UTR_H = Math.round(30 * 2 * 0.6);  // 36px — slightly taller than top corners
+
+// y of the bottom corner tops. Fence-up tile count is derived dynamically inside
+// renderFence so that adjusting SIDE_BOTTOM_Y automatically re-distributes the posts.
+// PEN_INTERIOR_H = SIDE_BOTTOM_Y − SIDE_TOP_Y = 735 − 275 = 460px
+const SIDE_BOTTOM_Y = 735;
 
 // TR_X = TL_X + F_END_W + 21×F_MID_W = 258+14+399 = 671
 const NUM_BOTTOM_MIDS = 21;
@@ -104,7 +105,7 @@ const PEN_INTERIOR_H = SIDE_BOTTOM_Y - SIDE_TOP_Y;   // 475
 // set exact display dimensions without affecting layout flow. Each piece is
 // taken out of document flow (position:absolute) so pieces don't push each other.
 //
-function makePiece(container, imgName, x, y, w, h, zIndex = 'auto') {
+function makePiece(container, imgName, x, y, w, h, zIndex = 'auto', transform = '') {
   const div = document.createElement('div');
   div.style.cssText = `
     position: absolute;
@@ -118,44 +119,51 @@ function makePiece(container, imgName, x, y, w, h, zIndex = 'auto') {
     image-rendering: pixelated;
     image-rendering: crisp-edges;
     z-index: ${zIndex};
+    ${transform ? `transform: ${transform};` : ''}
   `;
   container.appendChild(div);
 }
 
 // ── renderFence ───────────────────────────────────────────────────────────────
 //
-// Draws a complete fenced enclosure. Reusable — call it with different origins
-// to place multiple pens anywhere on the map.
+// Draws a complete fenced enclosure. Reusable for multiple pens on the map.
 //
 // Parameters:
-//   container  — parent DOM element (e.g. #chicken-pen)
-//   x, y       — top-left corner of the enclosure in map coordinates
-//   numMids    — number of fence-middle-part tiles in each horizontal row
-//   numSideUps — number of fence-up tiles per side (50% vertical overlap)
-//   opts       — optional:
-//     opts.barnGap = { left, right }
-//       Absolute map-x range of a barn opening in the top row.
-//       Middle tiles whose left edge falls in [left − F_END_W, right) are skipped.
-//       A fence-to-left end-cap is placed flush against the barn's left edge.
+//   container — parent DOM element
+//   x, y      — top-left corner of the enclosure in map coordinates
+//   numMids   — number of fence-middle-part tiles per horizontal row
+//   bottomY   — y of the top of the bottom corner sprites (= SIDE_BOTTOM_Y)
+//               The fence-up tile count is derived automatically from the
+//               available space so that changing bottomY adjusts the sides.
+//   opts      — optional:
+//     opts.barnGap = { left, right }  — x range where the top row opens for a barn
 //
 // Layout:
 //   TOP ROW:    fence-to-right | numMids × fence-middle-part | fence-to-left
-//               (barn gap tiles are omitted; end-cap placed at gap.left − F_END_W)
-//   LEFT SIDE:  numSideUps × fence-up, depth-sorted (z-index 1 → numSideUps)
-//   RIGHT SIDE: same depth-sorted stack
-//   BOTTOM ROW: fence-to-right | numMids × fence-middle-part | fence-to-left
+//   LEFT SIDE:  fence-up × N, left-edge-aligned to top-left corner, depth-sorted
+//   RIGHT SIDE: fence-up × N, right-edge-aligned to top-right corner, depth-sorted
+//   BOTTOM ROW: fence-up-to-right | numMids × fence-middle-part | fence-up-to-right (flipped)
 //
-function renderFence(container, x, y, numMids, numSideUps, opts = {}) {
-  const step          = Math.round(F_UP_H * 0.5);  // 50% overlap between posts
-  const cornerOverlap = Math.round(F_UP_H * 0.4);  // 40% tuck-in at corner joins
+function renderFence(container, x, y, numMids, bottomY, opts = {}) {
+  const cornerOverlap = CORNER_UP_OVERLAP;
   const rightCornerX  = x + F_END_W + numMids * F_MID_W;
 
-  // The first fence-up starts ABOVE the bottom of the corner cap by cornerOverlap px,
-  // so the post tucks behind the cap with no gap — same visual density as post-to-post.
-  const sideTopY    = y + F_END_H - cornerOverlap;
-  const sideBottomY = sideTopY + numSideUps * step;
+  // ── Compute fence-up tile count & step dynamically ─────────────────────────
+  //
+  // Available span = from (first post top) to (last post bottom):
+  //   first post top  = top-corner bottom − cornerOverlap  (tucks under top cap)
+  //   last post bottom = bottomY + cornerOverlap            (tucks into bottom cap)
+  //
+  const sideTopY  = y + F_END_H - cornerOverlap;
+  const availSpan = (bottomY + cornerOverlap) - sideTopY;  // total px fence-up must cover
 
-  // ── TOP ROW — corners at z-index 0 so fence-up tiles render in front ───────
+  // Start from 50% overlap, round tile count up, then solve step exactly so
+  // the posts fill availSpan with no gap. Step stays within 40–60% of F_UP_H.
+  const baseStep   = Math.round(F_UP_H * 0.5);
+  const numSideUps = Math.max(2, Math.ceil((availSpan - F_UP_H) / baseStep) + 1);
+  const step       = (availSpan - F_UP_H) / (numSideUps - 1);  // adjusted step (≈ 19px)
+
+  // ── TOP ROW — z-index 0 so fence-up tiles always render in front ──────────
   makePiece(container, 'fence-to-right', x, y, F_END_W, F_END_H, 0);
 
   for (let i = 0; i < numMids; i++) {
@@ -165,44 +173,47 @@ function renderFence(container, x, y, numMids, numSideUps, opts = {}) {
         tileX <  opts.barnGap.right) continue;
     makePiece(container, 'fence-middle-part', tileX, y, F_MID_W, F_MID_H);
   }
-
   if (opts.barnGap) {
     makePiece(container, 'fence-to-left',
       opts.barnGap.left - F_END_W, y, F_END_W, F_END_H, 0);
   }
-
   makePiece(container, 'fence-to-left', rightCornerX, y, F_END_W, F_END_H, 0);
 
-  // ── LEFT SIDE — z-index ascending so lower (closer) posts render in front ──
+  // ── LEFT SIDE — left edge at x; z-index ascending (lower tiles in front) ──
   for (let i = 0; i < numSideUps; i++) {
     makePiece(container, 'fence-up',
-      x, sideTopY + i * step, F_UP_W, F_UP_H, i + 1);
+      x, Math.round(sideTopY + i * step), F_UP_W, F_UP_H, i + 1);
   }
 
-  // ── RIGHT SIDE — right-align posts to the right edge of fence-to-left ───────
-  // fenceUp.x = cornerX + cornerWidth - fenceUpWidth  (right edges flush)
+  // ── RIGHT SIDE — right edge flush with right corner's right edge ──────────
   const rightPostX = rightCornerX + F_END_W - F_UP_W;
   for (let i = 0; i < numSideUps; i++) {
     makePiece(container, 'fence-up',
-      rightPostX, sideTopY + i * step, F_UP_W, F_UP_H, i + 1);
+      rightPostX, Math.round(sideTopY + i * step), F_UP_W, F_UP_H, i + 1);
   }
 
-  // ── BOTTOM ROW — corners at z-index 0; last fence-up (z-index numSideUps) renders in front
-  makePiece(container, 'fence-to-right', x, sideBottomY, F_END_W, F_END_H, 0);
+  // ── BOTTOM ROW — fence-up-to-right replaces old flat corner sprites ────────
+  //   Left:  fence-up-to-right  (left edge at x, matching left-side posts)
+  //   Right: fence-up-to-right flipped with scaleX(-1)  (right edge at rightCornerX + F_UTR_W)
+  //   F_UTR_W == F_END_W so middle tile positions are identical to the top row.
+  makePiece(container, 'fence-up-to-right', x, bottomY, F_UTR_W, F_UTR_H, 0);
 
   for (let i = 0; i < numMids; i++) {
-    const tileX = x + F_END_W + i * F_MID_W;
-    makePiece(container, 'fence-middle-part', tileX, sideBottomY, F_MID_W, F_MID_H);
+    const tileX = x + F_UTR_W + i * F_MID_W;
+    makePiece(container, 'fence-middle-part', tileX, bottomY, F_MID_W, F_MID_H);
   }
 
-  makePiece(container, 'fence-to-left', rightCornerX, sideBottomY, F_END_W, F_END_H, 0);
+  // Flipped right corner: scaleX(-1) mirrors around its own centre, keeping
+  // the bounding box at rightCornerX so the right edge stays at rightCornerX + F_UTR_W.
+  makePiece(container, 'fence-up-to-right',
+    rightCornerX, bottomY, F_UTR_W, F_UTR_H, 0, 'scaleX(-1)');
 }
 
 function buildFence() {
   const pen = document.getElementById('chicken-pen');
   pen.innerHTML = '';
 
-  renderFence(pen, TL_X, TOP_Y, NUM_BOTTOM_MIDS, NUM_SIDE_UPS, {
+  renderFence(pen, TL_X, TOP_Y, NUM_BOTTOM_MIDS, SIDE_BOTTOM_Y, {
     barnGap: { left: BARN_LEFT, right: BARN_RIGHT },
   });
 
