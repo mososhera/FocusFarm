@@ -188,7 +188,7 @@ function buildCropField() {
   wateringCan.style.cssText = `
     position: absolute;
     left: ${GRID_COLS * CELL_W - PATCH_GAP + 20 + 7}px;
-    top:  -55px;
+    top:  -75px;
     width:  64px;
     height: 64px;
     image-rendering: pixelated;
