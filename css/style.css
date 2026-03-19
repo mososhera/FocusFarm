@@ -231,6 +231,51 @@ img, .pixel-art {
   top: 280px;
 }
 
+/* ============================================================
+   CLOCK BOX
+   Sized to 3×2 soil patches (142×91px). Top-right of the map.
+   ============================================================ */
+#clock-box {
+  position: absolute;
+  left: 1420px;
+  top: 80px;
+  width: 142px;
+  height: 91px;
+  background: #2c1810;
+  border: 3px solid #8b5e3c;
+  box-shadow:
+    0 0 0 1px #5a3020,
+    0 0 0 3px #8b5e3c;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px;
+  font-family: 'Press Start 2P', monospace;
+  pointer-events: none;
+}
+
+.clock-year {
+  font-size: 13px;
+  color: #f5c842;
+  line-height: 1;
+}
+
+.clock-date {
+  font-size: 5px;
+  color: #c8a87a;
+  line-height: 1;
+  text-align: center;
+}
+
+.clock-time {
+  font-size: 10px;
+  color: #f5e6d0;
+  line-height: 1;
+}
+
 .soil-patch {
   position: absolute;
   width: 44px;   /* 74px × 0.6 ≈ 44px */
