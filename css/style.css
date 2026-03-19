@@ -654,8 +654,8 @@ img, .pixel-art {
 }
 
 #info-box img {
-  width: 56px;
-  height: 56px;
+  width: 67px;
+  height: 67px;
   image-rendering: pixelated;
   position: relative;
   z-index: 1;
