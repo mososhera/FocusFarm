@@ -82,8 +82,8 @@ const F_UTR_H = Math.round(30 * 2 * 0.6);  // 36px — slightly taller than top 
 
 // y of the bottom corner tops. Fence-up tile count is derived dynamically inside
 // renderFence so that adjusting SIDE_BOTTOM_Y automatically re-distributes the posts.
-// PEN_INTERIOR_H = SIDE_BOTTOM_Y − SIDE_TOP_Y = 735 − 275 = 460px
-const SIDE_BOTTOM_Y = 735;
+// PEN_INTERIOR_H = SIDE_BOTTOM_Y − SIDE_TOP_Y = 716 − 275 = 441px
+const SIDE_BOTTOM_Y = 716;
 
 // TR_X = TL_X + F_END_W + 21×F_MID_W = 258+14+399 = 671
 const NUM_BOTTOM_MIDS = 21;
