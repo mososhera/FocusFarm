@@ -734,47 +734,77 @@ function openSellModal(chicken) {
 
 // --- Remove a chicken from the pen ---
 function sellChicken(chicken) {
-  // 1. Stop all timers
+  // Stop all running timers so the chicken freezes for the farewell animation
   clearTimeout(chicken.timer);
   clearInterval(chicken.walkInterval);
+  chicken.timer        = null;
+  chicken.walkInterval = null;
 
-  // 2. Get the chicken's screen position BEFORE removing the element,
-  //    so we can launch the dollar animation from the right spot.
-  //    The chicken div is inside #pen-interior which is inside #chicken-pen
-  //    which is at (0,0) inside #farm-map.
-  //    Pen interior offset: (PEN_INTERIOR_X, PEN_INTERIOR_Y) in farm-map coords.
-  const animX = PEN_INTERIOR_X + chicken.x + 23; // horizontal centre of 46px sprite
-  const animY = PEN_INTERIOR_Y + chicken.y;       // top of the chicken
-
-  // 3. Remove the DOM element
-  chicken.el.remove();
-
-  // 4. Remove from the data array and save
+  // Remove from data immediately so it won't restore on reload
   chickenData = chickenData.filter(d => d.id !== chicken.id);
   saveChickens();
 
-  // 5. Play the dollar animation at the chicken's map position
-  showDollarAnimation(animX, animY);
+  const div = chicken.el;
+  const img = div.querySelector('img');
+
+  // ── Step 1: Farewell blink at 2 FPS (500ms per frame) ────────────────────
+  // eye-close → loaf → eye-close
+  const farewellFrames = [
+    CHICKEN_SPRITES.eyeClose,
+    CHICKEN_SPRITES.loaf,
+    CHICKEN_SPRITES.eyeClose,
+  ];
+  let frameIdx = 0;
+  img.src = farewellFrames[0];
+  div.classList.remove('facing-right'); // face left while blinking
+
+  const farewellInterval = setInterval(() => {
+    frameIdx++;
+    if (frameIdx >= farewellFrames.length) {
+      clearInterval(farewellInterval);
+      // ── Step 2: Walk toward the barn door then vanish ──────────────────
+      walkChickenToBarn(chicken, div, img);
+      return;
+    }
+    img.src = farewellFrames[frameIdx];
+  }, 500);
 }
 
-// --- Floating dollar sign animation ---
-//
-// We create a div directly on #farm-map so it moves with the map during panning.
-// A CSS animation (defined in style.css) makes it float upward and fade out.
-//
-function showDollarAnimation(mapX, mapY) {
-  const farmMap = document.getElementById('farm-map');
+// Walk the chicken from its current position to the barn door, then remove it
+function walkChickenToBarn(chicken, div, img) {
+  const targetX = Math.floor(rand(DOOR_SPAWN_X_MIN, DOOR_SPAWN_X_MAX));
+  const targetY = DOOR_SPAWN_Y;
+  const SPEED   = 1.5; // px per tick
+  let walkFrame = 0;
 
-  const el = document.createElement('div');
-  el.className = 'dollar-float';
-  el.textContent = '$';
-  el.style.left = mapX + 'px';
-  el.style.top  = mapY + 'px';
+  const walkInterval = setInterval(() => {
+    const dx   = targetX - chicken.x;
+    const dy   = targetY - chicken.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
 
-  farmMap.appendChild(el);
+    if (dist <= SPEED + 1) {
+      clearInterval(walkInterval);
+      div.remove();
+      return;
+    }
 
-  // Remove the element once the CSS animation completes (1.2 seconds)
-  el.addEventListener('animationend', () => el.remove());
+    // Move one step toward the door
+    chicken.x += (dx / dist) * SPEED;
+    chicken.y += (dy / dist) * SPEED;
+    div.style.left = chicken.x + 'px';
+    div.style.top  = chicken.y + 'px';
+
+    // Face the direction of travel
+    if (dx > 0) {
+      div.classList.add('facing-right');
+    } else {
+      div.classList.remove('facing-right');
+    }
+
+    // Alternate walk sprites
+    walkFrame = 1 - walkFrame;
+    img.src = CHICKEN_SPRITES[walkFrame === 0 ? 'walkFront' : 'walkBack'];
+  }, 200); // 5 fps — matches the normal walk animation tick
 }
 
 // BACKLOG: money bar — a UI strip showing accumulated "coins" earned from sold
