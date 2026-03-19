@@ -317,18 +317,18 @@ img, .pixel-art {
     0 0 0 2px #5a3020,
     0 0 0 6px #8b5e3c,
     0 8px 32px rgba(0, 0, 0, 0.8);
-  padding: 51px 59px;
+  padding: 72px 59px;
   min-width: 514px;
   max-width: 808px;
   color: #f5e6d0;
 }
 
 #modal-title {
-  font-size: 10px;
+  font-size: 14px;
   color: #f5c842;
-  margin-bottom: 20px;
+  margin-bottom: 30px;
   text-align: center;
-  line-height: 1.6;
+  line-height: 1.8;
 }
 
 #modal-body {
@@ -339,10 +339,10 @@ img, .pixel-art {
 .modal-label {
   display: block;
   font-family: 'Press Start 2P', monospace;
-  font-size: 10px;
+  font-size: 8px;
   color: #c8a87a;
-  margin-bottom: 6px;
-  margin-top: 14px;
+  margin-bottom: 10px;
+  margin-top: 28px;
 }
 
 .modal-input {
@@ -422,7 +422,7 @@ img, .pixel-art {
 .modal-actions {
   display: flex;
   gap: 10px;
-  margin-top: 22px;
+  margin-top: 44px;
 }
 
 .btn-confirm,

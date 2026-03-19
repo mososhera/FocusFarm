@@ -595,7 +595,7 @@ function openChickenModal() {
   UI.show({
     title: '🐔 What\'s on your mind?',
     body: `
-      <p style="color:#c8a87a; font-size:14px; font-family:sans-serif; line-height:1.6; margin-bottom:12px;">
+      <p style="color:#c8a87a; font-size:12px; font-family:sans-serif; line-height:1.8; margin-bottom:0;">
         Your chickens will roam the pen while you focus.
       </p>
 
@@ -609,7 +609,7 @@ function openChickenModal() {
       >
 
       <div class="modal-actions">
-        <button class="btn-confirm" id="chicken-add-btn">Pen it up</button>
+        <button class="btn-confirm" id="chicken-add-btn">Buy Chicken</button>
         <button class="btn-cancel"  id="chicken-cancel-btn">Never mind</button>
       </div>
     `,
