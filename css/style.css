@@ -655,8 +655,8 @@ img, .pixel-art {
 }
 
 #question-box img {
-  width: 87px;
-  height: 87px;
+  width: 44px;
+  height: 44px;
   image-rendering: pixelated;
   position: relative;
   top: -12px;
