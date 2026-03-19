@@ -317,9 +317,11 @@ img, .pixel-art {
     0 0 0 2px #5a3020,
     0 0 0 6px #8b5e3c,
     0 8px 32px rgba(0, 0, 0, 0.8);
-  padding: 72px 59px;
+  padding: 72px 59px 28px;
   min-width: 514px;
   max-width: 808px;
+  max-height: 88vh;
+  overflow-y: auto;
   color: #f5e6d0;
 }
 
@@ -379,11 +381,13 @@ img, .pixel-art {
   border: 2px solid #5a3020;
   color: #c8a87a;
   font-family: 'Press Start 2P', monospace;
-  font-size: 6px;
-  padding: 8px 4px;
+  padding: 10px 6px;
   cursor: pointer;
   text-align: center;
-  line-height: 1.8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
 
 .plant-btn:hover,
@@ -395,9 +399,24 @@ img, .pixel-art {
 
 .plant-btn img {
   display: block;
-  margin: 0 auto 4px;
   width: 32px;
   height: 32px;
+}
+
+.plant-btn .plant-name {
+  font-size: 5px;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.plant-btn .plant-desc {
+  font-size: 5px;
+  color: #7a9a5a;
+  line-height: 1.4;
+}
+
+.plant-btn.selected .plant-desc {
+  color: #a0c87a;
 }
 
 /* Time options */
@@ -428,7 +447,11 @@ img, .pixel-art {
 .modal-actions {
   display: flex;
   gap: 10px;
-  margin-top: 44px;
+  margin-top: 36px;
+  position: sticky;
+  bottom: 0;
+  background: #2c1810;
+  padding: 16px 0 8px;
 }
 
 .btn-confirm,
@@ -696,4 +719,151 @@ img, .pixel-art {
   0%   { transform: scale(0.7); opacity: 0; }
   65%  { transform: scale(1.15); }
   100% { transform: scale(1);   opacity: 1; }
+}
+
+/* ============================================================
+   CROP MODAL — Notes / Checklist tab switcher
+   ============================================================ */
+.notes-section {
+  margin-top: 28px;
+}
+
+.tab-switcher {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0;
+}
+
+.tab-btn {
+  flex: 1;
+  background: #1a0e08;
+  border: 2px solid #5a3020;
+  color: #7a6050;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+
+.tab-btn + .tab-btn {
+  border-left: none;
+}
+
+.tab-btn.active {
+  background: #2c1810;
+  color: #f5c842;
+  border-color: #f5c842;
+  border-bottom-color: #2c1810;
+  position: relative;
+  z-index: 1;
+}
+
+.tab-panel {
+  border: 2px solid #5a3020;
+  padding: 10px;
+  margin-top: -2px;
+}
+
+.tab-btn.active ~ * .tab-panel,
+.tab-btn.active + .tab-panel {
+  border-top-color: #f5c842;
+}
+
+/* ============================================================
+   CROP MODAL — Checklist
+   ============================================================ */
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.checklist-check {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: #f5c842;
+}
+
+.checklist-text-input {
+  flex: 1;
+  background: #1a0e08;
+  border: 1px solid #3a2010;
+  color: #f5e6d0;
+  font-family: sans-serif;
+  font-size: 12px;
+  padding: 4px 8px;
+  outline: none;
+  min-width: 0;
+}
+
+.checklist-text-input:focus {
+  border-color: #f5c842;
+}
+
+.checklist-remove-btn {
+  background: none;
+  border: none;
+  color: #7a3030;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.checklist-remove-btn:hover {
+  color: #c05050;
+}
+
+.checklist-add-btn {
+  width: 100%;
+  background: none;
+  border: 1px dashed #5a3020;
+  color: #7a6050;
+  font-family: sans-serif;
+  font-size: 11px;
+  padding: 5px 8px;
+  cursor: pointer;
+  text-align: left;
+  margin-top: 4px;
+}
+
+.checklist-add-btn:hover {
+  color: #c8a87a;
+  border-color: #8b5e3c;
+}
+
+/* ============================================================
+   CROP MODAL — Custom time input
+   ============================================================ */
+.custom-time-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.custom-time-input {
+  width: 90px;
+  background: #1a0e08;
+  border: 2px solid #5a3020;
+  color: #f5e6d0;
+  font-family: sans-serif;
+  font-size: 12px;
+  padding: 5px 8px;
+  outline: none;
+}
+
+.custom-time-input:focus {
+  border-color: #f5c842;
+}
+
+.custom-time-unit {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #c8a87a;
 }

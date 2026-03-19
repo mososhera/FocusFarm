@@ -60,7 +60,7 @@ const PLANTS = {
   }
 };
 
-// Time options for the crop timer (in minutes)
+// Time options for the crop timer (in minutes) — legacy, kept for reference
 const TIME_OPTIONS = [
   { label: '25 min',   minutes: 25  },
   { label: '50 min',   minutes: 50  },
@@ -68,6 +68,37 @@ const TIME_OPTIONS = [
   { label: '2 hours',  minutes: 120 },
   { label: '4 hours',  minutes: 240 },
 ];
+
+// Per-crop time presets shown in the planting modal
+const CROP_TIME_OPTIONS = {
+  turnip: [
+    { label: '5 min',  minutes: 5  },
+    { label: '10 min', minutes: 10 },
+    { label: '15 min', minutes: 15 },
+    { label: '20 min', minutes: 20 },
+    { label: '25 min', minutes: 25 },
+  ],
+  cauliflower: [
+    { label: '45 min', minutes: 45  },
+    { label: '50 min', minutes: 50  },
+    { label: '1h',     minutes: 60  },
+    { label: '1h 30m', minutes: 90  },
+    { label: '2h',     minutes: 120 },
+  ],
+  watermelon: [
+    { label: '1 hour',  minutes: 60  },
+    { label: '2 hours', minutes: 120 },
+    { label: '3 hours', minutes: 180 },
+    { label: '4 hours', minutes: 240 },
+  ],
+};
+
+// Custom input config per crop type
+const CROP_CUSTOM_CONFIG = {
+  turnip:      { min: 1,  max: 30,  unit: 'min',   toMinutes: v => v       },
+  cauliflower: { min: 30, max: 120, unit: 'min',   toMinutes: v => v       },
+  watermelon:  { min: 1,  max: 12,  unit: 'hours', toMinutes: v => v * 60  },
+};
 
 
 // ============================================================
@@ -306,39 +337,124 @@ function clearCrop(index) {
   }
 }
 
+// Rebuild the time-button row when the selected crop type changes
+function renderCropTimeOptions(type, onSelect) {
+  const container = document.getElementById('time-options-container');
+  const cfg       = CROP_CUSTOM_CONFIG[type];
+
+  container.style.opacity    = '0';
+  container.style.transition = 'opacity 0.15s';
+
+  setTimeout(() => {
+    container.innerHTML = '';
+
+    CROP_TIME_OPTIONS[type].forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'time-btn';
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        const wrap = container.querySelector('.custom-time-wrap');
+        if (wrap) wrap.style.display = 'none';
+        onSelect(opt.minutes);
+      });
+      container.appendChild(btn);
+    });
+
+    // Custom button
+    const customBtn = document.createElement('button');
+    customBtn.className = 'time-btn';
+    customBtn.textContent = 'Custom';
+    customBtn.addEventListener('click', () => {
+      container.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+      customBtn.classList.add('selected');
+      const wrap = container.querySelector('.custom-time-wrap');
+      wrap.style.display = 'flex';
+      wrap.querySelector('.custom-time-input').focus();
+    });
+    container.appendChild(customBtn);
+
+    // Custom input row (hidden until Custom is clicked)
+    const wrap = document.createElement('div');
+    wrap.className = 'custom-time-wrap';
+    wrap.style.display = 'none';
+
+    const numInput = document.createElement('input');
+    numInput.type        = 'number';
+    numInput.className   = 'custom-time-input';
+    numInput.min         = cfg.min;
+    numInput.max         = cfg.max;
+    numInput.placeholder = `${cfg.min}–${cfg.max}`;
+    numInput.addEventListener('input', () => {
+      const val = parseInt(numInput.value);
+      onSelect((!isNaN(val) && val >= cfg.min && val <= cfg.max)
+        ? cfg.toMinutes(val) : null);
+    });
+
+    const unitLabel = document.createElement('span');
+    unitLabel.className   = 'custom-time-unit';
+    unitLabel.textContent = cfg.unit;
+
+    wrap.appendChild(numInput);
+    wrap.appendChild(unitLabel);
+    container.appendChild(wrap);
+
+    container.style.opacity = '1';
+  }, 80);
+}
+
 // --- Planting modal ---
 function openPlantModal() {
-  let selectedType    = null;
+  let selectedType    = 'turnip';
   let selectedMinutes = null;
 
   UI.show({
     title: '🌾 Plant a Crop',
     body: `
+      <p style="color:#c8a87a; font-size:12px; font-family:sans-serif; line-height:1.8; margin-bottom:0;">
+        Choose a crop that matches how long you'll focus.
+      </p>
+
       <label class="modal-label">Task name:</label>
       <input type="text" id="crop-task-input" class="modal-input"
              placeholder="e.g. Finish the report..." maxlength="60">
 
       <label class="modal-label">Choose plant type:</label>
       <div class="plant-options">
-        <button class="plant-btn" data-type="turnip">
-          <img src="assets/images/crops/turnip/turnip-sprout.png" alt="" style="width:48px;height:48px">
-          Turnip<br><span style="color:#7a9a5a; font-size:5px">Fast (3 stages)</span>
+        <button class="plant-btn selected" data-type="turnip">
+          <img src="assets/images/crops/turnip/turnip-sprout.png" alt="">
+          <span class="plant-name">Turnip</span>
+          <span class="plant-desc">🌱 Quick</span>
         </button>
         <button class="plant-btn" data-type="cauliflower">
-          <img src="assets/images/crops/cauliflower/cauliflower-sprout.png" alt="" style="width:48px;height:48px">
-          Cauli-<br>flower<br><span style="color:#7a9a5a; font-size:5px">Med (4 stages)</span>
+          <img src="assets/images/crops/cauliflower/cauliflower-sprout.png" alt="">
+          <span class="plant-name">Cauliflower</span>
+          <span class="plant-desc">🌿 Medium</span>
         </button>
         <button class="plant-btn" data-type="watermelon">
-          <img src="assets/images/crops/watermelon/watermelon-sprout.png" alt="" style="width:48px;height:48px">
-          Melon<br><span style="color:#7a9a5a; font-size:5px">Slow (4 stages)</span>
+          <img src="assets/images/crops/watermelon/watermelon-sprout.png" alt="">
+          <span class="plant-name">Melon</span>
+          <span class="plant-desc">🍈 Deep</span>
         </button>
       </div>
 
       <label class="modal-label">How long is this task?</label>
-      <div class="time-options">
-        ${TIME_OPTIONS.map(t =>
-          `<button class="time-btn" data-minutes="${t.minutes}">${t.label}</button>`
-        ).join('')}
+      <div id="time-options-container" class="time-options"></div>
+
+      <div class="notes-section">
+        <div class="tab-switcher">
+          <button class="tab-btn active" data-tab="notes">Notes</button>
+          <button class="tab-btn" data-tab="checklist">Checklist</button>
+        </div>
+        <div id="tab-notes" class="tab-panel">
+          <textarea id="crop-note-input" class="modal-input modal-textarea"
+            placeholder="Any context, links, or thoughts about this task..."></textarea>
+        </div>
+        <div id="tab-checklist" class="tab-panel" style="display:none;">
+          <div id="checklist-items"></div>
+          <button class="checklist-add-btn" id="checklist-add-btn">+ Add item</button>
+        </div>
       </div>
 
       <div class="modal-actions">
@@ -348,40 +464,109 @@ function openPlantModal() {
     `,
 
     onOpen() {
-      // Plant type selection
+      // ── ? help button ────────────────────────────────────────────────────────
+      const modalBox = document.getElementById('modal-box');
+      const helpBtn  = document.createElement('button');
+      helpBtn.className = 'modal-help-btn';
+      helpBtn.setAttribute('aria-label', 'About crops');
+      helpBtn.textContent = '?';
+      const tooltip = document.createElement('div');
+      tooltip.className = 'modal-tooltip';
+      tooltip.innerHTML =
+        'Crops represent your real work for the day — the focused tasks that move things forward.<br><br>' +
+        'Choose a crop based on how long the task will take:<br>' +
+        '🌱 Turnip — quick tasks, up to 30 minutes<br>' +
+        '🌿 Cauliflower — medium tasks, 30 minutes to 2 hours<br>' +
+        '🍈 Melon — deep work, up to 12 hours<br><br>' +
+        'Your crop grows as you work and harvests when you\'re done.';
+      helpBtn.appendChild(tooltip);
+      modalBox.appendChild(helpBtn);
+
+      // Auto-focus
+      document.getElementById('crop-task-input').focus();
+
+      // Initial time buttons for default crop
+      renderCropTimeOptions('turnip', mins => { selectedMinutes = mins; });
+
+      // ── Plant type selection ──────────────────────────────────────────────
       document.querySelectorAll('.plant-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.plant-btn').forEach(b => b.classList.remove('selected'));
           btn.classList.add('selected');
-          selectedType = btn.dataset.type;
+          selectedType    = btn.dataset.type;
+          selectedMinutes = null;
+          renderCropTimeOptions(selectedType, mins => { selectedMinutes = mins; });
         });
       });
 
-      // Time selection
-      document.querySelectorAll('.time-btn').forEach(btn => {
+      // ── Tab switcher ──────────────────────────────────────────────────────
+      document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
-          btn.classList.add('selected');
-          selectedMinutes = parseInt(btn.dataset.minutes);
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.tab;
+          document.getElementById('tab-notes').style.display     = tab === 'notes'     ? '' : 'none';
+          document.getElementById('tab-checklist').style.display = tab === 'checklist' ? '' : 'none';
         });
       });
 
-      // Confirm planting
+      // ── Checklist ─────────────────────────────────────────────────────────
+      function addChecklistItem(text = '', done = false) {
+        const list = document.getElementById('checklist-items');
+        const row  = document.createElement('div');
+        row.className = 'checklist-item';
+
+        const check = document.createElement('input');
+        check.type      = 'checkbox';
+        check.className = 'checklist-check';
+        check.checked   = done;
+
+        const textInput = document.createElement('input');
+        textInput.type        = 'text';
+        textInput.className   = 'checklist-text-input';
+        textInput.value       = text;
+        textInput.placeholder = 'Item...';
+        if (done) {
+          textInput.style.textDecoration = 'line-through';
+          textInput.style.color          = '#7a6050';
+        }
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className   = 'checklist-remove-btn';
+        removeBtn.textContent = '✕';
+
+        check.addEventListener('change', () => {
+          textInput.style.textDecoration = check.checked ? 'line-through' : '';
+          textInput.style.color          = check.checked ? '#7a6050'      : '';
+        });
+        textInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); addChecklistItem(); }
+        });
+        removeBtn.addEventListener('click', () => row.remove());
+
+        row.appendChild(check);
+        row.appendChild(textInput);
+        row.appendChild(removeBtn);
+        list.appendChild(row);
+        textInput.focus();
+      }
+
+      document.getElementById('checklist-add-btn').addEventListener('click', () => addChecklistItem());
+
+      // ── Confirm planting ──────────────────────────────────────────────────
       document.getElementById('plant-confirm-btn').addEventListener('click', () => {
         const taskText = document.getElementById('crop-task-input').value.trim();
+        if (!taskText)        { alert('Please enter a task name.');    return; }
+        if (!selectedType)    { alert('Please choose a plant type.');  return; }
+        if (!selectedMinutes) { alert('Please choose a duration.');    return; }
 
-        // Validate all fields are filled
-        if (!taskText) {
-          alert('Please enter a task name.'); return;
-        }
-        if (!selectedType) {
-          alert('Please choose a plant type.'); return;
-        }
-        if (!selectedMinutes) {
-          alert('Please choose a duration.'); return;
-        }
+        const note      = document.getElementById('crop-note-input').value.trim();
+        const checklist = [...document.querySelectorAll('.checklist-item')].map(row => ({
+          text: row.querySelector('.checklist-text-input').value.trim(),
+          done: row.querySelector('.checklist-check').checked,
+        })).filter(item => item.text);
 
-        plantCrop(activePatchIndex, selectedType, taskText, selectedMinutes);
+        plantCrop(activePatchIndex, selectedType, taskText, selectedMinutes, note, checklist);
         UI.hide();
       });
 
@@ -391,7 +576,7 @@ function openPlantModal() {
 }
 
 // --- Actually plant the crop ---
-function plantCrop(index, type, taskText, minutes) {
+function plantCrop(index, type, taskText, minutes, note = '', checklist = []) {
   const crop = {
     type,
     taskText,
@@ -399,6 +584,8 @@ function plantCrop(index, type, taskText, minutes) {
     startTime:  Date.now(),
     stageIndex: 0,
     done:       false,
+    note,
+    checklist,
   };
 
   cropData[index] = crop;
