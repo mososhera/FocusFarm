@@ -596,7 +596,7 @@ function openChickenModal() {
     title: '🐔 What\'s on your mind?',
     body: `
       <p style="color:#c8a87a; font-size:12px; font-family:sans-serif; line-height:1.8; margin-bottom:0;">
-        Your chickens will roam the pen while you focus.
+        Your chickens will roam the field while you focus.
       </p>
 
       <label class="modal-label">What can wait until later?</label>
@@ -625,7 +625,7 @@ function openChickenModal() {
       helpBtn.textContent = '?';
       const tooltip = document.createElement('div');
       tooltip.className = 'modal-tooltip';
-      tooltip.textContent = 'Chickens represent the thoughts that pull you away from focus — the random to-dos, daydreams, and "oh I should..." moments. Pen them here so your brain can let go and you can come back to them later.';
+      tooltip.textContent = 'Chickens represent the thoughts that pull you away from focus — the random to-dos, daydreams, and "oh I should..." moments. Field them here so your brain can let go and you can come back to them later.';
       helpBtn.appendChild(tooltip);
       modalBox.appendChild(helpBtn);
 
@@ -659,7 +659,7 @@ function addChicken() {
 
   // Brief confirmation flash before closing
   const body = document.getElementById('modal-body');
-  body.innerHTML = '<div class="pen-confirm">🐔 Off to the pen!</div>';
+  body.innerHTML = '<div class="pen-confirm">🐔 Off to the field!</div>';
   setTimeout(UI.hide, 1000);
 }
 
@@ -684,7 +684,7 @@ function openSellModal(chicken) {
         <strong>${chicken.taskText}</strong>
       </p>
       <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.6; margin-bottom:4px;">
-        Sell this chicken to mark the task as done and remove it from the pen.
+        Sell this chicken to mark the task as done and remove it from the field.
       </p>
       <div class="modal-actions">
         <button class="btn-confirm" id="sell-confirm-btn">Sell Chicken $</button>
