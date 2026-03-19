@@ -403,10 +403,14 @@ img, .pixel-art {
   height: 55px;
 }
 
-.plant-btn[data-type="turnip"] img,
-.plant-btn[data-type="watermelon"] img {
+.plant-btn[data-type="turnip"] img {
   width: 66px;
   height: 66px;
+}
+
+.plant-btn[data-type="watermelon"] img {
+  width: 79px;
+  height: 79px;
 }
 
 .plant-btn .plant-name {
