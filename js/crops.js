@@ -423,7 +423,7 @@ function openPlantModal() {
       <label class="modal-label">Choose plant type:</label>
       <div class="plant-options">
         <button class="plant-btn selected" data-type="turnip">
-          <img src="assets/images/crops/turnip/turnip-final.png" alt="">
+          <img src="assets/images/crops/turnip/turnip-crop.png" alt="">
           <span class="plant-name">Parsnip</span>
           <span class="plant-desc">🌱 Quick</span>
         </button>
@@ -433,7 +433,7 @@ function openPlantModal() {
           <span class="plant-desc">🌿 Medium</span>
         </button>
         <button class="plant-btn" data-type="watermelon">
-          <img src="assets/images/crops/watermelon/watermelon-final.png" alt="">
+          <img src="assets/images/crops/watermelon/watermelon-crop.png" alt="">
           <span class="plant-name">Melon</span>
           <span class="plant-desc">🍈 Deep</span>
         </button>
