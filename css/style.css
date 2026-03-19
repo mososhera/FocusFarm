@@ -704,8 +704,8 @@ img, .pixel-art {
    ============================================================ */
 .harvest-float {
   position: absolute;
-  width: 44px;
-  height: 44px;
+  width: 22px;
+  height: 22px;
   pointer-events: none;
   z-index: 50;
   image-rendering: pixelated;
