@@ -755,7 +755,7 @@ function sellChicken(chicken) {
   eggEl.style.cssText = `
     position: absolute;
     left: ${chicken.x + 1}px;
-    top:  ${chicken.y + 1}px;
+    top:  ${chicken.y + 2}px;
     width: 44px;
     height: 44px;
     image-rendering: pixelated;
