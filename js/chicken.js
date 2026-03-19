@@ -800,7 +800,7 @@ function sellChicken(chicken) {
 function showPenFloatAnimation(mapX, mapY, text) {
   const farmMap = document.getElementById('farm-map');
   const el = document.createElement('div');
-  el.className  = 'dollar-float';
+  el.className  = 'earn-float';
   el.textContent = text;
   el.style.left  = mapX + 'px';
   el.style.top   = mapY + 'px';
