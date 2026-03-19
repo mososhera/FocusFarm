@@ -756,8 +756,8 @@ function sellChicken(chicken) {
     position: absolute;
     left: ${chicken.x + 12}px;
     top:  ${chicken.y + 18}px;
-    width: 22px;
-    height: 22px;
+    width: 44px;
+    height: 44px;
     image-rendering: pixelated;
     z-index: 15;
     cursor: pointer;
