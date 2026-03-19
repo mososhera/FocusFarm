@@ -263,6 +263,16 @@ img, .pixel-art {
   bottom: 5px;
 }
 
+.crop-sprite[src*="watermelon-sprout"] {
+  bottom: 2px;
+}
+
+.crop-sprite[src*="watermelon-growth-01"],
+.crop-sprite[src*="watermelon-growth-02"],
+.crop-sprite[src*="watermelon-final"] {
+  bottom: 5px;
+}
+
 /* Task label below the crop */
 .crop-label {
   position: absolute;
