@@ -747,6 +747,32 @@ function sellChicken(chicken) {
   const div = chicken.el;
   const img = div.querySelector('img');
 
+  // ── Place egg behind the chicken ──────────────────────────────────────────
+  const penInterior = document.getElementById('pen-interior');
+  const eggEl = document.createElement('img');
+  eggEl.src = 'assets/images/chicken/egg.png';
+  eggEl.draggable = false;
+  eggEl.style.cssText = `
+    position: absolute;
+    left: ${chicken.x + 12}px;
+    top:  ${chicken.y + 18}px;
+    width: 22px;
+    height: 22px;
+    image-rendering: pixelated;
+    z-index: 15;
+    cursor: pointer;
+  `;
+  penInterior.appendChild(eggEl);
+
+  eggEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    earnMoney(5);
+    const mapX = PEN_INTERIOR_X + chicken.x + 22;
+    const mapY = PEN_INTERIOR_Y + chicken.y;
+    showPenFloatAnimation(mapX, mapY, '+$5');
+    eggEl.remove();
+  });
+
   // ── Step 1: Farewell blink at 2 FPS (500ms per frame) ────────────────────
   // eye-close → loaf → eye-close
   const farewellFrames = [
@@ -768,6 +794,18 @@ function sellChicken(chicken) {
     }
     img.src = farewellFrames[frameIdx];
   }, 500);
+}
+
+// Floating text animation on the farm-map (reused for egg collect)
+function showPenFloatAnimation(mapX, mapY, text) {
+  const farmMap = document.getElementById('farm-map');
+  const el = document.createElement('div');
+  el.className  = 'dollar-float';
+  el.textContent = text;
+  el.style.left  = mapX + 'px';
+  el.style.top   = mapY + 'px';
+  farmMap.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
 }
 
 // Walk the chicken from its current position to the barn door, then remove it
