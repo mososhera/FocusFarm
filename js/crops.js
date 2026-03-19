@@ -24,7 +24,7 @@
 
 const PLANTS = {
   turnip: {
-    label: 'Turnip',
+    label: 'Parsnip',
     // Sprite paths for each growth stage, in order
     stages: [
       'assets/images/crops/turnip/turnip-seed.png',
@@ -424,7 +424,7 @@ function openPlantModal() {
       <div class="plant-options">
         <button class="plant-btn selected" data-type="turnip">
           <img src="assets/images/crops/turnip/turnip-sprout.png" alt="">
-          <span class="plant-name">Turnip</span>
+          <span class="plant-name">Parsnip</span>
           <span class="plant-desc">🌱 Quick</span>
         </button>
         <button class="plant-btn" data-type="cauliflower">
@@ -475,7 +475,7 @@ function openPlantModal() {
       tooltip.innerHTML =
         'Crops represent your real work for the day — the focused tasks that move things forward.<br><br>' +
         'Choose a crop based on how long the task will take:<br>' +
-        '🌱 Turnip — quick tasks, up to 30 minutes<br>' +
+        '🌱 Parsnip — quick tasks, up to 30 minutes<br>' +
         '🌿 Cauliflower — medium tasks, 30 minutes to 2 hours<br>' +
         '🍈 Melon — deep work, up to 12 hours<br><br>' +
         'Your crop grows as you work and harvests when you\'re done.';
