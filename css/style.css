@@ -255,6 +255,14 @@ img, .pixel-art {
   pointer-events: none;
 }
 
+.crop-sprite[src*="turnip-sprout"] {
+  bottom: 3px;
+}
+
+.crop-sprite[src*="turnip-final"] {
+  bottom: 5px;
+}
+
 /* Task label below the crop */
 .crop-label {
   position: absolute;
