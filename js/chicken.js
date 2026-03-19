@@ -593,30 +593,46 @@ function saveChickens() {
 
 function openChickenModal() {
   UI.show({
-    title: '🐔 Add a Task',
+    title: '🐔 What\'s on your mind?',
     body: `
       <p style="color:#c8a87a; font-size:14px; font-family:sans-serif; line-height:1.6; margin-bottom:12px;">
-        Each chicken represents one task.<br>They'll roam the pen while you work!
+        Your chickens will roam the pen while you focus.
       </p>
 
-      <label class="modal-label">What's the task?</label>
+      <label class="modal-label">What can wait until later?</label>
       <input
         type="text"
         id="chicken-task-input"
         class="modal-input"
-        placeholder="e.g. Reply to emails..."
+        placeholder="e.g. Book that restaurant, text mum back, check the scores..."
         maxlength="60"
       >
 
       <div class="modal-actions">
-        <button class="btn-confirm" id="chicken-add-btn">Add Chicken</button>
-        <button class="btn-cancel"  id="chicken-cancel-btn">Cancel</button>
+        <button class="btn-confirm" id="chicken-add-btn">Pen it up</button>
+        <button class="btn-cancel"  id="chicken-cancel-btn">Never mind</button>
       </div>
     `,
     onOpen() {
+      // Auto-focus so the user can type immediately
+      document.getElementById('chicken-task-input').focus();
+
+      // Inject the ? help button into the modal box corner
+      const modalBox = document.getElementById('modal-box');
+      const helpBtn  = document.createElement('button');
+      helpBtn.className = 'modal-help-btn';
+      helpBtn.setAttribute('aria-label', 'What are chickens?');
+      helpBtn.textContent = '?';
+      const tooltip = document.createElement('div');
+      tooltip.className = 'modal-tooltip';
+      tooltip.textContent = 'Chickens represent the thoughts that pull you away from focus — the random to-dos, daydreams, and "oh I should..." moments. Pen them here so your brain can let go and you can come back to them later.';
+      helpBtn.appendChild(tooltip);
+      modalBox.appendChild(helpBtn);
+
       document.getElementById('chicken-add-btn').addEventListener('click', addChicken);
       document.getElementById('chicken-task-input').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') addChicken();
+        if (e.key === 'Enter')  addChicken();
+        if (e.key === 'Escape') UI.hide();
       });
       document.getElementById('chicken-cancel-btn').addEventListener('click', UI.hide);
     }
@@ -641,7 +657,10 @@ function addChicken() {
   // Spawn the chicken on the map
   new Chicken(id, x, y, text);
 
-  UI.hide();
+  // Brief confirmation flash before closing
+  const body = document.getElementById('modal-body');
+  body.innerHTML = '<div class="pen-confirm">🐔 Off to the pen!</div>';
+  setTimeout(UI.hide, 1000);
 }
 
 // Restore chickens from localStorage when the page loads
