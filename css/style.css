@@ -836,6 +836,22 @@ img, .pixel-art {
 }
 
 /* ============================================================
+   EARN FLOAT ANIMATION
+   "+$amount" text floats up and fades on harvest.
+   ============================================================ */
+.earn-float {
+  position: absolute;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: #f5c842;
+  text-shadow: 0 0 6px rgba(255, 200, 50, 0.8);
+  pointer-events: none;
+  z-index: 51;
+  white-space: nowrap;
+  animation: dollar-rise 1.2s ease-out forwards;
+}
+
+/* ============================================================
    HARVEST FLOAT ANIMATION
    Crop image floats up and fades when Harvest is clicked.
    ============================================================ */

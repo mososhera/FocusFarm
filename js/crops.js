@@ -353,7 +353,9 @@ function clearCrop(index, animate = true) {
     const mapX     = (isNaN(fieldX) ? 880 : fieldX) + patchX + 22; // centre of 44px patch
     const mapY     = (isNaN(fieldY) ? 280 : fieldY) + patchY;
     showHarvestAnimation(mapX, mapY, HARVEST_IMAGES[type]);
-    earnMoney(PLANTS[type].sellPrice);
+    const sellPrice = PLANTS[type].sellPrice;
+    earnMoney(sellPrice);
+    setTimeout(() => showEarnAnimation(mapX + 18, mapY, sellPrice), 150);
   }
 
   cropData[index] = null;
@@ -366,6 +368,18 @@ function clearCrop(index, animate = true) {
     if (sprite) sprite.remove();
     if (label)  label.remove();
   }
+}
+
+// Floating "+$amount" text animation on harvest
+function showEarnAnimation(mapX, mapY, amount) {
+  const farmMap = document.getElementById('farm-map');
+  const el      = document.createElement('div');
+  el.className  = 'earn-float';
+  el.textContent = `+$${amount}`;
+  el.style.left  = mapX + 'px';
+  el.style.top   = mapY + 'px';
+  farmMap.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
 }
 
 // Floating crop image animation on harvest (mirrors chicken's dollar animation)
