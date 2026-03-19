@@ -180,6 +180,22 @@ function buildCropField() {
     pointer-events: none;
   `;
   field.appendChild(stump);
+
+  // ── Watering can — overlapping on top of the stump ───────────────────────
+  const wateringCan = document.createElement('img');
+  wateringCan.src       = 'assets/images/miscellaneous/watering-can.png';
+  wateringCan.draggable = false;
+  wateringCan.style.cssText = `
+    position: absolute;
+    left: ${GRID_COLS * CELL_W - PATCH_GAP + 20}px;
+    top:  -90px;
+    width:  64px;
+    height: 64px;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 1;
+  `;
+  field.appendChild(wateringCan);
 }
 
 
