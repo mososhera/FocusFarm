@@ -658,6 +658,7 @@ img, .pixel-art {
   height: 67px;
   image-rendering: pixelated;
   position: relative;
+  top: -2px;
   z-index: 1;
 }
 
