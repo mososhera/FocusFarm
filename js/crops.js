@@ -434,7 +434,7 @@ function openPlantModal() {
         </button>
         <button class="plant-btn" data-type="watermelon">
           <div class="plant-img-wrap"><img src="assets/images/crops/watermelon/watermelon-crop.png" alt=""></div>
-          <span class="plant-name">Melon</span>
+          <span class="plant-name">Watermelon</span>
           <span class="plant-desc">🍈 Deep</span>
         </button>
       </div>
@@ -477,7 +477,7 @@ function openPlantModal() {
         'Choose a crop based on how long the task will take:<br>' +
         '🌱 Parsnip — quick tasks, up to 30 minutes<br>' +
         '🌿 Cauliflower — medium tasks, 30 minutes to 2 hours<br>' +
-        '🍈 Melon — deep work, up to 12 hours<br><br>' +
+        '🍈 Watermelon — deep work, up to 12 hours<br><br>' +
         'Your crop grows as you work and harvests when you\'re done.';
       helpBtn.appendChild(tooltip);
       modalBox.appendChild(helpBtn);
