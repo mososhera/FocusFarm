@@ -360,6 +360,12 @@ img, .pixel-art {
   border-color: #f5c842;
 }
 
+.modal-textarea {
+  height: 80px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
 /* Plant type selector buttons */
 .plant-options {
   display: flex;

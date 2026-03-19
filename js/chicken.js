@@ -271,11 +271,12 @@ function randChoice(arr) {
 }
 
 class Chicken {
-  constructor(id, x, y, taskText) {
+  constructor(id, x, y, taskText, note = '') {
     this.id       = id;         // unique identifier — used to remove the right chicken
     this.x        = x;
     this.y        = y;
     this.taskText = taskText;
+    this.note     = note;
     this.state    = 'idle';
     this.facing   = 'left';
     this.walkFrame = 0;
@@ -608,6 +609,14 @@ function openChickenModal() {
         maxlength="60"
       >
 
+      <label class="modal-label">Any notes? <span style="color:#7a6050; font-size:6px;">(optional)</span></label>
+      <textarea
+        id="chicken-note-input"
+        class="modal-input modal-textarea"
+        placeholder="Extra details, context, or whatever's in your head..."
+        maxlength="300"
+      ></textarea>
+
       <div class="modal-actions">
         <button class="btn-confirm" id="chicken-add-btn">Buy Chicken</button>
         <button class="btn-cancel"  id="chicken-cancel-btn">Never mind</button>
@@ -644,18 +653,20 @@ function addChicken() {
   const text  = input.value.trim();
   if (!text) return;
 
+  const note = document.getElementById('chicken-note-input').value.trim();
+
   // Place the new chicken at a random position inside the pen
   const x = Math.floor(rand(10, PEN_INTERIOR_W - 56));
   const y = Math.floor(rand(10, PEN_INTERIOR_H - 56));
 
   // Save the data
   const id   = Date.now(); // unique ID for this chicken
-  const data = { id, x, y, taskText: text };
+  const data = { id, x, y, taskText: text, note };
   chickenData.push(data);
   saveChickens();
 
   // Spawn the chicken on the map
-  new Chicken(id, x, y, text);
+  new Chicken(id, x, y, text, note);
 
   // Brief confirmation flash before closing
   const body = document.getElementById('modal-body');
@@ -666,7 +677,7 @@ function addChicken() {
 // Restore chickens from localStorage when the page loads
 function restoreChickens() {
   chickenData.forEach(data => {
-    new Chicken(data.id, data.x, data.y, data.taskText);
+    new Chicken(data.id, data.x, data.y, data.taskText, data.note || '');
   });
 }
 
@@ -683,6 +694,9 @@ function openSellModal(chicken) {
       <p style="font-family:sans-serif; color:#f5e6d0; font-size:18px; line-height:1.6; margin-bottom:16px;">
         <strong>${chicken.taskText}</strong>
       </p>
+      ${chicken.note ? `
+      <div style="background:#1a0e08; border:2px solid #5a3020; padding:10px 14px; margin-bottom:16px; font-family:sans-serif; color:#c8a87a; font-size:13px; line-height:1.7; white-space:pre-wrap;">${chicken.note}</div>
+      ` : ''}
       <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.6; margin-bottom:4px;">
         Sell this chicken to mark the task as done and remove it from the field.
       </p>
