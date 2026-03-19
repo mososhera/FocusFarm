@@ -699,6 +699,20 @@ img, .pixel-art {
 }
 
 /* ============================================================
+   HARVEST FLOAT ANIMATION
+   Crop image floats up and fades when Harvest is clicked.
+   ============================================================ */
+.harvest-float {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 50;
+  image-rendering: pixelated;
+  animation: dollar-rise 1.2s ease-out forwards;
+}
+
+/* ============================================================
    CHICKEN MODAL — help button & tooltip
    ============================================================ */
 .modal-help-btn {

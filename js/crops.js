@@ -325,12 +325,34 @@ function openCropInfoModal(index) {
   });
 }
 
-// Remove a crop from a patch
+// Harvest images per crop type
+const HARVEST_IMAGES = {
+  turnip:      'assets/images/crops/turnip/turnip-crop.png',
+  cauliflower: 'assets/images/crops/cauliflower/cauliflower-final.png',
+  watermelon:  'assets/images/crops/watermelon/watermelon-crop.png',
+};
+
+// Remove a crop from a patch and play a floating harvest animation
 function clearCrop(index) {
+  const type = cropData[index] ? cropData[index].type : null;
+
+  const patch = document.querySelector(`.soil-patch[data-index="${index}"]`);
+
+  // Launch animation before removing elements so we can read patch position
+  if (patch && type) {
+    const fieldEl  = document.getElementById('crop-field');
+    const fieldX   = parseInt(fieldEl.style.left  || getComputedStyle(fieldEl).left);
+    const fieldY   = parseInt(fieldEl.style.top   || getComputedStyle(fieldEl).top);
+    const patchX   = parseInt(patch.style.left);
+    const patchY   = parseInt(patch.style.top);
+    const mapX     = (isNaN(fieldX) ? 880 : fieldX) + patchX + 22; // centre of 44px patch
+    const mapY     = (isNaN(fieldY) ? 280 : fieldY) + patchY;
+    showHarvestAnimation(mapX, mapY, HARVEST_IMAGES[type]);
+  }
+
   cropData[index] = null;
   saveCropData();
 
-  const patch = document.querySelector(`.soil-patch[data-index="${index}"]`);
   if (patch) {
     patch.classList.remove('crop-complete');
     const sprite = patch.querySelector('.crop-sprite');
@@ -338,6 +360,19 @@ function clearCrop(index) {
     if (sprite) sprite.remove();
     if (label)  label.remove();
   }
+}
+
+// Floating crop image animation on harvest (mirrors chicken's dollar animation)
+function showHarvestAnimation(mapX, mapY, imgSrc) {
+  const farmMap = document.getElementById('farm-map');
+  const el      = document.createElement('img');
+  el.src              = imgSrc;
+  el.className        = 'harvest-float';
+  el.style.left       = mapX + 'px';
+  el.style.top        = mapY + 'px';
+  el.draggable        = false;
+  farmMap.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
 }
 
 // Rebuild the time-button row when the selected crop type changes
