@@ -255,7 +255,7 @@ img, .pixel-art {
   pointer-events: none;
 }
 
-.crop-sprite[src*="turnip-sprout"] {
+.crop-sprite[src*="turnip-growth"] {
   bottom: 3px;
 }
 
