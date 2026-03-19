@@ -355,7 +355,7 @@ function clearCrop(index, animate = true) {
     showHarvestAnimation(mapX, mapY, HARVEST_IMAGES[type]);
     const sellPrice = PLANTS[type].sellPrice;
     earnMoney(sellPrice);
-    showEarnAnimation(mapX + 18, mapY, sellPrice);
+    showEarnAnimation(mapX + 34, mapY, sellPrice);
   }
 
   cropData[index] = null;
