@@ -276,6 +276,43 @@ img, .pixel-art {
   line-height: 1;
 }
 
+/* ============================================================
+   MONEY BOX
+   Sits below the clock box, top-right corner.
+   ============================================================ */
+#money-box {
+  position: fixed;
+  top: 202px; /* 72px (clock top) + 118px (clock height) + 12px gap */
+  right: 16px;
+  width: 248px;
+  background: #2c1810;
+  border: 4px solid #8b5e3c;
+  box-shadow:
+    0 0 0 1px #5a3020,
+    0 0 0 3px #8b5e3c;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  font-family: 'Press Start 2P', monospace;
+  pointer-events: none;
+}
+
+.money-label {
+  font-size: 9px;
+  color: #c8a87a;
+  line-height: 1;
+}
+
+.money-value {
+  font-size: 22px;
+  color: #f5c842;
+  line-height: 1;
+}
+
 .soil-patch {
   position: absolute;
   width: 44px;   /* 74px × 0.6 ≈ 44px */
