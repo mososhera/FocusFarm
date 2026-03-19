@@ -702,7 +702,7 @@ function openSellModal(chicken) {
       </p>
       <div class="modal-actions">
         <button class="btn-confirm" id="sell-confirm-btn">Sell Chicken $</button>
-        <button class="btn-cancel"  id="sell-cancel-btn">Keep Working</button>
+        <button class="btn-cancel"  id="sell-cancel-btn">Maybe later</button>
       </div>
     `,
     onOpen() {
