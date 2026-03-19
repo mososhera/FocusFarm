@@ -399,20 +399,21 @@ img, .pixel-art {
 
 .plant-btn img {
   display: block;
-  width: 46px;
-  height: 46px;
+  width: 55px;
+  height: 55px;
 }
 
 .plant-btn[data-type="turnip"] img,
 .plant-btn[data-type="watermelon"] img {
-  width: 55px;
-  height: 55px;
+  width: 66px;
+  height: 66px;
 }
 
 .plant-btn .plant-name {
   font-size: 8px;
   white-space: nowrap;
   line-height: 1.4;
+  margin-top: auto;
 }
 
 .plant-btn .plant-desc {
