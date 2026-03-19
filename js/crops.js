@@ -173,7 +173,7 @@ function buildCropField() {
   stump.style.cssText = `
     position: absolute;
     left: ${GRID_COLS * CELL_W - PATCH_GAP + 20}px;
-    top:  -100px;
+    top:  -70px;
     width:  60px;
     height: 89px;
     image-rendering: pixelated;
