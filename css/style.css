@@ -535,6 +535,12 @@ img, .pixel-art {
   line-height: 1.4;
 }
 
+.plant-btn .plant-price {
+  font-size: 7px;
+  color: #f5c842;
+  line-height: 1.4;
+}
+
 .plant-btn.selected .plant-desc {
   color: #a0c87a;
 }

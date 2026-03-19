@@ -25,19 +25,20 @@
 const PLANTS = {
   turnip: {
     label: 'Parsnip',
-    // Sprite paths for each growth stage, in order
+    cost:       15,
+    sellPrice:  30,
     stages: [
       'assets/images/crops/turnip/turnip-seed.png',
       'assets/images/crops/turnip/turnip-sprout.png',
       'assets/images/crops/turnip/turnip-growth.png',
       'assets/images/crops/turnip/turnip-final.png',
     ],
-    // Number of stages AFTER the seed (used to calculate time per stage)
-    // Turnip has 3 growing stages, so it's the "fastest" per stage
     growStages: 3,
   },
   cauliflower: {
     label: 'Cauliflower',
+    cost:       25,
+    sellPrice:  100,
     stages: [
       'assets/images/crops/cauliflower/cauliflower-seed.png',
       'assets/images/crops/cauliflower/cauliflower-sprout.png',
@@ -49,6 +50,8 @@ const PLANTS = {
   },
   watermelon: {
     label: 'Watermelon',
+    cost:       30,
+    sellPrice:  120,
     stages: [
       'assets/images/crops/watermelon/watermelon-seed.png',
       'assets/images/crops/watermelon/watermelon-sprout.png',
@@ -350,6 +353,7 @@ function clearCrop(index, animate = true) {
     const mapX     = (isNaN(fieldX) ? 880 : fieldX) + patchX + 22; // centre of 44px patch
     const mapY     = (isNaN(fieldY) ? 280 : fieldY) + patchY;
     showHarvestAnimation(mapX, mapY, HARVEST_IMAGES[type]);
+    earnMoney(PLANTS[type].sellPrice);
   }
 
   cropData[index] = null;
@@ -466,16 +470,19 @@ function openPlantModal() {
           <div class="plant-img-wrap"><img src="assets/images/crops/turnip/turnip-crop.png" alt=""></div>
           <span class="plant-name">Parsnip</span>
           <span class="plant-desc">🌱 Quick</span>
+          <span class="plant-price">$15 → $30</span>
         </button>
         <button class="plant-btn" data-type="cauliflower">
           <div class="plant-img-wrap"><img src="assets/images/crops/cauliflower/cauliflower-final.png" alt=""></div>
           <span class="plant-name">Cauliflower</span>
           <span class="plant-desc">🌿 Medium</span>
+          <span class="plant-price">$25 → $100</span>
         </button>
         <button class="plant-btn" data-type="watermelon">
           <div class="plant-img-wrap"><img src="assets/images/crops/watermelon/watermelon-crop.png" alt=""></div>
           <span class="plant-name">Watermelon</span>
           <span class="plant-desc">🍈 Deep</span>
+          <span class="plant-price">$30 → $120</span>
         </button>
       </div>
 
@@ -605,6 +612,12 @@ function openPlantModal() {
           text: row.querySelector('.checklist-text-input').value.trim(),
           done: row.querySelector('.checklist-check').checked,
         })).filter(item => item.text);
+
+        const cost = PLANTS[selectedType].cost;
+        if (!spendMoney(cost)) {
+          alert(`Not enough money! You need $${cost} to plant this crop.`);
+          return;
+        }
 
         plantCrop(activePatchIndex, selectedType, taskText, selectedMinutes, note, checklist);
         UI.hide();
