@@ -258,20 +258,20 @@ img, .pixel-art {
 }
 
 .clock-year {
-  font-size: 13px;
+  font-size: 15px;
   color: #f5c842;
   line-height: 1;
 }
 
 .clock-date {
-  font-size: 5px;
+  font-size: 10px;
   color: #c8a87a;
   line-height: 1;
   text-align: center;
 }
 
 .clock-time {
-  font-size: 10px;
+  font-size: 13px;
   color: #f5e6d0;
   line-height: 1;
 }
