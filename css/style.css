@@ -521,6 +521,21 @@ img, .pixel-art {
   cursor: not-allowed;
 }
 
+.btn-uproot {
+  flex: 1;
+  padding: 10px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  border: 2px solid #8b5e1a;
+  background: #4a3010;
+  color: #d4a050;
+}
+
+.btn-uproot:hover {
+  background: #6a4520;
+}
+
 .btn-cancel {
   background: #5a2020;
   color: #f0b0b0;

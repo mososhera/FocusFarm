@@ -311,18 +311,17 @@ function openCropInfoModal(index) {
           : `⏳ ~${remMinutes} min remaining`}
       </p>
       <div class="modal-actions">
-        <button class="btn-confirm" id="crop-done-btn" ${!isDone ? 'disabled' : ''}>Harvest</button>
-        <button class="btn-cancel"  id="crop-close-btn">Close</button>
+        ${isDone
+          ? '<button class="btn-confirm" id="crop-done-btn">Harvest</button>'
+          : '<button class="btn-uproot" id="crop-done-btn">Uproot</button>'}
+        <button class="btn-cancel" id="crop-close-btn">Close</button>
       </div>
     `,
     onOpen() {
-      const harvestBtn = document.getElementById('crop-done-btn');
-      if (isDone) {
-        harvestBtn.addEventListener('click', () => {
-          clearCrop(index);
-          UI.hide();
-        });
-      }
+      document.getElementById('crop-done-btn').addEventListener('click', () => {
+        clearCrop(index, isDone);
+        UI.hide();
+      });
       document.getElementById('crop-close-btn').addEventListener('click', UI.hide);
     }
   });
@@ -335,14 +334,14 @@ const HARVEST_IMAGES = {
   watermelon:  'assets/images/crops/watermelon/watermelon-crop.png',
 };
 
-// Remove a crop from a patch and play a floating harvest animation
-function clearCrop(index) {
+// Remove a crop from a patch, optionally playing the harvest animation
+function clearCrop(index, animate = true) {
   const type = cropData[index] ? cropData[index].type : null;
 
   const patch = document.querySelector(`.soil-patch[data-index="${index}"]`);
 
   // Launch animation before removing elements so we can read patch position
-  if (patch && type) {
+  if (animate && patch && type) {
     const fieldEl  = document.getElementById('crop-field');
     const fieldX   = parseInt(fieldEl.style.left  || getComputedStyle(fieldEl).left);
     const fieldY   = parseInt(fieldEl.style.top   || getComputedStyle(fieldEl).top);
