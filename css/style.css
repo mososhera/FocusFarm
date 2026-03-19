@@ -236,9 +236,9 @@ img, .pixel-art {
    Sized to 3×2 soil patches (142×91px). Top-right of the map.
    ============================================================ */
 #clock-box {
-  position: absolute;
-  left: 1420px;
-  top: 80px;
+  position: fixed;
+  top: 72px;
+  right: 16px;
   width: 191px;
   height: 91px;
   background: #2c1810;

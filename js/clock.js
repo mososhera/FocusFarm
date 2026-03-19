@@ -14,11 +14,9 @@
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 function buildClockBox() {
-  const farmMap = document.getElementById('farm-map');
-
   const box = document.createElement('div');
   box.id = 'clock-box';
-  farmMap.appendChild(box);
+  document.body.appendChild(box);
 
   updateClock();
   setInterval(updateClock, 1000);
