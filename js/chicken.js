@@ -204,7 +204,7 @@ function renderFence(container, x, y, numMids, bottomY, opts = {}) {
   //   Left:  fence-up-to-right  (left edge at x, matching left-side posts)
   //   Right: fence-up-to-right flipped with scaleX(-1)  (right edge at rightCornerX + F_UTR_W)
   //   F_UTR_W == F_END_W so middle tile positions are identical to the top row.
-  makePiece(container, 'fence-up-to-right', x, bottomY - 1, F_UTR_W, F_UTR_H, numSideUps + 1);
+  makePiece(container, 'fence-up-to-right', x, bottomY - 3, F_UTR_W, F_UTR_H, numSideUps + 1);
 
   for (let i = 0; i < numMids; i++) {
     const tileX = x + F_UTR_W + i * F_MID_W;
@@ -214,7 +214,7 @@ function renderFence(container, x, y, numMids, bottomY, opts = {}) {
   // Flipped right corner: scaleX(-1) mirrors around its own centre, keeping
   // the bounding box at rightCornerX so the right edge stays at rightCornerX + F_UTR_W.
   makePiece(container, 'fence-up-to-right',
-    rightCornerX, bottomY - 1, F_UTR_W, F_UTR_H, numSideUps + 1, 'scaleX(-1)');
+    rightCornerX, bottomY - 3, F_UTR_W, F_UTR_H, numSideUps + 1, 'scaleX(-1)');
 }
 
 function buildFence() {
