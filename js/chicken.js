@@ -95,6 +95,14 @@ const PEN_INTERIOR_Y = SIDE_TOP_Y;                   // 275
 const PEN_INTERIOR_W = TR_X - PEN_INTERIOR_X;        // 399
 const PEN_INTERIOR_H = SIDE_BOTTOM_Y - SIDE_TOP_Y;   // 475
 
+// ── Barn door spawn zone (pen-interior coordinates) ───────────────────────
+// Native barn image (704px wide) displayed at 158px. Door spans x≈198–469 native.
+// Scale = 158/704. Door in map coords: x≈444–505. Minus PEN_INTERIOR_X(272) = 172–233.
+// Door bottom in map y ≈ 287. Minus PEN_INTERIOR_Y(275) = 12.
+const DOOR_SPAWN_X_MIN = 172;
+const DOOR_SPAWN_X_MAX = 233;
+const DOOR_SPAWN_Y     = 12;
+
 // ── Helper: create one fence piece div ───────────────────────────────────────
 //
 // Each fence piece is an absolutely-positioned div with a background image.
@@ -655,9 +663,9 @@ function addChicken() {
 
   const note = document.getElementById('chicken-note-input').value.trim();
 
-  // Place the new chicken at a random position inside the pen
-  const x = Math.floor(rand(10, PEN_INTERIOR_W - 56));
-  const y = Math.floor(rand(10, PEN_INTERIOR_H - 56));
+  // Spawn at the barn door opening
+  const x = Math.floor(rand(DOOR_SPAWN_X_MIN, DOOR_SPAWN_X_MAX));
+  const y = DOOR_SPAWN_Y;
 
   // Save the data
   const id   = Date.now(); // unique ID for this chicken
