@@ -514,6 +514,13 @@ img, .pixel-art {
   background: #5a9c4f;
 }
 
+.btn-confirm:disabled {
+  background: #2a3a28;
+  color: #5a7a50;
+  border-color: #3a5a30;
+  cursor: not-allowed;
+}
+
 .btn-cancel {
   background: #5a2020;
   color: #f0b0b0;

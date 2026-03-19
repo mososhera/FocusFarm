@@ -311,15 +311,18 @@ function openCropInfoModal(index) {
           : `⏳ ~${remMinutes} min remaining`}
       </p>
       <div class="modal-actions">
-        <button class="btn-confirm" id="crop-done-btn">Harvest</button>
+        <button class="btn-confirm" id="crop-done-btn" ${!isDone ? 'disabled' : ''}>Harvest</button>
         <button class="btn-cancel"  id="crop-close-btn">Close</button>
       </div>
     `,
     onOpen() {
-      document.getElementById('crop-done-btn').addEventListener('click', () => {
-        clearCrop(index);
-        UI.hide();
-      });
+      const harvestBtn = document.getElementById('crop-done-btn');
+      if (isDone) {
+        harvestBtn.addEventListener('click', () => {
+          clearCrop(index);
+          UI.hide();
+        });
+      }
       document.getElementById('crop-close-btn').addEventListener('click', UI.hide);
     }
   });
