@@ -665,7 +665,7 @@ function addChicken() {
 
   // Spawn at the barn door opening
   const x = Math.floor(rand(DOOR_SPAWN_X_MIN, DOOR_SPAWN_X_MAX));
-  const y = DOOR_SPAWN_Y;
+  const y = Math.floor(rand(DOOR_SPAWN_Y, DOOR_SPAWN_Y + 10));
 
   // Save the data
   const id   = Date.now(); // unique ID for this chicken
