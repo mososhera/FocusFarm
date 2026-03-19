@@ -249,9 +249,9 @@ img, .pixel-art {
   position: absolute;
   width: 44px;
   height: 44px;
-  top: 50%;
+  bottom: 0;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
