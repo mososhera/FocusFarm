@@ -301,17 +301,17 @@ function openCropInfoModal(index) {
   UI.show({
     title: `🌱 ${plant.label}`,
     body: `
-      <p style="font-family:sans-serif; color:#f5e6d0; font-size:13px; line-height:1.6; margin-bottom:12px;">
+      <p style="font-family:sans-serif; color:#f5e6d0; font-size:14px; line-height:1.6; margin-bottom:12px;">
         Task: <strong>${crop.taskText}</strong>
       </p>
-      <p style="font-family:sans-serif; color:#c8a87a; font-size:12px; line-height:1.6;">
+      <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.6;">
         Stage: ${stage} / ${plant.stages.length - 1}<br>
         ${isDone
           ? '✅ Complete! Great work.'
           : `⏳ ~${remMinutes} min remaining`}
       </p>
       <div class="modal-actions">
-        <button class="btn-confirm" id="crop-done-btn">Mark Done & Clear</button>
+        <button class="btn-confirm" id="crop-done-btn">Harvest</button>
         <button class="btn-cancel"  id="crop-close-btn">Close</button>
       </div>
     `,
