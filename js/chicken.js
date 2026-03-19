@@ -174,8 +174,16 @@ function renderFence(container, x, y, numMids, bottomY, opts = {}) {
     makePiece(container, 'fence-middle-part', tileX, y, F_MID_W, F_MID_H);
   }
   if (opts.barnGap) {
+    // Left end-cap: fence-to-left flush against the barn's left wall
     makePiece(container, 'fence-to-left',
       opts.barnGap.left - F_END_W, y, F_END_W, F_END_H, 0);
+
+    // Right end-cap: fence-to-right flush against the first middle tile after the barn.
+    // firstRightTileX = x + F_END_W + ceil((barnGap.right − (x + F_END_W)) / F_MID_W) * F_MID_W
+    const firstRightTileX = x + F_END_W +
+      Math.ceil((opts.barnGap.right - (x + F_END_W)) / F_MID_W) * F_MID_W;
+    makePiece(container, 'fence-to-right',
+      firstRightTileX - F_END_W, y, F_END_W, F_END_H, 0);
   }
   makePiece(container, 'fence-to-left', rightCornerX, y, F_END_W, F_END_H, 0);
 
