@@ -767,8 +767,10 @@ function sellChicken(chicken) {
   eggEl.addEventListener('click', (e) => {
     e.stopPropagation();
     earnMoney(5);
-    const mapX = PEN_INTERIOR_X + chicken.x + 22;
-    const mapY = PEN_INTERIOR_Y + chicken.y;
+    const eggLeft = parseInt(eggEl.style.left);
+    const eggTop  = parseInt(eggEl.style.top);
+    const mapX = PEN_INTERIOR_X + eggLeft + 22; // centre of 44px egg
+    const mapY = PEN_INTERIOR_Y + eggTop;        // top of egg
     showPenFloatAnimation(mapX, mapY, '+$5');
     eggEl.remove();
   });
