@@ -163,6 +163,23 @@ function buildCropField() {
 
     field.appendChild(patch);
   }
+
+  // ── Wood stump — decorative, 20px right of the top-right patch ───────────
+  // Far right patch edge: GRID_COLS(5) × CELL_W(49) - PATCH_GAP(5) = 240px
+  // Display at 60px wide (native 784px → 7.6%), height proportional = 89px
+  const stump = document.createElement('img');
+  stump.src       = 'assets/images/miscellaneous/wood-stump.png';
+  stump.draggable = false;
+  stump.style.cssText = `
+    position: absolute;
+    left: ${GRID_COLS * CELL_W - PATCH_GAP + 20}px;
+    top:  0px;
+    width:  60px;
+    height: 89px;
+    image-rendering: pixelated;
+    pointer-events: none;
+  `;
+  field.appendChild(stump);
 }
 
 
