@@ -654,9 +654,11 @@ img, .pixel-art {
 }
 
 #info-box img {
-  width: 28px;
-  height: 28px;
+  width: 56px;
+  height: 56px;
   image-rendering: pixelated;
+  position: relative;
+  z-index: 1;
 }
 
 #zoom-in-btn,
