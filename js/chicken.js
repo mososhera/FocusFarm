@@ -705,15 +705,24 @@ function openSellModal(chicken) {
       ${chicken.note ? `
       <div style="background:#1a0e08; border:2px solid #5a3020; padding:10px 14px; margin-bottom:16px; font-family:sans-serif; color:#c8a87a; font-size:13px; line-height:1.7; white-space:pre-wrap;">${chicken.note}</div>
       ` : ''}
-      <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.6; margin-bottom:4px;">
-        Sell this chicken to mark the task as done and remove it from the field.
-      </p>
       <div class="modal-actions">
         <button class="btn-confirm" id="sell-confirm-btn">Send back to barn</button>
         <button class="btn-cancel"  id="sell-cancel-btn">Maybe later</button>
       </div>
     `,
     onOpen() {
+      // ? tooltip in top-right corner
+      const modalBox = document.getElementById('modal-box');
+      const helpBtn  = document.createElement('button');
+      helpBtn.className = 'modal-help-btn';
+      helpBtn.setAttribute('aria-label', 'What does this do?');
+      helpBtn.textContent = '?';
+      const tooltip = document.createElement('div');
+      tooltip.className = 'modal-tooltip';
+      tooltip.textContent = 'Send this chicken back to the barn to mark the task as done and remove from the field.';
+      helpBtn.appendChild(tooltip);
+      modalBox.appendChild(helpBtn);
+
       document.getElementById('sell-confirm-btn').addEventListener('click', () => {
         sellChicken(chicken);
         UI.hide();
