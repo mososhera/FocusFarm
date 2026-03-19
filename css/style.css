@@ -642,6 +642,23 @@ img, .pixel-art {
   z-index: 60;
 }
 
+#info-box {
+  width: 43px;
+  height: 43px;
+  background: #1a0e08;
+  border: 2px solid #8b5e3c;
+  box-shadow: 0 2px 0 #5a3020;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#info-box img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+
 #zoom-in-btn,
 #zoom-out-btn {
   width: 43px;
