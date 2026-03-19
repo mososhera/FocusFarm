@@ -174,8 +174,8 @@ function buildCropField() {
     position: absolute;
     left: ${GRID_COLS * CELL_W - PATCH_GAP + 20}px;
     top:  -70px;
-    width:  60px;
-    height: 89px;
+    width:  78px;
+    height: 116px;
     image-rendering: pixelated;
     pointer-events: none;
   `;
