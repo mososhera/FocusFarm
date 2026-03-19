@@ -423,8 +423,10 @@ img, .pixel-art {
 .time-options {
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   gap: 6px;
   margin-top: 6px;
+  min-height: 58px;
 }
 
 .time-btn {
