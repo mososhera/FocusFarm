@@ -65,11 +65,12 @@ body {
 
 /*
   The farm map background.
-  Source image is 976×1056px — displayed at native size.
+  The source image is 3280×3500 — we display it at exactly half (1640×1750).
+  This is called "2x" rendering: the image has extra pixels for sharpness.
 */
 #farm-map {
-  width: 976px;
-  height: 1056px;
+  width: 1640px;
+  height: 1750px;
   background-image: url('../assets/images/farm-bg.png');
   background-size: 100% 100%;
   background-repeat: no-repeat;
