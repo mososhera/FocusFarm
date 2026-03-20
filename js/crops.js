@@ -232,8 +232,30 @@ function initWateringCan(canEl) {
   });
 }
 
+function startWaterDrops(canEl) {
+  const farmMap = document.getElementById('farm-map');
+  function spawnDrop() {
+    const canX = parseFloat(canEl.style.left);
+    const canY = parseFloat(canEl.style.top);
+    const drop = document.createElement('div');
+    drop.className = 'water-drop';
+    drop.style.left = (canX + 6 + Math.random() * 12) + 'px';
+    drop.style.top  = (canY + 44 + Math.random() * 6)  + 'px';
+    farmMap.appendChild(drop);
+    drop.addEventListener('animationend', () => drop.remove());
+  }
+  spawnDrop();
+  return setInterval(spawnDrop, 180);
+}
+
+function stopWaterDrops(intervalId) {
+  clearInterval(intervalId);
+  document.querySelectorAll('.water-drop').forEach(d => d.remove());
+}
+
 function openWaterModal(index, canEl) {
   canEl.style.transform = 'rotate(-30deg)';
+  const dropInterval = startWaterDrops(canEl);
   const crop  = cropData[index];
   const plant = PLANTS[crop.type];
   UI.show({
@@ -252,6 +274,7 @@ function openWaterModal(index, canEl) {
     `,
     onOpen() {
       document.getElementById('water-yes-btn').addEventListener('click', () => {
+        stopWaterDrops(dropInterval);
         cropData[index].watered   = true;
         cropData[index].startTime = Date.now();
         saveCropData();
@@ -260,6 +283,7 @@ function openWaterModal(index, canEl) {
         returnCanToStump(canEl);
       });
       document.getElementById('water-later-btn').addEventListener('click', () => {
+        stopWaterDrops(dropInterval);
         UI.hide();
         returnCanToStump(canEl);
       });

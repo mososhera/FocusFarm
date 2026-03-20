@@ -836,6 +836,27 @@ img, .pixel-art {
 }
 
 /* ============================================================
+   WATER DROP ANIMATION
+   Small droplets fall from the watering can spout while modal is open.
+   ============================================================ */
+.water-drop {
+  position: absolute;
+  width: 5px;
+  height: 7px;
+  background: #6ab8e8;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  pointer-events: none;
+  z-index: 51;
+  animation: water-fall 0.55s ease-in forwards;
+}
+
+@keyframes water-fall {
+  0%   { transform: translateY(0px);  opacity: 0.9; }
+  60%  { opacity: 0.7; }
+  100% { transform: translateY(36px); opacity: 0; }
+}
+
+/* ============================================================
    EARN FLOAT ANIMATION
    "+$amount" text floats up and fades on harvest.
    ============================================================ */
