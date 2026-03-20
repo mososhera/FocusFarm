@@ -478,7 +478,8 @@ img, .pixel-art {
 }
 
 .plant-btn {
-  flex: 1;
+  flex: 0 0 110px;
+  width: 110px;
   background: #1a0e08;
   border: 2px solid #5a3020;
   color: #c8a87a;
