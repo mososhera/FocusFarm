@@ -31,7 +31,7 @@ function buildTaskListHTML() {
   const activeTasks = barnTasks.filter(t => !t.done);
 
   if (activeTasks.length === 0) {
-    return '<p style="color:#7a6050; font-size:12px; font-family:sans-serif; margin-top:10px;">No learning tasks yet.</p>';
+    return '<p style="color:#7a6050; font-size:12px; font-family:sans-serif; margin-top:10px;">It's looking empty here...</p>';
   }
 
   const items = activeTasks.map(task => `
