@@ -421,6 +421,13 @@ function updateCropSprite(index) {
   sprite.alt     = plant.label;
   label.textContent = crop.taskText;
 
+  // Darken the patch once the timer is running
+  if (crop.watered !== false) {
+    patch.classList.add('watered');
+  } else {
+    patch.classList.remove('watered');
+  }
+
   // If we've reached the final stage, mark as done
   const finalStageIndex = plant.stages.length - 1;
   if (stageIndex >= finalStageIndex && !cropData[index].done) {

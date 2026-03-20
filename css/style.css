@@ -326,6 +326,15 @@ img, .pixel-art {
   z-index: 10;
 }
 
+/* Patch darkens once the watering can has started the timer */
+.soil-patch.watered {
+  filter: brightness(0.6);
+}
+
+.soil-patch.watered:hover {
+  filter: brightness(0.7);
+}
+
 /* Crop sprite centred on the soil patch */
 .crop-sprite {
   position: absolute;
