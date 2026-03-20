@@ -161,11 +161,12 @@ function buildWateringCan() {
 }
 
 function returnCanToStump(canEl) {
-  canEl.style.transition = 'left 0.5s ease, top 0.5s ease';
-  canEl.style.left   = CAN_HOME_MAP_X + 'px';
-  canEl.style.top    = CAN_HOME_MAP_Y + 'px';
-  canEl.style.cursor = 'pointer';
-  canEl.style.zIndex = '5';
+  canEl.style.transition = 'left 0.5s ease, top 0.5s ease, transform 0.5s ease';
+  canEl.style.left      = CAN_HOME_MAP_X + 'px';
+  canEl.style.top       = CAN_HOME_MAP_Y + 'px';
+  canEl.style.transform = 'rotate(0deg)';
+  canEl.style.cursor    = 'pointer';
+  canEl.style.zIndex    = '5';
   setTimeout(() => { canEl.style.transition = ''; }, 500);
 }
 
@@ -232,6 +233,7 @@ function initWateringCan(canEl) {
 }
 
 function openWaterModal(index, canEl) {
+  canEl.style.transform = 'rotate(-30deg)';
   const crop  = cropData[index];
   const plant = PLANTS[crop.type];
   UI.show({
