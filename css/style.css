@@ -327,18 +327,26 @@ img, .pixel-art {
 }
 
 /* Patch darkens once the watering can has started the timer.
-   background-blend-mode: multiply blends only where the PNG has pixels,
-   so transparent corners stay clean with no bleed. */
-.soil-patch.watered {
-  background-color: rgba(20, 5, 0, 0.55);
+   ::before uses the same PNG so the dark blend only covers
+   pixels that exist in the image — transparent corners stay clean. */
+.soil-patch.watered::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('../assets/images/terrain/soil-patch.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-color: rgba(20, 5, 0, 0.6);
   background-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 1;
 }
 
-.soil-patch.watered:hover {
+.soil-patch.watered:hover::before {
   background-color: rgba(20, 5, 0, 0.3);
 }
 
-/* Crop sprite centred on the soil patch */
+/* Crop sprite centred on the soil patch — z-index 2 sits above the watered ::before overlay */
 .crop-sprite {
   position: absolute;
   width: 44px;
@@ -347,6 +355,7 @@ img, .pixel-art {
   left: 50%;
   transform: translateX(-50%);
   pointer-events: none;
+  z-index: 2;
 }
 
 .crop-sprite[src*="turnip-growth"] {
