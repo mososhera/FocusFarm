@@ -109,6 +109,24 @@ function openBarnModal() {
     `,
 
     onOpen() {
+      // Inject the ? help button into the modal box corner
+      const modalBox = document.getElementById('modal-box');
+      const helpBtn  = document.createElement('button');
+      helpBtn.className = 'modal-help-btn';
+      helpBtn.setAttribute('aria-label', 'What are learning tasks?');
+      helpBtn.textContent = '?';
+      const tooltip = document.createElement('div');
+      tooltip.className = 'modal-tooltip';
+      tooltip.innerHTML =
+        'Learning tasks are for things you\'re studying or want to keep on your radar — not urgent, but worth tracking.<br><br>' +
+        'Check off a task when you\'re done with it for the day. You can revisit completed tasks later in the history log (coming soon).<br><br>' +
+        'Set a frequency so the task reappears automatically:<br>' +
+        '↺ Daily — shows up again every morning<br>' +
+        '↺ Weekly — comes back 7 days after you check it off<br>' +
+        '↺ Monthly — returns on the same date next month';
+      helpBtn.appendChild(tooltip);
+      modalBox.appendChild(helpBtn);
+
       let selectedRecurrence = null; // null = one-time only
 
       const oneTimeBtn   = document.getElementById('barn-type-onetime');
