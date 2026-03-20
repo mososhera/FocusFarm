@@ -190,7 +190,7 @@ function showBarnSparkleAndStar(startX, startY) {
       position: fixed;
       left: ${startX}px; top: ${startY}px;
       font-family: 'Press Start 2P', monospace;
-      font-size: 20px;
+      font-size: 40px;
       color: #f5c842;
       text-shadow: 0 0 8px rgba(255,200,50,0.9);
       pointer-events: none;
