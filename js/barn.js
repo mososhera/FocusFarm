@@ -13,17 +13,40 @@
 // ============================================================
 
 // --- Load tasks from localStorage, or start with empty array ---
-//
-// JSON.parse converts a JSON string back into a JavaScript object/array.
-// The || [] means: "if nothing is saved yet, use an empty array."
-//
 let barnTasks = JSON.parse(localStorage.getItem('barnTasks') || '[]');
 
 // --- Save tasks back to localStorage ---
 function saveBarnTasks() {
-  // JSON.stringify converts a JS array into a string like:
-  // '[{"id":1,"text":"Learn CSS","done":false}]'
   localStorage.setItem('barnTasks', JSON.stringify(barnTasks));
+}
+
+// --- Calculate the next occurrence timestamp for a recurring task ---
+//   daily   → next midnight (0:00 tomorrow)
+//   weekly  → 0:00 seven days from now
+//   monthly → 0:00 on the same date next month
+function calcNextOccurrence(recurrence) {
+  const now = new Date();
+  const y   = now.getFullYear();
+  const mo  = now.getMonth();
+  const d   = now.getDate();
+  if (recurrence === 'daily')   return new Date(y, mo, d + 1,  0, 0, 0, 0).getTime();
+  if (recurrence === 'weekly')  return new Date(y, mo, d + 7,  0, 0, 0, 0).getTime();
+  if (recurrence === 'monthly') return new Date(y, mo + 1, d,  0, 0, 0, 0).getTime();
+  return null;
+}
+
+// --- Reset any recurring tasks whose nextOccurrence time has passed ---
+function checkRecurringTasks() {
+  const now = Date.now();
+  let changed = false;
+  barnTasks.forEach(task => {
+    if (task.done && task.recurrence && task.nextOccurrence && now >= task.nextOccurrence) {
+      task.done = false;
+      task.nextOccurrence = null;
+      changed = true;
+    }
+  });
+  if (changed) saveBarnTasks();
 }
 
 // --- Build the HTML for the task list inside the modal ---
@@ -31,15 +54,19 @@ function buildTaskListHTML() {
   const activeTasks = barnTasks.filter(t => !t.done);
 
   if (activeTasks.length === 0) {
-    return '<p style="color:#7a6050; font-size:12px; font-family:sans-serif; margin-top:10px;">It\'s looking a bit empty here...</p>';
+    return '<p style="color:#7a6050; font-size:12px; font-family:sans-serif; margin-top:10px;">No learning tasks yet.</p>';
   }
 
-  const items = activeTasks.map(task => `
+  const items = activeTasks.map(task => {
+    const badge = task.recurrence
+      ? `<span style="font-size:7px; font-family:'Press Start 2P',monospace; color:#c8a87a; margin-left:8px; white-space:nowrap;">↺ ${task.recurrence}</span>`
+      : '';
+    return `
     <li data-id="${task.id}">
       <input type="checkbox" class="task-check" data-id="${task.id}">
-      <span>${task.text}</span>
-    </li>
-  `).join('');
+      <span>${task.text}${badge}</span>
+    </li>`;
+  }).join('');
 
   return `<ul class="task-list">${items}</ul>`;
 }
@@ -49,7 +76,6 @@ function openBarnModal() {
   UI.show({
     title: '📚 Learning Tasks',
 
-    // Template literals let us write multi-line HTML strings
     body: `
       ${buildTaskListHTML()}
 
@@ -62,24 +88,62 @@ function openBarnModal() {
         maxlength="80"
       >
 
+      <label class="modal-label">Frequency:</label>
+      <div class="time-options" style="margin-top:6px;">
+        <button class="time-btn selected" id="barn-type-onetime">One-time only</button>
+        <button class="time-btn" id="barn-type-recurring">Recurring</button>
+      </div>
+
+      <div id="barn-recur-options" style="display:none; margin-top:10px;">
+        <div class="time-options">
+          <button class="time-btn" data-recur="daily">Daily</button>
+          <button class="time-btn" data-recur="weekly">Weekly</button>
+          <button class="time-btn" data-recur="monthly">Monthly</button>
+        </div>
+      </div>
+
       <div class="modal-actions">
         <button class="btn-confirm" id="barn-add-btn">Add Task</button>
         <button class="btn-cancel"  id="barn-close-btn">Close</button>
       </div>
     `,
 
-    // onOpen runs after the HTML above has been injected into the modal.
-    // We use it here to attach event listeners to the new buttons.
-    // Why not just set onclick attributes in the HTML string? Because
-    // functions defined in one JS file aren't always available in HTML
-    // onclick handlers — using addEventListener is safer and cleaner.
     onOpen() {
+      let selectedRecurrence = null; // null = one-time only
+
+      const oneTimeBtn   = document.getElementById('barn-type-onetime');
+      const recurringBtn = document.getElementById('barn-type-recurring');
+      const recurOptions = document.getElementById('barn-recur-options');
+
+      // Toggle between One-time and Recurring
+      oneTimeBtn.addEventListener('click', () => {
+        oneTimeBtn.classList.add('selected');
+        recurringBtn.classList.remove('selected');
+        recurOptions.style.display = 'none';
+        selectedRecurrence = null;
+      });
+
+      recurringBtn.addEventListener('click', () => {
+        recurringBtn.classList.add('selected');
+        oneTimeBtn.classList.remove('selected');
+        recurOptions.style.display = '';
+      });
+
+      // Select daily / weekly / monthly
+      document.querySelectorAll('[data-recur]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-recur]').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedRecurrence = btn.dataset.recur;
+        });
+      });
+
       // Add task on button click
-      document.getElementById('barn-add-btn').addEventListener('click', addBarnTask);
+      document.getElementById('barn-add-btn').addEventListener('click', () => addBarnTask(selectedRecurrence));
 
       // Also allow pressing Enter in the input field to add
       document.getElementById('barn-task-input').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') addBarnTask();
+        if (e.key === 'Enter') addBarnTask(selectedRecurrence);
       });
 
       // Close button
@@ -95,6 +159,7 @@ function openBarnModal() {
           if (!e.target.checked) {
             // Unchecking — instant update
             task.done = false;
+            task.nextOccurrence = null;
             saveBarnTasks();
             openBarnModal();
             return;
@@ -105,6 +170,10 @@ function openBarnModal() {
           const span = li.querySelector('span');
           animateBarnTaskDone(li, span, () => {
             task.done = true;
+            // For recurring tasks, schedule when they'll reappear
+            if (task.recurrence) {
+              task.nextOccurrence = calcNextOccurrence(task.recurrence);
+            }
             saveBarnTasks();
             openBarnModal();
           });
@@ -115,18 +184,15 @@ function openBarnModal() {
 }
 
 // --- Add a new task ---
-function addBarnTask() {
+function addBarnTask(recurrence = null) {
   const input = document.getElementById('barn-task-input');
-  const text = input.value.trim(); // .trim() removes leading/trailing whitespace
+  const text  = input.value.trim();
 
-  if (!text) return; // Do nothing if the field is empty
+  if (!text) return;
 
-  // Create a new task object
-  // Date.now() gives the current timestamp in milliseconds — a quick way to get a unique ID
-  barnTasks.push({ id: Date.now(), text, done: false });
+  barnTasks.push({ id: Date.now(), text, done: false, recurrence, nextOccurrence: null });
   saveBarnTasks();
 
-  // Re-open to show the updated list
   openBarnModal();
 }
 
@@ -235,11 +301,10 @@ function showBarnSparkleAndStar(startX, startY) {
 const barnEl = document.getElementById('barn');
 
 barnEl.addEventListener('click', () => {
-  //
-  // IMPORTANT: We check hasDragged (set in app.js) before treating this as a click.
-  // Without this check, finishing a pan drag ON TOP of the barn would open the modal.
-  // hasDragged is set to true if the mouse moved more than 5px during the drag.
-  //
   if (window.hasDragged) return;
   openBarnModal();
 });
+
+// --- Check recurring tasks on load, then every minute ---
+checkRecurringTasks();
+setInterval(checkRecurringTasks, 60000);
