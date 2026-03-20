@@ -700,6 +700,7 @@ img, .pixel-art {
   position: relative;
   top: -12px;
   z-index: 1;
+  pointer-events: none;
 }
 
 #zoom-in-btn,
