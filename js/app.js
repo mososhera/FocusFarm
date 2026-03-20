@@ -224,3 +224,62 @@ function centreMap() {
 
 window.addEventListener('load', centreMap);
 window.addEventListener('resize', centreMap);
+
+
+// ============================================================
+// SECTION 9: DECORATIONS
+// ============================================================
+
+function buildSunflowers() {
+  const SUNFLOWER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 32">
+    <!-- stem -->
+    <rect x="9" y="17" width="2" height="15" fill="#4a7c3f"/>
+    <!-- leaf -->
+    <rect x="4" y="22" width="6" height="3"  fill="#6ab050"/>
+    <rect x="4" y="22" width="3" height="5"  fill="#6ab050"/>
+    <!-- petals (8 directions, pixel-art rectangles) -->
+    <rect x="7"  y="0"  width="6" height="4" fill="#f5c842"/>
+    <rect x="7"  y="13" width="6" height="4" fill="#f5c842"/>
+    <rect x="0"  y="6"  width="4" height="5" fill="#f5c842"/>
+    <rect x="16" y="6"  width="4" height="5" fill="#f5c842"/>
+    <rect x="2"  y="1"  width="4" height="4" fill="#f5c842"/>
+    <rect x="14" y="1"  width="4" height="4" fill="#f5c842"/>
+    <rect x="2"  y="12" width="4" height="4" fill="#f5c842"/>
+    <rect x="14" y="12" width="4" height="4" fill="#f5c842"/>
+    <!-- center border -->
+    <rect x="5" y="4"  width="10" height="9" fill="#d4920a"/>
+    <rect x="4" y="5"  width="12" height="7" fill="#d4920a"/>
+    <!-- center dark -->
+    <rect x="6" y="5"  width="8"  height="7" fill="#8b5e1a"/>
+    <rect x="5" y="6"  width="10" height="5" fill="#8b5e1a"/>
+    <!-- center highlight -->
+    <rect x="7" y="6"  width="3"  height="3" fill="#c88a2a"/>
+  </svg>`;
+
+  const svgUrl = 'data:image/svg+xml,' + encodeURIComponent(SUNFLOWER_SVG);
+
+  const positions = [
+    { x: 80,   y: 30 },
+    { x: 220,  y: 22 },
+    { x: 1350, y: 28 },
+  ];
+
+  const farmMap = document.getElementById('farm-map');
+  positions.forEach(pos => {
+    const img = document.createElement('img');
+    img.src       = svgUrl;
+    img.draggable = false;
+    img.style.cssText = `
+      position: absolute;
+      left: ${pos.x}px;
+      top:  ${pos.y}px;
+      width:  44px;
+      height: 70px;
+      image-rendering: pixelated;
+      pointer-events: none;
+    `;
+    farmMap.appendChild(img);
+  });
+}
+
+window.addEventListener('load', buildSunflowers);
