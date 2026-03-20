@@ -255,7 +255,6 @@ function stopWaterDrops(intervalId) {
 
 function openWaterModal(index, canEl) {
   canEl.style.transform = 'rotate(-30deg)';
-  const dropInterval = startWaterDrops(canEl);
   const crop  = cropData[index];
   const plant = PLANTS[crop.type];
   UI.show({
@@ -274,16 +273,19 @@ function openWaterModal(index, canEl) {
     `,
     onOpen() {
       document.getElementById('water-yes-btn').addEventListener('click', () => {
-        stopWaterDrops(dropInterval);
         cropData[index].watered   = true;
         cropData[index].startTime = Date.now();
         saveCropData();
         updateCropSprite(index);
         UI.hide();
-        returnCanToStump(canEl);
+        // Play water animation briefly before returning the can
+        const dropInterval = startWaterDrops(canEl);
+        setTimeout(() => {
+          stopWaterDrops(dropInterval);
+          returnCanToStump(canEl);
+        }, 800);
       });
       document.getElementById('water-later-btn').addEventListener('click', () => {
-        stopWaterDrops(dropInterval);
         UI.hide();
         returnCanToStump(canEl);
       });
