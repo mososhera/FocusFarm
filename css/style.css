@@ -326,22 +326,16 @@ img, .pixel-art {
   z-index: 10;
 }
 
-/* Patch darkens once the watering can has started the timer.
-   Uses a ::before overlay so the crop sprite and flash are unaffected. */
-.soil-patch.watered::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(20, 5, 0, 0.45);
-  pointer-events: none;
-  z-index: 1;
+/* Patch darkens once the watering can has started the timer */
+.soil-patch.watered {
+  filter: brightness(0.6);
 }
 
-.soil-patch.watered:hover::before {
-  background: rgba(20, 5, 0, 0.25);
+.soil-patch.watered:hover {
+  filter: brightness(0.7);
 }
 
-/* Crop sprite centred on the soil patch — z-index 2 keeps it above the watered overlay */
+/* Crop sprite centred on the soil patch */
 .crop-sprite {
   position: absolute;
   width: 44px;
@@ -350,7 +344,6 @@ img, .pixel-art {
   left: 50%;
   transform: translateX(-50%);
   pointer-events: none;
-  z-index: 2;
 }
 
 .crop-sprite[src*="turnip-growth"] {
