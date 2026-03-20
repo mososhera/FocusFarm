@@ -94,7 +94,7 @@ function openBarnModal() {
         <button class="time-btn" id="barn-type-recurring">Recurring</button>
       </div>
 
-      <div id="barn-recur-options" style="display:none; margin-top:10px;">
+      <div id="barn-recur-options" style="display:none; margin-top:-10px;">
         <div class="time-options">
           <button class="time-btn" data-recur="daily">Daily</button>
           <button class="time-btn" data-recur="weekly">Weekly</button>
