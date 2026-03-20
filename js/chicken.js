@@ -626,7 +626,7 @@ function openChickenModal() {
       ></textarea>
 
       <div class="modal-actions">
-        <button class="btn-confirm" id="chicken-add-btn">Let the chicken out</button>
+        <button class="btn-confirm" id="chicken-add-btn">Let The Chicken Out</button>
         <button class="btn-cancel"  id="chicken-cancel-btn">Never mind</button>
       </div>
     `,
