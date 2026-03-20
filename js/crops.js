@@ -132,6 +132,139 @@ const CELL_H       = PATCH_H + PATCH_GAP;  // 80px
 
 const TOTAL_PATCHES = 2 * GRID_COLS * GRID_ROWS; // 30
 
+// ── Watering can home position (farm-map coordinates) ─────────────────────
+// #crop-field is at left:880, top:280 in farm-map.
+// Can sits centred on the stump: field x=267, field y=-75 → map x=1147, y=205.
+const FIELD_MAP_X    = 880;
+const FIELD_MAP_Y    = 280;
+const CAN_HOME_MAP_X = FIELD_MAP_X + GRID_COLS * CELL_W - PATCH_GAP + 27;
+const CAN_HOME_MAP_Y = FIELD_MAP_Y - 75;
+
+function buildWateringCan() {
+  const farmMap = document.getElementById('farm-map');
+  const canEl   = document.createElement('img');
+  canEl.id        = 'watering-can';
+  canEl.src       = 'assets/images/miscellaneous/watering-can.png';
+  canEl.draggable = false;
+  canEl.style.cssText = `
+    position: absolute;
+    left: ${CAN_HOME_MAP_X}px;
+    top:  ${CAN_HOME_MAP_Y}px;
+    width:  64px;
+    height: 64px;
+    image-rendering: pixelated;
+    z-index: 5;
+    cursor: pointer;
+  `;
+  farmMap.appendChild(canEl);
+  initWateringCan(canEl);
+}
+
+function returnCanToStump(canEl) {
+  canEl.style.transition = 'left 0.5s ease, top 0.5s ease';
+  canEl.style.left   = CAN_HOME_MAP_X + 'px';
+  canEl.style.top    = CAN_HOME_MAP_Y + 'px';
+  canEl.style.cursor = 'pointer';
+  canEl.style.zIndex = '5';
+  setTimeout(() => { canEl.style.transition = ''; }, 500);
+}
+
+function initWateringCan(canEl) {
+  const LONG_PRESS_MS = 300;
+  let pressTimer = null;
+  let isDragging = false;
+  let dragOffX   = 0;
+  let dragOffY   = 0;
+
+  const onMove = (e) => {
+    if (!isDragging) return;
+    const scale = effectiveScale();
+    const mapX  = (e.clientX       - pan.offsetX) / scale;
+    const mapY  = (e.clientY - HEADER_H - pan.offsetY) / scale;
+    canEl.style.left = (mapX - dragOffX) + 'px';
+    canEl.style.top  = (mapY - dragOffY) + 'px';
+  };
+
+  const onUp = (e) => {
+    clearTimeout(pressTimer);
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup',   onUp);
+    if (!isDragging) return;
+    isDragging = false;
+    canEl.style.cursor = 'pointer';
+
+    // Find what's under the cursor (hide can temporarily so it doesn't block)
+    canEl.style.pointerEvents = 'none';
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    canEl.style.pointerEvents = '';
+
+    const patch = el && (el.classList.contains('soil-patch') ? el : el.closest?.('.soil-patch'));
+    if (patch) {
+      const index = parseInt(patch.dataset.index);
+      const crop  = cropData[index];
+      if (crop && !crop.watered) {
+        openWaterModal(index, canEl);
+        return;
+      }
+    }
+    returnCanToStump(canEl);
+  };
+
+  canEl.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    const scale = effectiveScale();
+    const mapX  = (e.clientX       - pan.offsetX) / scale;
+    const mapY  = (e.clientY - HEADER_H - pan.offsetY) / scale;
+    dragOffX = mapX - parseFloat(canEl.style.left);
+    dragOffY = mapY - parseFloat(canEl.style.top);
+
+    pressTimer = setTimeout(() => {
+      isDragging = true;
+      canEl.style.cursor     = 'grabbing';
+      canEl.style.zIndex     = '50';
+      canEl.style.transition = '';
+    }, LONG_PRESS_MS);
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup',   onUp);
+  });
+}
+
+function openWaterModal(index, canEl) {
+  const crop  = cropData[index];
+  const plant = PLANTS[crop.type];
+  UI.show({
+    title: '💧 Start this task?',
+    body: `
+      <p style="font-family:sans-serif; color:#f5e6d0; font-size:18px; line-height:1.6; margin-bottom:12px;">
+        <strong>${crop.taskText}</strong>
+      </p>
+      <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.6;">
+        Water this ${plant.label} to start the timer and begin growing.
+      </p>
+      <div class="modal-actions">
+        <button class="btn-confirm" id="water-yes-btn">Yes, let's grow!</button>
+        <button class="btn-cancel"  id="water-later-btn">Maybe later</button>
+      </div>
+    `,
+    onOpen() {
+      document.getElementById('water-yes-btn').addEventListener('click', () => {
+        cropData[index].watered   = true;
+        cropData[index].startTime = Date.now();
+        saveCropData();
+        updateCropSprite(index);
+        UI.hide();
+        returnCanToStump(canEl);
+      });
+      document.getElementById('water-later-btn').addEventListener('click', () => {
+        UI.hide();
+        returnCanToStump(canEl);
+      });
+    }
+  });
+}
+
 function buildCropField() {
   const field = document.getElementById('crop-field');
 
@@ -181,21 +314,6 @@ function buildCropField() {
   `;
   field.appendChild(stump);
 
-  // ── Watering can — overlapping on top of the stump ───────────────────────
-  const wateringCan = document.createElement('img');
-  wateringCan.src       = 'assets/images/miscellaneous/watering-can.png';
-  wateringCan.draggable = false;
-  wateringCan.style.cssText = `
-    position: absolute;
-    left: ${GRID_COLS * CELL_W - PATCH_GAP + 20 + 7}px;
-    top:  -75px;
-    width:  64px;
-    height: 64px;
-    image-rendering: pixelated;
-    pointer-events: none;
-    z-index: 1;
-  `;
-  field.appendChild(wateringCan);
 }
 
 
@@ -231,6 +349,7 @@ function saveCropData() {
 
 // Calculate which stage a crop should be at, given elapsed time
 function calculateStage(crop) {
+  if (crop.watered === false || !crop.startTime) return 0; // seed until watered
   const plant       = PLANTS[crop.type];
   const elapsed     = Date.now() - crop.startTime;
   const totalStages = plant.stages.length - 1; // stages after seed = total - 1
@@ -294,7 +413,7 @@ function restoreCrops() {
 function startGrowthTicker() {
   setInterval(() => {
     cropData.forEach((crop, index) => {
-      if (crop && !crop.done) {
+      if (crop && !crop.done && crop.watered !== false) {
         updateCropSprite(index);
         saveCropData();
       }
@@ -330,9 +449,10 @@ function openCropInfoModal(index) {
   const stage   = calculateStage(crop);
   const isDone  = stage >= plant.stages.length - 1;
 
-  const elapsed    = Date.now() - crop.startTime;
+  const elapsed    = crop.startTime ? Date.now() - crop.startTime : 0;
   const remaining  = Math.max(0, crop.totalMs - elapsed);
   const remMinutes = Math.ceil(remaining / 60000);
+  const isWatered  = crop.watered !== false;
 
   UI.show({
     title: `🌱 ${plant.label}`,
@@ -344,7 +464,9 @@ function openCropInfoModal(index) {
         Stage: ${stage} / ${plant.stages.length - 1}<br>
         ${isDone
           ? '✅ Complete! Great work.'
-          : `⏳ ~${remMinutes} min remaining`}
+          : isWatered
+            ? `⏳ ~${remMinutes} min remaining`
+            : '💧 Not started — drag the watering can here to begin'}
       </p>
       <div class="modal-actions">
         ${isDone
@@ -681,9 +803,10 @@ function plantCrop(index, type, taskText, minutes, note = '', checklist = []) {
     type,
     taskText,
     totalMs:    minutes * 60 * 1000, // convert minutes → milliseconds
-    startTime:  Date.now(),
+    startTime:  null,   // set when watered
     stageIndex: 0,
     done:       false,
+    watered:    false,  // must be watered before timer starts
     note,
     checklist,
   };
@@ -701,3 +824,4 @@ function plantCrop(index, type, taskText, minutes, note = '', checklist = []) {
 buildCropField();
 restoreCrops();
 startGrowthTicker();
+window.addEventListener('load', buildWateringCan);
