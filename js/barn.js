@@ -28,15 +28,15 @@ function saveBarnTasks() {
 
 // --- Build the HTML for the task list inside the modal ---
 function buildTaskListHTML() {
-  if (barnTasks.length === 0) {
+  const activeTasks = barnTasks.filter(t => !t.done);
+
+  if (activeTasks.length === 0) {
     return '<p style="color:#7a6050; font-size:12px; font-family:sans-serif; margin-top:10px;">No learning tasks yet.</p>';
   }
 
-  // .map() transforms each task object into an HTML string.
-  // .join('') joins the array of strings into one long string.
-  const items = barnTasks.map(task => `
-    <li class="${task.done ? 'done' : ''}" data-id="${task.id}">
-      <input type="checkbox" class="task-check" ${task.done ? 'checked' : ''} data-id="${task.id}">
+  const items = activeTasks.map(task => `
+    <li data-id="${task.id}">
+      <input type="checkbox" class="task-check" data-id="${task.id}">
       <span>${task.text}</span>
     </li>
   `).join('');
@@ -147,7 +147,7 @@ function animateBarnTaskDone(li, span, onDone) {
   span.appendChild(line);
   requestAnimationFrame(() => requestAnimationFrame(() => { line.style.width = '100%'; }));
 
-  // Step 2: After line completes, fade text then sparkle + star
+  // Step 2: After line completes, fade text, sparkle + star, then fade out li
   setTimeout(() => {
     span.style.transition = 'opacity 0.2s';
     span.style.opacity = '0';
@@ -155,7 +155,15 @@ function animateBarnTaskDone(li, span, onDone) {
     const rect = span.getBoundingClientRect();
     showBarnSparkleAndStar(rect.left, rect.top + rect.height / 2);
 
-    setTimeout(onDone, 700);
+    // Fade and collapse the whole li after sparkle
+    setTimeout(() => {
+      li.style.transition = 'opacity 0.3s ease, max-height 0.3s ease, padding 0.3s ease';
+      li.style.overflow   = 'hidden';
+      li.style.opacity    = '0';
+      li.style.maxHeight  = '0';
+      li.style.padding    = '0';
+      setTimeout(onDone, 320);
+    }, 400);
   }, 450);
 }
 
