@@ -224,3 +224,22 @@ function centreMap() {
 
 window.addEventListener('load', centreMap);
 window.addEventListener('resize', centreMap);
+
+
+// ============================================================
+// SECTION 9: TOOLTIP POSITIONING
+// ============================================================
+//
+// .modal-tooltip uses position:fixed to escape the modal's
+// overflow:auto clipping. We set its coordinates on hover so it
+// always appears just below and to the right of the ? button.
+//
+document.addEventListener('mouseover', (e) => {
+  const btn = e.target.closest('.modal-help-btn');
+  if (!btn) return;
+  const tooltip = btn.querySelector('.modal-tooltip');
+  if (!tooltip) return;
+  const rect = btn.getBoundingClientRect();
+  tooltip.style.top  = (rect.bottom + 8) + 'px';
+  tooltip.style.left = rect.left + 'px';
+});
