@@ -193,6 +193,7 @@ function openBarnModal() {
               task.nextOccurrence = calcNextOccurrence(task.recurrence);
             }
             saveBarnTasks();
+            addHistoryEntry('barn', task.text);
             openBarnModal();
           });
         });

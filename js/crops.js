@@ -522,7 +522,8 @@ const HARVEST_IMAGES = {
 
 // Remove a crop from a patch, optionally playing the harvest animation
 function clearCrop(index, animate = true) {
-  const type = cropData[index] ? cropData[index].type : null;
+  const type     = cropData[index] ? cropData[index].type     : null;
+  const taskText = cropData[index] ? cropData[index].taskText : null;
 
   const patch = document.querySelector(`.soil-patch[data-index="${index}"]`);
 
@@ -539,6 +540,7 @@ function clearCrop(index, animate = true) {
     const sellPrice = PLANTS[type].sellPrice;
     earnMoney(sellPrice);
     showEarnAnimation(mapX + 34, mapY, sellPrice);
+    addHistoryEntry('crop', taskText);
   }
 
   cropData[index] = null;

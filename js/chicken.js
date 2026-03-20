@@ -743,6 +743,7 @@ function sellChicken(chicken) {
   // Remove from data immediately so it won't restore on reload
   chickenData = chickenData.filter(d => d.id !== chicken.id);
   saveChickens();
+  addHistoryEntry('chicken', chicken.taskText);
 
   const div = chicken.el;
   const img = div.querySelector('img');
