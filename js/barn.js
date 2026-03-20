@@ -88,15 +88,26 @@ function openBarnModal() {
       // Toggle done/undone when checkbox is clicked
       document.querySelectorAll('.task-check').forEach(checkbox => {
         checkbox.addEventListener('change', (e) => {
-          const id = parseInt(e.target.dataset.id);
-          // .find() searches the array for the first item matching the condition
+          const id   = parseInt(e.target.dataset.id);
           const task = barnTasks.find(t => t.id === id);
-          if (task) {
-            task.done = e.target.checked;
+          if (!task) return;
+
+          if (!e.target.checked) {
+            // Unchecking — instant update
+            task.done = false;
             saveBarnTasks();
-            // Re-open modal to refresh the list display
             openBarnModal();
+            return;
           }
+
+          // Checking — play animation first
+          const li   = e.target.closest('li');
+          const span = li.querySelector('span');
+          animateBarnTaskDone(li, span, () => {
+            task.done = true;
+            saveBarnTasks();
+            openBarnModal();
+          });
         });
       });
     }
@@ -117,6 +128,99 @@ function addBarnTask() {
 
   // Re-open to show the updated list
   openBarnModal();
+}
+
+// --- Tick animation: strikethrough → sparkle → star flies to info box ---
+function animateBarnTaskDone(li, span, onDone) {
+  // Step 1: Grow strikethrough line left → right over 400ms
+  span.style.position = 'relative';
+  const line = document.createElement('div');
+  line.style.cssText = `
+    position: absolute;
+    left: 0; top: 50%;
+    height: 2px;
+    width: 0;
+    background: #f5c842;
+    transition: width 0.4s ease-out;
+    pointer-events: none;
+  `;
+  span.appendChild(line);
+  requestAnimationFrame(() => requestAnimationFrame(() => { line.style.width = '100%'; }));
+
+  // Step 2: After line completes, fade text then sparkle + star
+  setTimeout(() => {
+    span.style.transition = 'opacity 0.2s';
+    span.style.opacity = '0';
+
+    const rect = span.getBoundingClientRect();
+    showBarnSparkleAndStar(rect.left, rect.top + rect.height / 2);
+
+    setTimeout(onDone, 700);
+  }, 450);
+}
+
+function showBarnSparkleAndStar(startX, startY) {
+  // Sparkle burst — 6 small dots fly outward
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2;
+    const spark = document.createElement('div');
+    spark.style.cssText = `
+      position: fixed;
+      left: ${startX}px; top: ${startY}px;
+      width: 4px; height: 4px;
+      background: #f5c842;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 200;
+      transition: transform 0.35s ease-out, opacity 0.35s ease-out;
+    `;
+    document.body.appendChild(spark);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      spark.style.transform = `translate(${Math.cos(angle) * 22}px, ${Math.sin(angle) * 22}px)`;
+      spark.style.opacity = '0';
+    }));
+    setTimeout(() => spark.remove(), 400);
+  }
+
+  // 8-bit star pops in then flies to #info-box
+  setTimeout(() => {
+    const star = document.createElement('div');
+    star.textContent = '★';
+    star.style.cssText = `
+      position: fixed;
+      left: ${startX}px; top: ${startY}px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 14px;
+      color: #f5c842;
+      text-shadow: 0 0 8px rgba(255,200,50,0.9);
+      pointer-events: none;
+      z-index: 200;
+      transform: scale(0);
+      transition: transform 0.2s ease-out;
+    `;
+    document.body.appendChild(star);
+
+    // Pop in
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      star.style.transform = 'scale(1)';
+    }));
+
+    // Fly to info box
+    setTimeout(() => {
+      const infoBox  = document.getElementById('info-box');
+      const infoRect = infoBox.getBoundingClientRect();
+      const tx = infoRect.left + infoRect.width  / 2 - 7;
+      const ty = infoRect.top  + infoRect.height / 2 - 7;
+
+      star.style.transition = 'left 0.55s ease-in, top 0.55s ease-in, opacity 0.15s ease-in 0.45s, transform 0.15s ease-in 0.45s';
+      star.style.left      = tx + 'px';
+      star.style.top       = ty + 'px';
+      star.style.opacity   = '0';
+      star.style.transform = 'scale(0.3)';
+
+      setTimeout(() => star.remove(), 750);
+    }, 250);
+  }, 150);
 }
 
 // --- Wire up the barn click ---
