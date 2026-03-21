@@ -335,6 +335,12 @@ img, .pixel-art {
   filter: brightness(0.7);
 }
 
+/* Compensate so the crop sprite and completion flash stay at full brightness */
+.soil-patch.watered .crop-sprite,
+.soil-patch.watered:hover .crop-sprite {
+  filter: brightness(1.667);
+}
+
 /* Crop sprite centred on the soil patch */
 .crop-sprite {
   position: absolute;
