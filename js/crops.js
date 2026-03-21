@@ -560,6 +560,7 @@ function clearCrop(index, animate = true) {
 
   if (patch) {
     patch.classList.remove('crop-complete');
+    patch.classList.remove('watered');
     const sprite = patch.querySelector('.crop-sprite');
     const label  = patch.querySelector('.crop-label');
     if (sprite) sprite.remove();
