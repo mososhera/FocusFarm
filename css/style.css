@@ -326,22 +326,30 @@ img, .pixel-art {
   z-index: 10;
 }
 
-/* Patch darkens once the watering can has started the timer */
-.soil-patch.watered {
-  filter: brightness(0.6);
+/* Darkening overlay — child element with the same PNG so transparent corners
+   stay clean, and the filter never touches the crop sprite above it */
+.soil-dark-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: url('../assets/images/terrain/soil-patch.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: brightness(0.55);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s;
 }
 
-.soil-patch.watered:hover {
+.soil-patch.watered .soil-dark-overlay {
+  opacity: 1;
+}
+
+.soil-patch.watered:hover .soil-dark-overlay {
   filter: brightness(0.7);
 }
 
-/* Compensate so the crop sprite and completion flash stay at full brightness */
-.soil-patch.watered .crop-sprite,
-.soil-patch.watered:hover .crop-sprite {
-  filter: brightness(1.667);
-}
-
-/* Crop sprite centred on the soil patch */
+/* Crop sprite centred on the soil patch — z-index 2 keeps it above .soil-dark-overlay */
 .crop-sprite {
   position: absolute;
   width: 44px;
@@ -350,6 +358,7 @@ img, .pixel-art {
   left: 50%;
   transform: translateX(-50%);
   pointer-events: none;
+  z-index: 2;
 }
 
 .crop-sprite[src*="turnip-growth"] {

@@ -317,6 +317,11 @@ function buildCropField() {
     patch.style.top  = y + 'px';
     patch.style.backgroundImage = "url('assets/images/terrain/soil-patch.png')";
 
+    // Dark overlay — filtered separately so the crop sprite is unaffected
+    const darkOverlay = document.createElement('div');
+    darkOverlay.className = 'soil-dark-overlay';
+    patch.appendChild(darkOverlay);
+
     patch.addEventListener('click', () => {
       if (window.hasDragged) return;
       handlePatchClick(i, patch);
