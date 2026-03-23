@@ -1255,7 +1255,7 @@ img, .pixel-art {
 
 .shop-row-name {
   flex: 1;
-  font-size: 10px;
+  font-size: 8px;
   color: #2a1005;
 }
 
@@ -1294,14 +1294,12 @@ img, .pixel-art {
 }
 
 #shop-desc-icon {
-  width: 100%;
-  aspect-ratio: 1;
+  width: 64px;
+  height: 64px;
   image-rendering: pixelated;
   border: 3px solid #3b1f0a;
   background: #c8a05a;
   padding: 4px;
-  object-fit: contain;
-  box-sizing: border-box;
 }
 
 #shop-desc-name {
@@ -1313,7 +1311,7 @@ img, .pixel-art {
 
 #shop-desc-text {
   font-family: sans-serif;
-  font-size: 1px;
+  font-size: 11px;
   color: #3b1f0a;
   line-height: 1.7;
   flex: 1;
