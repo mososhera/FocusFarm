@@ -78,20 +78,15 @@ function showStep2() {
 
   setTimeout(() => {
     const r  = getFieldScreenRect();
-    const cx = r.x + r.w / 2;  // screen centre of crop field
-    const cy = r.y + r.h / 2;
 
-    // Ellipse radii: field half-size + padding so the fade starts just outside the field
-    const rx = r.w / 2 + 30;
-    const ry = r.h / 2 + 30;
-
-    // ── 1. Dark overlay with soft radial gradient mask ──────
-    // mask-image: transparent at the centre (crop field) → opaque outside.
-    // This is applied to the overlay itself so the crop field "shows through"
-    // with a smooth fade — no hard rectangular edge.
-    const gradStop1 = '72%';  // fully transparent up to here (inner clear zone)
-    const gradStop2 = '95%';  // fully opaque from here (outer dark zone)
-    const grad = `radial-gradient(ellipse ${rx}px ${ry}px at ${cx}px ${cy}px, transparent ${gradStop1}, black ${gradStop2})`;
+    // ── 1. Dark overlay with soft rectangular mask ──────────
+    // Two linear gradients (horizontal + vertical) combined with mask-composite: add.
+    // Each gradient is opaque outside the field rect and fades to transparent just inside.
+    // The union (add) of both punches a soft-edged rectangular hole over the crop field.
+    const fade = 18;  // px of soft-edge fade on each side
+    const l = r.x, t = r.y, rr = r.x + r.w, b = r.y + r.h;
+    const hGrad = `linear-gradient(to right, black, black ${l - fade}px, transparent ${l + fade}px, transparent ${rr - fade}px, black ${rr + fade}px, black)`;
+    const vGrad = `linear-gradient(to bottom, black, black ${t - fade}px, transparent ${t + fade}px, transparent ${b - fade}px, black ${b + fade}px, black)`;
 
     const overlay = document.createElement('div');
     overlay.className = 'ob-el';
@@ -101,8 +96,10 @@ function showStep2() {
       background: rgba(0,0,0,0.82);
       z-index: 95;
       pointer-events: none;
-      -webkit-mask-image: ${grad};
-      mask-image: ${grad};
+      -webkit-mask-image: ${hGrad}, ${vGrad};
+      -webkit-mask-composite: source-over;
+      mask-image: ${hGrad}, ${vGrad};
+      mask-composite: add;
     `;
     document.body.appendChild(overlay);
 
