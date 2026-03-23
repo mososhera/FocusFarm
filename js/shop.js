@@ -1,0 +1,152 @@
+// ============================================================
+// shop.js — Pierre-style Farmer's Market Shop
+// ============================================================
+
+const SHOP_ITEMS = [
+  {
+    id:    'grey-chicken',
+    name:  'Grey Chicken',
+    price: 3000,
+    icon:  'assets/images/chicken/chicken-grey/chicken-grey.png',
+    desc:  'Add a grey chicken to your barn. The grey chicken is a shy and gentle chicken. You can put it in your farm to categorise more types of tasks.',
+  },
+];
+
+
+// ============================================================
+// OPEN / CLOSE
+// ============================================================
+
+function openShop() {
+  if (document.getElementById('shop-overlay')) return;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'shop-overlay';
+  overlay.innerHTML = `
+    <div id="shop-panel">
+
+      <button id="shop-close">✕</button>
+
+      <!-- ── Left sidebar: portrait + greeting ── -->
+      <div id="shop-sidebar">
+        <div id="shop-portrait-box">
+          <img src="assets/images/shop/shop-keeper-chicken.png" alt="Shopkeeper" draggable="false">
+        </div>
+        <p id="shop-greeting">Welcome to the farmer's market, looking to buy something?</p>
+      </div>
+
+      <!-- ── Main area: item list + description panel ── -->
+      <div id="shop-main">
+        <div id="shop-item-list"></div>
+        <div id="shop-desc-panel">
+          <p id="shop-desc-placeholder">Hover over an item to see details.</p>
+          <div id="shop-desc-content" class="hidden">
+            <div id="shop-desc-icon-wrap">
+              <img id="shop-desc-icon" src="" alt="">
+            </div>
+            <h3 id="shop-desc-name"></h3>
+            <p id="shop-desc-text"></p>
+            <div id="shop-desc-footer">
+              <span id="shop-desc-price"></span>
+              <button id="shop-buy-btn">Buy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  buildItemList();
+
+  document.getElementById('shop-close').addEventListener('click', closeShop);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeShop(); });
+}
+
+function closeShop() {
+  document.getElementById('shop-overlay')?.remove();
+}
+
+
+// ============================================================
+// ITEM LIST
+// ============================================================
+
+function buildItemList() {
+  const list = document.getElementById('shop-item-list');
+  let activeItem = null;
+
+  SHOP_ITEMS.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'shop-item-row';
+    row.innerHTML = `
+      <img class="shop-row-icon" src="${item.icon}" alt="${item.name}" draggable="false">
+      <span class="shop-row-name">${item.name}</span>
+      <span class="shop-row-price">$${item.price.toLocaleString()}</span>
+    `;
+
+    row.addEventListener('mouseenter', () => {
+      document.querySelectorAll('.shop-item-row').forEach(r => r.classList.remove('active'));
+      row.classList.add('active');
+      showDesc(item);
+      activeItem = item;
+    });
+
+    list.appendChild(row);
+  });
+}
+
+function showDesc(item) {
+  document.getElementById('shop-desc-placeholder').classList.add('hidden');
+  const content = document.getElementById('shop-desc-content');
+  content.classList.remove('hidden');
+
+  document.getElementById('shop-desc-icon').src   = item.icon;
+  document.getElementById('shop-desc-name').textContent  = item.name;
+  document.getElementById('shop-desc-text').textContent  = item.desc;
+  document.getElementById('shop-desc-price').textContent = `$${item.price.toLocaleString()}`;
+
+  const buyBtn = document.getElementById('shop-buy-btn');
+  buyBtn.onclick = () => handleBuy(item);
+  updateBuyBtn(item);
+}
+
+function updateBuyBtn(item) {
+  const btn = document.getElementById('shop-buy-btn');
+  if (!btn) return;
+  const canAfford = moneyBalance >= item.price;
+  btn.disabled = !canAfford;
+  btn.title = canAfford ? '' : 'Not enough funds';
+}
+
+function handleBuy(item) {
+  if (!spendMoney(item.price)) {
+    showShopNotice("You don't have enough money!");
+    return;
+  }
+  showShopNotice(`You bought a ${item.name}!`);
+}
+
+function showShopNotice(msg) {
+  let notice = document.getElementById('shop-notice');
+  if (!notice) {
+    notice = document.createElement('div');
+    notice.id = 'shop-notice';
+    document.getElementById('shop-panel').appendChild(notice);
+  }
+  notice.textContent = msg;
+  notice.classList.add('visible');
+  clearTimeout(notice._t);
+  notice._t = setTimeout(() => notice.classList.remove('visible'), 2500);
+}
+
+
+// ============================================================
+// INIT
+// ============================================================
+
+window.addEventListener('load', () => {
+  const shopBox = document.getElementById('shop-box');
+  if (shopBox) shopBox.addEventListener('click', openShop);
+});
