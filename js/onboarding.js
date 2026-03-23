@@ -190,6 +190,69 @@ function showStep4() {
 
   document.getElementById('ob-step4-next').addEventListener('click', () => {
     clearOnboarding();
+    showStep4b();
+  });
+}
+
+
+// ============================================================
+// STEP 4b — Spotlight time options
+// ============================================================
+
+function showStep4b() {
+  const timeContainer = document.getElementById('time-options-container');
+  if (!timeContainer) return;
+  const r = timeContainer.getBoundingClientRect();
+
+  document.body.appendChild(makeGlowRing(r, 200));
+
+  // Bubble above if too close to bottom, otherwise below
+  const spaceBelow = window.innerHeight - r.bottom;
+  const bx = r.left;
+  let bubble;
+  if (spaceBelow >= 160) {
+    bubble = makeBubble(bx, r.bottom + 16, 280, `
+      Pick a <strong>preset time frame</strong> that matches your task,
+      or choose <strong>Custom</strong> to enter your own duration.
+    `, 'up', 'ob-step4b-next');
+  } else {
+    bubble = makeBubble(bx, r.top - 130, 280, `
+      Pick a <strong>preset time frame</strong> that matches your task,
+      or choose <strong>Custom</strong> to enter your own duration.
+    `, 'down', 'ob-step4b-next');
+  }
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step4b-next').addEventListener('click', () => {
+    clearOnboarding();
+    showStep4c();
+  });
+}
+
+
+// ============================================================
+// STEP 4c — Spotlight notes / checklist section
+// ============================================================
+
+function showStep4c() {
+  const notesSection = document.querySelector('.notes-section');
+  if (!notesSection) return;
+  const r = notesSection.getBoundingClientRect();
+
+  document.body.appendChild(makeGlowRing(r, 200));
+
+  const spaceBelow = window.innerHeight - r.bottom;
+  const bx = Math.max(8, r.left - 290);
+  const by = r.top + r.height / 2 - 80;
+  const bubble = makeBubble(bx, by, 270, `
+    Use <strong>Notes</strong> to add context, links, or thoughts.<br><br>
+    Switch to <strong>Checklist</strong> to break your task into
+    smaller steps you can tick off as you go!
+  `, 'right', 'ob-step4c-next');
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step4c-next').addEventListener('click', () => {
+    clearOnboarding();
     UI.hide();
     setTimeout(showStep5, 400);
   });
@@ -280,9 +343,11 @@ function makeGlowRing(rect, zIndex) {
   return ring;
 }
 
-// Speech bubble. arrowDir: 'right' | 'up'
+/// Speech bubble. arrowDir: 'right' | 'up' | 'down'
 function makeBubble(x, y, width, bodyHtml, arrowDir, btnId, btnLabel = '›') {
-  const arrowClass = arrowDir === 'up' ? 'ob-bubble-arrow ob-bubble-arrow-up' : 'ob-bubble-arrow';
+  const arrowClass = arrowDir === 'up'   ? 'ob-bubble-arrow ob-bubble-arrow-up'
+                   : arrowDir === 'down' ? 'ob-bubble-arrow ob-bubble-arrow-down'
+                   : 'ob-bubble-arrow';
   const bubble = document.createElement('div');
   bubble.className = 'ob-el';
   bubble.style.cssText = `

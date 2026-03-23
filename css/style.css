@@ -1424,6 +1424,19 @@ img, .pixel-art {
   border-top:    none;
 }
 
+/* Arrow pointing down (bubble is above the highlighted element) */
+.ob-bubble-arrow-down {
+  right: auto;
+  top: auto;
+  bottom: -14px;
+  left: 20px;
+  transform: none;
+  border-left:   10px solid transparent;
+  border-right:  10px solid transparent;
+  border-top:    14px solid #f5c842;
+  border-bottom: none;
+}
+
 /* Glow ring used for in-modal element highlights */
 .ob-glow-ring {
   border: 2px solid rgba(245,200,50,0.5);
