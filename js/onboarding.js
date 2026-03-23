@@ -124,16 +124,27 @@ function showStep2() {
 function showStep3() {
   const firstEmpty = [...document.querySelectorAll('.soil-patch')]
     .find(p => !p.querySelector('.crop-sprite'));
-  if (firstEmpty) firstEmpty.click();
 
   const modalOverlay = document.getElementById('modal-overlay');
+  let triggered = false;
+
+  function triggerSpotlight() {
+    if (triggered) return;
+    triggered = true;
+    observer.disconnect();
+    setTimeout(showStep3Spotlight, 100);
+  }
+
+  // Observe BEFORE clicking so we don't miss the synchronous class change
   const observer = new MutationObserver(() => {
-    if (!modalOverlay.classList.contains('hidden')) {
-      observer.disconnect();
-      setTimeout(showStep3Spotlight, 200);
-    }
+    if (!modalOverlay.classList.contains('hidden')) triggerSpotlight();
   });
   observer.observe(modalOverlay, { attributes: true, attributeFilter: ['class'] });
+
+  if (firstEmpty) firstEmpty.click();
+
+  // Fallback: modal may have opened synchronously before observer could fire
+  if (!modalOverlay.classList.contains('hidden')) triggerSpotlight();
 }
 
 function showStep3Spotlight() {
