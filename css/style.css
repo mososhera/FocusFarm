@@ -700,7 +700,8 @@ img, .pixel-art {
 }
 
 #question-box,
-#info-box {
+#info-box,
+#shop-box {
   width: 43px;
   height: 43px;
   background: #1a0e08;
@@ -724,6 +725,17 @@ img, .pixel-art {
   position: relative;
   top: -12px;
   z-index: 1;
+  pointer-events: none;
+}
+
+#shop-box {
+  cursor: pointer;
+}
+
+#shop-box img {
+  width: 55px;
+  height: 55px;
+  image-rendering: pixelated;
   pointer-events: none;
 }
 
