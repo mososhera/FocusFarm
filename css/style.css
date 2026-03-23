@@ -733,8 +733,8 @@ img, .pixel-art {
 }
 
 #shop-box img {
-  width: 55px;
-  height: 55px;
+  width: 60px;
+  height: 60px;
   image-rendering: pixelated;
   pointer-events: none;
 }
