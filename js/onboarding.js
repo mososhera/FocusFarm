@@ -82,15 +82,15 @@ function showStep2() {
     const cy = r.y + r.h / 2;
 
     // Ellipse radii: field half-size + padding so the fade starts just outside the field
-    const rx = r.w / 2 + 70;
-    const ry = r.h / 2 + 70;
+    const rx = r.w / 2 + 30;
+    const ry = r.h / 2 + 30;
 
     // ── 1. Dark overlay with soft radial gradient mask ──────
     // mask-image: transparent at the centre (crop field) → opaque outside.
     // This is applied to the overlay itself so the crop field "shows through"
     // with a smooth fade — no hard rectangular edge.
-    const gradStop1 = '45%';  // fully transparent up to here (inner clear zone)
-    const gradStop2 = '82%';  // fully opaque from here (outer dark zone)
+    const gradStop1 = '72%';  // fully transparent up to here (inner clear zone)
+    const gradStop2 = '95%';  // fully opaque from here (outer dark zone)
     const grad = `radial-gradient(ellipse ${rx}px ${ry}px at ${cx}px ${cy}px, transparent ${gradStop1}, black ${gradStop2})`;
 
     const overlay = document.createElement('div');
