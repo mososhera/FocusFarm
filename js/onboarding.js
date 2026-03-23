@@ -1,15 +1,6 @@
 // ============================================================
 // onboarding.js — First-run tutorial & ? button walkthrough
 // ============================================================
-//
-// Triggered automatically on first visit (no 'onboardingDone' key),
-// or manually via the ? box at any time.
-//
-// Steps:
-//   1. Welcome modal
-//   2. Spotlight on crop field + speech bubble
-//   3. Plant-a-crop modal opens with onboarding hint injected inside
-// ============================================================
 
 const ONBOARD_KEY = 'onboardingDone';
 
@@ -25,10 +16,12 @@ const OB_FIELD_H     = 314;  // 2 × GRID_ROWS(3) × CELL_H(48) + GROUP_GAP(30) 
 // ============================================================
 
 function startOnboarding() {
-  // Clear any existing onboarding elements
-  document.getElementById('onboard-overlay')?.remove();
-  document.getElementById('ob-hint')?.remove();
+  clearOnboarding();
   showStep1();
+}
+
+function clearOnboarding() {
+  document.querySelectorAll('.ob-el').forEach(el => el.remove());
 }
 
 function markOnboardingDone() {
@@ -41,7 +34,15 @@ function markOnboardingDone() {
 // ============================================================
 
 function showStep1() {
-  const ov = makeOverlay('rgba(0,0,0,0.85)');
+  const ov = document.createElement('div');
+  ov.className = 'ob-el';
+  ov.style.cssText = `
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 95;
+    display: flex; align-items: center; justify-content: center;
+  `;
   ov.innerHTML = `
     <div id="ob-welcome">
       <div class="ob-welcome-emoji">🌾</div>
@@ -62,7 +63,7 @@ function showStep1() {
 
 
 // ============================================================
-// STEP 2 — Crop field spotlight + speech bubble
+// STEP 2 — Crop field spotlight with soft-edge mask + bubble
 // ============================================================
 
 function showStep2() {
@@ -75,35 +76,65 @@ function showStep2() {
   clampPan();
   applyPan();
 
-  // Wait for the pan to settle before drawing the spotlight
   setTimeout(() => {
     const r  = getFieldScreenRect();
-    const ov = makeOverlay('transparent');
-    ov.style.pointerEvents = 'none';
+    const cx = r.x + r.w / 2;  // screen centre of crop field
+    const cy = r.y + r.h / 2;
 
-    // Spotlight — huge box-shadow darkens everything outside it
+    // Ellipse radii: field half-size + padding so the fade starts just outside the field
+    const rx = r.w / 2 + 70;
+    const ry = r.h / 2 + 70;
+
+    // ── 1. Dark overlay with soft radial gradient mask ──────
+    // mask-image: transparent at the centre (crop field) → opaque outside.
+    // This is applied to the overlay itself so the crop field "shows through"
+    // with a smooth fade — no hard rectangular edge.
+    const gradStop1 = '45%';  // fully transparent up to here (inner clear zone)
+    const gradStop2 = '82%';  // fully opaque from here (outer dark zone)
+    const grad = `radial-gradient(ellipse ${rx}px ${ry}px at ${cx}px ${cy}px, transparent ${gradStop1}, black ${gradStop2})`;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'ob-el';
+    overlay.style.cssText = `
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.82);
+      z-index: 95;
+      pointer-events: none;
+      -webkit-mask-image: ${grad};
+      mask-image: ${grad};
+    `;
+    document.body.appendChild(overlay);
+
+    // ── 2. Pulsing glow ring over the crop field ─────────────
+    // Separate element so it sits above the mask and is never clipped.
     const spot = document.createElement('div');
     spot.id = 'ob-spotlight';
+    spot.className = 'ob-el';
     spot.style.cssText = `
       position: fixed;
-      left:   ${r.x - 10}px;
-      top:    ${r.y - 10}px;
-      width:  ${r.w + 20}px;
-      height: ${r.h + 20}px;
+      left:   ${r.x - 8}px;
+      top:    ${r.y - 8}px;
+      width:  ${r.w + 16}px;
+      height: ${r.h + 16}px;
+      z-index: 96;
       pointer-events: none;
+      border-radius: 4px;
     `;
+    document.body.appendChild(spot);
 
-    // Speech bubble — positioned to the left of the crop field
-    const bx = Math.max(12, r.x - 268);
-    const by = r.y + r.h / 2 - 90;
+    // ── 3. Speech bubble ─────────────────────────────────────
+    const bx     = Math.max(12, r.x - 268);
+    const by     = r.y + r.h / 2 - 90;
     const bubble = document.createElement('div');
     bubble.id = 'ob-bubble';
+    bubble.className = 'ob-el';
     bubble.style.cssText = `
       position: fixed;
       left: ${bx}px;
       top:  ${by}px;
       width: 230px;
-      pointer-events: all;
+      z-index: 97;
     `;
     bubble.innerHTML = `
       <div class="ob-bubble-inner">
@@ -118,13 +149,10 @@ function showStep2() {
         <div class="ob-bubble-arrow"></div>
       </div>
     `;
-
-    ov.appendChild(spot);
-    ov.appendChild(bubble);
-    document.body.appendChild(ov);
+    document.body.appendChild(bubble);
 
     document.getElementById('ob-step2-next').addEventListener('click', () => {
-      ov.remove();
+      clearOnboarding();
       showStep3();
     });
   }, 450);
@@ -141,22 +169,21 @@ function showStep3() {
     .find(p => !p.querySelector('.crop-sprite'));
   if (firstEmpty) firstEmpty.click();
 
-  // Watch for the modal to open, then inject guidance; watch for close to finish
+  // Watch for modal open → inject hint; watch for modal close → finish onboarding
   const modalOverlay = document.getElementById('modal-overlay');
   let hintInjected   = false;
 
   const observer = new MutationObserver(() => {
     if (!modalOverlay.classList.contains('hidden')) {
-      // Modal opened — inject the hint row once
       if (!hintInjected) {
         hintInjected = true;
         const hint = document.createElement('p');
         hint.id = 'ob-modal-hint';
+        hint.className = 'ob-el';
         hint.textContent = '👋 Pick a crop, set a duration, then click Plant Seed to begin.';
         document.getElementById('modal-body')?.appendChild(hint);
       }
     } else {
-      // Modal closed — onboarding complete
       observer.disconnect();
       markOnboardingDone();
     }
@@ -169,22 +196,6 @@ function showStep3() {
 // ============================================================
 // HELPERS
 // ============================================================
-
-function makeOverlay(bg) {
-  const el = document.createElement('div');
-  el.id = 'onboard-overlay';
-  el.style.cssText = `
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: ${bg};
-    z-index: 95;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  `;
-  return el;
-}
 
 function getFieldScreenRect() {
   const s = effectiveScale();
@@ -202,17 +213,14 @@ function getFieldScreenRect() {
 // ============================================================
 
 window.addEventListener('load', () => {
-  // Wire up the ? box
   const qBox = document.getElementById('question-box');
   if (qBox) {
     qBox.style.cursor = 'pointer';
     qBox.addEventListener('click', startOnboarding);
-    // Restrict click to box area, not the overflowing image
     const qImg = qBox.querySelector('img');
     if (qImg) qImg.style.pointerEvents = 'none';
   }
 
-  // Auto-start on first visit (after map finishes rendering)
   if (!localStorage.getItem(ONBOARD_KEY)) {
     setTimeout(startOnboarding, 800);
   }
