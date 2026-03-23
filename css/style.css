@@ -1400,7 +1400,7 @@ img, .pixel-art {
   background: #ffd860;
 }
 
-/* Arrow pointing right (toward the crop field) */
+/* Arrow pointing right */
 .ob-bubble-arrow {
   position: absolute;
   right: -14px;
@@ -1410,6 +1410,24 @@ img, .pixel-art {
   border-top:    10px solid transparent;
   border-bottom: 10px solid transparent;
   border-left:   14px solid #f5c842;
+}
+
+/* Arrow pointing up (bubble is below the highlighted element) */
+.ob-bubble-arrow-up {
+  right: auto;
+  top: -14px;
+  left: 20px;
+  transform: none;
+  border-left:   10px solid transparent;
+  border-right:  10px solid transparent;
+  border-bottom: 14px solid #f5c842;
+  border-top:    none;
+}
+
+/* Glow ring used for in-modal element highlights */
+.ob-glow-ring {
+  border: 2px solid rgba(245,200,50,0.5);
+  animation: ob-spotlight-glow 1.5s ease-in-out infinite;
 }
 
 /* ── Step 3: hint injected into modal ───────────────────── */

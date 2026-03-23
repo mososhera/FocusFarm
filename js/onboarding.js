@@ -77,34 +77,13 @@ function showStep2() {
   applyPan();
 
   setTimeout(() => {
-    const r  = getFieldScreenRect();
+    const r = getFieldScreenRect();
 
     // ── 1. Dark overlay with soft rectangular mask ──────────
-    // Two linear gradients (horizontal + vertical) combined with mask-composite: add.
-    // Each gradient is opaque outside the field rect and fades to transparent just inside.
-    // The union (add) of both punches a soft-edged rectangular hole over the crop field.
-    const fade = 18;  // px of soft-edge fade on each side
-    const l = r.x, t = r.y, rr = r.x + r.w, b = r.y + r.h;
-    const hGrad = `linear-gradient(to right, black, black ${l - fade}px, transparent ${l + fade}px, transparent ${rr - fade}px, black ${rr + fade}px, black)`;
-    const vGrad = `linear-gradient(to bottom, black, black ${t - fade}px, transparent ${t + fade}px, transparent ${b - fade}px, black ${b + fade}px, black)`;
-
-    const overlay = document.createElement('div');
-    overlay.className = 'ob-el';
-    overlay.style.cssText = `
-      position: fixed; top: 0; left: 0;
-      width: 100%; height: 100%;
-      background: rgba(0,0,0,0.82);
-      z-index: 95;
-      pointer-events: none;
-      -webkit-mask-image: ${hGrad}, ${vGrad};
-      -webkit-mask-composite: source-over;
-      mask-image: ${hGrad}, ${vGrad};
-      mask-composite: add;
-    `;
+    const overlay = makeSoftRectOverlay(r, 95);
     document.body.appendChild(overlay);
 
     // ── 2. Pulsing glow ring over the crop field ─────────────
-    // Separate element so it sits above the mask and is never clipped.
     const spot = document.createElement('div');
     spot.id = 'ob-spotlight';
     spot.className = 'ob-el';
@@ -121,31 +100,13 @@ function showStep2() {
     document.body.appendChild(spot);
 
     // ── 3. Speech bubble ─────────────────────────────────────
-    const bx     = Math.max(12, r.x - 268);
-    const by     = r.y + r.h / 2 - 90;
-    const bubble = document.createElement('div');
-    bubble.id = 'ob-bubble';
-    bubble.className = 'ob-el';
-    bubble.style.cssText = `
-      position: fixed;
-      left: ${bx}px;
-      top:  ${by}px;
-      width: 230px;
-      z-index: 97;
-    `;
-    bubble.innerHTML = `
-      <div class="ob-bubble-inner">
-        <p class="ob-bubble-text">
-          In here you can input your
-          <strong>work of the day</strong> —
-          plant a crop for every task you're focusing on today.
-        </p>
-        <div class="ob-bubble-footer">
-          <button class="ob-btn-next" id="ob-step2-next">›</button>
-        </div>
-        <div class="ob-bubble-arrow"></div>
-      </div>
-    `;
+    const bx = Math.max(12, r.x - 268);
+    const by = r.y + r.h / 2 - 90;
+    const bubble = makeBubble(bx, by, 230, `
+      In here you can input your
+      <strong>work of the day</strong> —
+      plant a crop for every task you're focusing on today.
+    `, 'right', 'ob-step2-next');
     document.body.appendChild(bubble);
 
     document.getElementById('ob-step2-next').addEventListener('click', () => {
@@ -157,42 +118,180 @@ function showStep2() {
 
 
 // ============================================================
-// STEP 3 — Open plant modal with onboarding hint inside
+// STEP 3 — Open plant modal, spotlight task input field
 // ============================================================
 
 function showStep3() {
-  // Click the first empty soil patch to open the plant modal
   const firstEmpty = [...document.querySelectorAll('.soil-patch')]
     .find(p => !p.querySelector('.crop-sprite'));
   if (firstEmpty) firstEmpty.click();
 
-  // Watch for modal open → inject hint; watch for modal close → finish onboarding
   const modalOverlay = document.getElementById('modal-overlay');
-  let hintInjected   = false;
-
   const observer = new MutationObserver(() => {
     if (!modalOverlay.classList.contains('hidden')) {
-      if (!hintInjected) {
-        hintInjected = true;
-        const hint = document.createElement('p');
-        hint.id = 'ob-modal-hint';
-        hint.className = 'ob-el';
-        hint.textContent = '👋 Pick a crop, set a duration, then click Plant Seed to begin.';
-        document.getElementById('modal-body')?.appendChild(hint);
-      }
-    } else {
       observer.disconnect();
-      markOnboardingDone();
+      setTimeout(showStep3Spotlight, 200);
     }
   });
-
   observer.observe(modalOverlay, { attributes: true, attributeFilter: ['class'] });
+}
+
+function showStep3Spotlight() {
+  const input = document.getElementById('crop-task-input');
+  if (!input) return;
+  const r = input.getBoundingClientRect();
+
+  document.body.appendChild(makeGlowRing(r, 200));
+
+  const bx = r.left;
+  const by = r.bottom + 16;
+  const bubble = makeBubble(bx, by, 260, `
+    Type your <strong>task name</strong> here —
+    what are you working on today?
+  `, 'up', 'ob-step3-next');
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step3-next').addEventListener('click', () => {
+    clearOnboarding();
+    showStep4();
+  });
+}
+
+
+// ============================================================
+// STEP 4 — Spotlight plant type buttons
+// ============================================================
+
+function showStep4() {
+  const plantOptions = document.querySelector('.plant-options');
+  if (!plantOptions) return;
+  const r = plantOptions.getBoundingClientRect();
+
+  document.body.appendChild(makeGlowRing(r, 200));
+
+  const bx = r.left;
+  const by = Math.min(r.bottom + 16, window.innerHeight - 180);
+  const bubble = makeBubble(bx, by, 280, `
+    Choose a crop based on <strong>how long the task will take</strong>.
+    Longer, harder tasks sell for more money when harvested!
+  `, 'up', 'ob-step4-next');
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step4-next').addEventListener('click', () => {
+    clearOnboarding();
+    UI.hide();
+    setTimeout(showStep5, 400);
+  });
+}
+
+
+// ============================================================
+// STEP 5 — Spotlight money box
+// ============================================================
+
+function showStep5() {
+  const moneyBox = document.getElementById('money-box');
+  if (!moneyBox) { markOnboardingDone(); return; }
+  const r = moneyBox.getBoundingClientRect();
+
+  document.body.appendChild(makeSoftRectOverlay(r, 95));
+  document.body.appendChild(makeGlowRing(r, 96));
+
+  // Bubble to the left of the money box
+  const bw = 260;
+  const bx = Math.max(8, r.left - bw - 20);
+  const by = r.top + r.height / 2 - 80;
+  const bubble = makeBubble(bx, by, bw, `
+    Money earned from harvests can be used to
+    <strong>upgrade your farm animals</strong>,
+    decorate them, and unlock more features in the future!
+  `, 'right', 'ob-step5-done', '✓');
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step5-done').addEventListener('click', () => {
+    clearOnboarding();
+    markOnboardingDone();
+  });
 }
 
 
 // ============================================================
 // HELPERS
 // ============================================================
+
+// Soft rectangular dark overlay with a transparent window over `rect`.
+// rect can be either { x, y, w, h } or a DOMRect { left, top, right, bottom }.
+function makeSoftRectOverlay(rect, zIndex) {
+  const fade = 18;
+  const l  = rect.left  ?? rect.x;
+  const t  = rect.top   ?? rect.y;
+  const rr = rect.right  ?? (rect.x + rect.w);
+  const b  = rect.bottom ?? (rect.y + rect.h);
+
+  const hGrad = `linear-gradient(to right, black, black ${l - fade}px, transparent ${l + fade}px, transparent ${rr - fade}px, black ${rr + fade}px, black)`;
+  const vGrad = `linear-gradient(to bottom, black, black ${t - fade}px, transparent ${t + fade}px, transparent ${b - fade}px, black ${b + fade}px, black)`;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'ob-el';
+  overlay.style.cssText = `
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.82);
+    z-index: ${zIndex};
+    pointer-events: none;
+    -webkit-mask-image: ${hGrad}, ${vGrad};
+    -webkit-mask-composite: source-over;
+    mask-image: ${hGrad}, ${vGrad};
+    mask-composite: add;
+  `;
+  return overlay;
+}
+
+// Pulsing golden glow ring around `rect`.
+function makeGlowRing(rect, zIndex) {
+  const l = rect.left ?? rect.x;
+  const t = rect.top  ?? rect.y;
+  const w = rect.width  ?? rect.w;
+  const h = rect.height ?? rect.h;
+
+  const ring = document.createElement('div');
+  ring.className = 'ob-el ob-glow-ring';
+  ring.style.cssText = `
+    position: fixed;
+    left:   ${l - 4}px;
+    top:    ${t - 4}px;
+    width:  ${w + 8}px;
+    height: ${h + 8}px;
+    z-index: ${zIndex};
+    pointer-events: none;
+    border-radius: 6px;
+  `;
+  return ring;
+}
+
+// Speech bubble. arrowDir: 'right' | 'up'
+function makeBubble(x, y, width, bodyHtml, arrowDir, btnId, btnLabel = '›') {
+  const arrowClass = arrowDir === 'up' ? 'ob-bubble-arrow ob-bubble-arrow-up' : 'ob-bubble-arrow';
+  const bubble = document.createElement('div');
+  bubble.className = 'ob-el';
+  bubble.style.cssText = `
+    position: fixed;
+    left: ${x}px;
+    top:  ${y}px;
+    width: ${width}px;
+    z-index: 201;
+  `;
+  bubble.innerHTML = `
+    <div class="ob-bubble-inner">
+      <p class="ob-bubble-text">${bodyHtml}</p>
+      <div class="ob-bubble-footer">
+        <button class="ob-btn-next" id="${btnId}">${btnLabel}</button>
+      </div>
+      <div class="${arrowClass}"></div>
+    </div>
+  `;
+  return bubble;
+}
 
 function getFieldScreenRect() {
   const s = effectiveScale();
