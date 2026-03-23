@@ -1336,6 +1336,33 @@ img, .pixel-art {
   background: #5a9c4f;
 }
 
+/* Exit / skip button — used in welcome overlay and all bubbles */
+.ob-btn-exit {
+  font-family: sans-serif;
+  font-size: 12px;
+  background: transparent;
+  color: #a08060;
+  border: 1px solid #a08060;
+  padding: 6px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 12px;
+  display: block;
+  width: 100%;
+}
+.ob-btn-exit:hover {
+  color: #c8a87a;
+  border-color: #c8a87a;
+}
+
+/* Inside bubbles, exit sits left and next sits right */
+.ob-bubble-footer .ob-btn-exit {
+  margin-top: 0;
+  width: auto;
+  font-size: 11px;
+  padding: 4px 10px;
+}
+
 /* ── Step 2: Spotlight ───────────────────────────────────── */
 #ob-spotlight {
   border: 2px solid rgba(245,200,50,0.5);
@@ -1377,7 +1404,8 @@ img, .pixel-art {
 
 .ob-bubble-footer {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .ob-btn-next {

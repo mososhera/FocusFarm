@@ -28,6 +28,12 @@ function markOnboardingDone() {
   localStorage.setItem(ONBOARD_KEY, '1');
 }
 
+function exitOnboarding() {
+  clearOnboarding();
+  UI.hide();
+  markOnboardingDone();
+}
+
 
 // ============================================================
 // STEP 1 — Welcome
@@ -51,6 +57,7 @@ function showStep1() {
         We're going to walk you through<br>the map of this farm.
       </p>
       <button class="ob-btn-primary" id="ob-step1-next">Let's go &nbsp;→</button>
+      <button class="ob-btn-exit" id="ob-step1-exit">OK, skip tour</button>
     </div>
   `;
   document.body.appendChild(ov);
@@ -59,6 +66,7 @@ function showStep1() {
     ov.remove();
     showStep2();
   });
+  document.getElementById('ob-step1-exit').addEventListener('click', exitOnboarding);
 }
 
 
@@ -343,7 +351,7 @@ function makeGlowRing(rect, zIndex) {
   return ring;
 }
 
-/// Speech bubble. arrowDir: 'right' | 'up' | 'down'
+// Speech bubble. arrowDir: 'right' | 'up' | 'down'
 function makeBubble(x, y, width, bodyHtml, arrowDir, btnId, btnLabel = '›') {
   const arrowClass = arrowDir === 'up'   ? 'ob-bubble-arrow ob-bubble-arrow-up'
                    : arrowDir === 'down' ? 'ob-bubble-arrow ob-bubble-arrow-down'
@@ -361,11 +369,13 @@ function makeBubble(x, y, width, bodyHtml, arrowDir, btnId, btnLabel = '›') {
     <div class="ob-bubble-inner">
       <p class="ob-bubble-text">${bodyHtml}</p>
       <div class="ob-bubble-footer">
+        <button class="ob-btn-exit">OK</button>
         <button class="ob-btn-next" id="${btnId}">${btnLabel}</button>
       </div>
       <div class="${arrowClass}"></div>
     </div>
   `;
+  bubble.querySelector('.ob-btn-exit').addEventListener('click', exitOnboarding);
   return bubble;
 }
 
