@@ -506,7 +506,7 @@ class Chicken {
       case 'walk-left':
       case 'walk-right': return rand(2000, 6000);  // walk for 2–6 seconds
       case 'stop':       return this.type === 'grey' ? rand(600, 1500) : rand(1500, 4000);
-      case 'loaf':       return this.type === 'grey' ? rand(15000, 300000) : rand(4000, 10000);
+      case 'loaf':       return this.type === 'grey' ? rand(22000, 72000) : rand(4000, 10000); // grey: covers phase1(4-8s)+phase2(15-60s)+flicker(3-4s)
       default:           return rand(500, 1500);
     }
   }
@@ -545,11 +545,36 @@ class Chicken {
 
     } else if (newState === 'loaf') {
       this.speedX = 0;
-      this.setSprite('loaf');
-      // After a bit, switch to "loaf eye open" (resting deeply)
-      setTimeout(() => {
-        if (this.state === 'loaf') this.setSprite('loafEyeOpen');
-      }, 3000);
+      if (this.type === 'grey') {
+        // Phase 1: loaf-eye-open for 4–8 seconds
+        this.setSprite('loafEyeOpen');
+        const phase1 = rand(4000, 8000);
+        const phase2 = rand(15000, 60000);
+        const flickerMs = rand(3000, 4000);
+        setTimeout(() => {
+          if (this.state !== 'loaf') return;
+          // Phase 2: loaf for 15–60 seconds
+          this.setSprite('loaf');
+          setTimeout(() => {
+            if (this.state !== 'loaf') return;
+            // Phase 3: flicker loaf-eye-open ↔ loaf at 3fps for 3–4 seconds
+            let flickerFrame = 0;
+            const flickerFrames = ['loafEyeOpen', 'loaf', 'loafEyeOpen'];
+            const flickerInterval = setInterval(() => {
+              if (this.state !== 'loaf') { clearInterval(flickerInterval); return; }
+              flickerFrame = (flickerFrame + 1) % flickerFrames.length;
+              this.setSprite(flickerFrames[flickerFrame]);
+            }, 333);
+            setTimeout(() => clearInterval(flickerInterval), flickerMs);
+          }, phase2);
+        }, phase1);
+      } else {
+        // White chicken: sit, then open eyes after 3s
+        this.setSprite('loaf');
+        setTimeout(() => {
+          if (this.state === 'loaf') this.setSprite('loafEyeOpen');
+        }, 3000);
+      }
     }
 
     this.scheduleNextState();
@@ -602,7 +627,7 @@ class Chicken {
       this.el.style.left = this.x + 'px';
       this.el.style.top  = this.y + 'px';
 
-    }, 200); // Update every 200ms = 5 fps for the walk cycle
+    }, this.type === 'grey' ? 333 : 200); // grey: 3fps, white: 5fps
   }
 }
 
