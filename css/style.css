@@ -1201,7 +1201,7 @@ img, .pixel-art {
   image-rendering: pixelated;
   object-fit: cover;
   object-position: top left;
-  transform: scale(1.2);
+  transform: scale(1.5);
   transform-origin: top left;
 }
 
