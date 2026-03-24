@@ -501,12 +501,25 @@ class Chicken {
   }
 
   // How long to stay in each state (in milliseconds)
+  // delayForState(X) = how long the *current* state lasts before transitioning to X
   delayForState(state) {
+    if (this.type === 'grey') {
+      switch (state) {
+        case 'walk-left':
+        case 'walk-right':
+          // Coming from loaf: stay loafed for full 3-phase sequence (22–72s)
+          // Coming from anywhere else: normal walk lead-up (2–6s)
+          return this.state === 'loaf' ? rand(22000, 72000) : rand(2000, 6000);
+        case 'stop': return rand(600, 1500);   // walk is short, 0.6–1.5s
+        case 'loaf': return rand(600, 1500);   // stop briefly before loafing
+        default:     return rand(500, 1500);
+      }
+    }
     switch (state) {
       case 'walk-left':
-      case 'walk-right': return rand(2000, 6000);  // walk for 2–6 seconds
-      case 'stop':       return this.type === 'grey' ? rand(600, 1500) : rand(1500, 4000);
-      case 'loaf':       return this.type === 'grey' ? rand(22000, 72000) : rand(4000, 10000); // grey: covers phase1(4-8s)+phase2(15-60s)+flicker(3-4s)
+      case 'walk-right': return rand(2000, 6000);
+      case 'stop':       return rand(1500, 4000);
+      case 'loaf':       return rand(4000, 10000);
       default:           return rand(500, 1500);
     }
   }
