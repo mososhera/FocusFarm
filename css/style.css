@@ -1299,8 +1299,8 @@ img, .pixel-art {
 }
 
 #shop-desc-icon {
-  width: 64px;
-  height: 64px;
+  width: 80px;
+  height: 80px;
   image-rendering: pixelated;
   border: 3px solid #3b1f0a;
   background: #c8a05a;
