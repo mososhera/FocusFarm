@@ -46,12 +46,12 @@ function openShop() {
         </div>
       </div>
 
-      <!-- ── Bottom bar: greeting left + avatar right ── -->
+      <!-- ── Bottom bar: avatar left + greeting right ── -->
       <div id="shop-sidebar">
-        <p id="shop-greeting">Welcome to the farmer's market, looking to buy something?</p>
         <div id="shop-portrait-box">
           <img src="assets/images/shop/shop-keeper-chicken.png" alt="Shopkeeper" draggable="false">
         </div>
+        <p id="shop-greeting">Welcome to the farmer's market, looking to buy something?</p>
       </div>
 
     </div>
