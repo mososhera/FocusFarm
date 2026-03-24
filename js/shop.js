@@ -4,11 +4,12 @@
 
 const SHOP_ITEMS = [
   {
-    id:    'grey-chicken',
-    name:  'Grey Chicken',
-    price: 3000,
-    icon:  'assets/images/chicken/chicken-grey/chicken-grey.png',
-    desc:  'Add a grey chicken to your barn. The grey chicken is a shy and gentle chicken. You can put it in your farm to categorise more types of tasks.',
+    id:     'grey-chicken',
+    name:   'Grey Chicken',
+    price:  3000,
+    icon:   'assets/images/chicken/chicken-grey/chicken-grey.png',
+    frames: buildGreyChickenFrames, // animated desc panel
+    desc:   'Add a grey chicken to your barn. The grey chicken is a shy and gentle chicken. You can put it in your farm to categorise more types of tasks.',
   },
 ];
 
@@ -65,6 +66,7 @@ function openShop() {
 }
 
 function closeShop() {
+  stopDescAnimation();
   document.getElementById('shop-overlay')?.remove();
 }
 
@@ -102,7 +104,6 @@ function showDesc(item) {
   const content = document.getElementById('shop-desc-content');
   content.classList.remove('hidden');
 
-  document.getElementById('shop-desc-icon').src   = item.icon;
   document.getElementById('shop-desc-name').textContent  = item.name;
   document.getElementById('shop-desc-text').textContent  = item.desc;
   document.getElementById('shop-desc-price').textContent = `$${item.price.toLocaleString()}`;
@@ -110,6 +111,13 @@ function showDesc(item) {
   const buyBtn = document.getElementById('shop-buy-btn');
   buyBtn.onclick = () => handleBuy(item);
   updateBuyBtn(item);
+
+  if (item.frames) {
+    startDescAnimation(item.frames);
+  } else {
+    stopDescAnimation();
+    document.getElementById('shop-desc-icon').src = item.icon;
+  }
 }
 
 function updateBuyBtn(item) {
@@ -139,6 +147,51 @@ function showShopNotice(msg) {
   notice.classList.add('visible');
   clearTimeout(notice._t);
   notice._t = setTimeout(() => notice.classList.remove('visible'), 2500);
+}
+
+
+// ============================================================
+// DESC PANEL ANIMATION
+// ============================================================
+
+const FRAME_MS = 333; // 3 fps
+let _descAnimTimer = null;
+
+function buildGreyChickenFrames() {
+  const base = 'assets/images/chicken/chicken-grey/';
+  const walkCount = 6 + Math.floor(Math.random() * 5); // 6–10
+  const frames = [];
+  for (let i = 0; i < walkCount; i++) {
+    frames.push(base + (i % 2 === 0 ? 'chicken-grey-walk-front.png' : 'chicken-grey-walk-back.png'));
+  }
+  frames.push(base + 'chicken-grey.png');          // stand still
+  frames.push(base + 'chicken-grey-eye-close.png'); // blink close
+  frames.push(base + 'chicken-grey.png');          // blink open
+  return frames;
+}
+
+function startDescAnimation(frameBuilder) {
+  stopDescAnimation();
+  let frames = frameBuilder();
+  let idx = 0;
+  const img = document.getElementById('shop-desc-icon');
+  if (img) img.src = frames[0];
+
+  _descAnimTimer = setInterval(() => {
+    const el = document.getElementById('shop-desc-icon');
+    if (!el) { stopDescAnimation(); return; }
+    idx++;
+    if (idx >= frames.length) {
+      frames = frameBuilder(); // rebuild with new random walk length
+      idx = 0;
+    }
+    el.src = frames[idx];
+  }, FRAME_MS);
+}
+
+function stopDescAnimation() {
+  clearInterval(_descAnimTimer);
+  _descAnimTimer = null;
 }
 
 
