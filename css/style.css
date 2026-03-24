@@ -1202,7 +1202,7 @@ img, .pixel-art {
   object-fit: cover;
   object-position: top left;
   transform: scale(1.5);
-  transform-origin: 4px top;
+  transform-origin: 24px top;
 }
 
 #shop-greeting {
