@@ -505,7 +505,7 @@ class Chicken {
     switch (state) {
       case 'walk-left':
       case 'walk-right': return rand(2000, 6000);  // walk for 2–6 seconds
-      case 'stop':       return rand(1500, 4000);  // stop for 1.5–4 seconds
+      case 'stop':       return this.type === 'grey' ? rand(600, 1500) : rand(1500, 4000);
       case 'loaf':       return this.type === 'grey' ? rand(15000, 300000) : rand(4000, 10000);
       default:           return rand(500, 1500);
     }
