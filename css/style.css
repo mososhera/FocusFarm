@@ -1184,8 +1184,8 @@ img, .pixel-art {
 }
 
 #shop-portrait-box {
-  width: 80px;
-  height: 80px;
+  align-self: stretch;
+  aspect-ratio: 1;
   background: #3b1f0a;
   border: 3px solid #e8c87a;
   box-shadow: inset 0 0 0 2px #3b1f0a;
