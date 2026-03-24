@@ -998,8 +998,8 @@ img, .pixel-art {
 }
 
 .chicken-type-btn img {
-  width: 32px;
-  height: 32px;
+  width: 60px;
+  height: 60px;
   image-rendering: pixelated;
 }
 
