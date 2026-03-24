@@ -1181,7 +1181,8 @@ img, .pixel-art {
   padding: 0 16px;
   gap: 16px;
   flex-shrink: 0;
-  height: 100px;
+  height: 80px;
+  overflow: visible;
 }
 
 #shop-portrait-box {
