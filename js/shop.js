@@ -27,15 +27,7 @@ function openShop() {
 
       <button id="shop-close">✕</button>
 
-      <!-- ── Left sidebar: portrait + greeting ── -->
-      <div id="shop-sidebar">
-        <div id="shop-portrait-box">
-          <img src="assets/images/shop/shop-keeper-chicken.png" alt="Shopkeeper" draggable="false">
-        </div>
-        <p id="shop-greeting">Welcome to the farmer's market, looking to buy something?</p>
-      </div>
-
-      <!-- ── Main area: item list + description panel ── -->
+      <!-- ── Top: item list + description panel ── -->
       <div id="shop-main">
         <div id="shop-item-list"></div>
         <div id="shop-desc-panel">
@@ -51,6 +43,14 @@ function openShop() {
               <button id="shop-buy-btn">Buy</button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- ── Bottom bar: greeting left + avatar right ── -->
+      <div id="shop-sidebar">
+        <p id="shop-greeting">Welcome to the farmer's market, looking to buy something?</p>
+        <div id="shop-portrait-box">
+          <img src="assets/images/shop/shop-keeper-chicken.png" alt="Shopkeeper" draggable="false">
         </div>
       </div>
 
