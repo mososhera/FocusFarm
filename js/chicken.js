@@ -278,7 +278,7 @@ function getDragFrames(type) {
   const prefix = type === 'grey'
     ? 'assets/images/chicken/chicken-grey/chicken-grey'
     : 'assets/images/chicken/chicken-default/chicken';
-  const useD1 = Math.random() < 0.5;
+  const useD1 = Math.random() < (type === 'grey' ? 0.2 : 0.5);
   return useD1
     ? [`${prefix}-D1-01.png`, `${prefix}-D1-02.png`, `${prefix}-D1-03.png`]
     : [`${prefix}-D2-01.png`, `${prefix}-D2-02.png`, `${prefix}-D2-01.png`, `${prefix}-D2-03.png`];
@@ -481,8 +481,13 @@ class Chicken {
       return 'stop';
     }
     if (this.state === 'stop') {
-      // After stopping: 60% chance to walk, 40% chance to loaf
+      // After stopping: grey chicken loafs 50% more often (60% loaf vs 40% default)
       const roll = Math.random();
+      if (this.type === 'grey') {
+        if (roll < 0.20) return 'walk-left';
+        if (roll < 0.40) return 'walk-right';
+        return 'loaf';
+      }
       if (roll < 0.30) return 'walk-left';
       if (roll < 0.60) return 'walk-right';
       return 'loaf';
