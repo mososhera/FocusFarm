@@ -294,6 +294,10 @@ function randChoice(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+// Global registry of all live Chicken instances for collision avoidance
+const allChickens = [];
+const CHICKEN_SEP = 46; // minimum center-to-center separation (px)
+
 class Chicken {
   constructor(id, x, y, taskText, note = '', type = 'white') {
     this.id       = id;         // unique identifier — used to remove the right chicken
@@ -317,6 +321,7 @@ class Chicken {
     };
 
     this.el = this.createElement();
+    allChickens.push(this);
     this.scheduleNextState();
   }
 
@@ -637,6 +642,25 @@ class Chicken {
         this.speedY = -Math.abs(this.speedY); // ensure we move upward
       }
 
+      // Separation: never overlap another chicken
+      for (const other of allChickens) {
+        if (other === this) continue;
+        const dx   = (this.x + 23) - (other.x + 23);
+        const dy   = (this.y + 23) - (other.y + 23);
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < CHICKEN_SEP && dist > 0) {
+          // Undo the move and deflect away
+          this.x -= this.speedX;
+          this.y -= this.speedY;
+          if (Math.abs(dx) >= Math.abs(dy)) {
+            this.speedX = dx >= 0 ? Math.abs(this.speedX) : -Math.abs(this.speedX);
+          } else {
+            this.speedY = dy >= 0 ? Math.abs(this.speedY) : -Math.abs(this.speedY);
+          }
+          break;
+        }
+      }
+
       this.el.style.left = this.x + 'px';
       this.el.style.top  = this.y + 'px';
 
@@ -746,9 +770,17 @@ function addChicken() {
   const note = document.getElementById('chicken-note-input').value.trim();
   const type = document.querySelector('.chicken-type-btn.selected')?.dataset.type || 'white';
 
-  // Spawn at the barn door opening
-  const x = Math.floor(rand(DOOR_SPAWN_X_MIN, DOOR_SPAWN_X_MAX));
-  const y = Math.floor(rand(DOOR_SPAWN_Y, DOOR_SPAWN_Y + 10));
+  // Spawn at the barn door — try up to 20 times to find a non-overlapping spot
+  let x, y, attempts = 0;
+  do {
+    x = Math.floor(rand(DOOR_SPAWN_X_MIN, DOOR_SPAWN_X_MAX));
+    y = Math.floor(rand(DOOR_SPAWN_Y, DOOR_SPAWN_Y + 10));
+    attempts++;
+  } while (attempts < 20 && allChickens.some(c => {
+    const dx = (c.x + 23) - (x + 23);
+    const dy = (c.y + 23) - (y + 23);
+    return Math.sqrt(dx * dx + dy * dy) < CHICKEN_SEP;
+  }));
 
   // Save the data
   const id   = Date.now(); // unique ID for this chicken
@@ -908,6 +940,8 @@ function walkChickenToBarn(chicken, div, img, sprites) {
 
     if (dist <= SPEED + 1) {
       clearInterval(walkInterval);
+      const idx = allChickens.indexOf(chicken);
+      if (idx !== -1) allChickens.splice(idx, 1);
       div.remove();
       return;
     }
