@@ -1289,6 +1289,7 @@ img, .pixel-art {
   line-height: 1.8;
 }
 
+#shop-desc-placeholder.hidden { display: none; }
 #shop-desc-content.hidden { display: none; }
 
 #shop-desc-icon-wrap {
