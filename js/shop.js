@@ -4,12 +4,13 @@
 
 const SHOP_ITEMS = [
   {
-    id:     'grey-chicken',
-    name:   'Grey Chicken',
-    price:  3000,
-    icon:   'assets/images/chicken/chicken-grey/chicken-grey.png',
-    frames: buildGreyChickenFrames, // animated desc panel
-    desc:   'Add a grey chicken to your barn. The grey chicken is a shy and gentle chicken. You can put it in your farm to categorise more types of tasks.',
+    id:      'grey-chicken',
+    name:    'Grey Chicken',
+    price:   3000,
+    icon:    'assets/images/chicken/chicken-grey/chicken-grey.png',
+    frames:  buildGreyChickenFrames, // animated desc panel
+    desc:    'Add a grey chicken to your barn. The grey chicken is a shy and gentle chicken. You can put it in your farm to categorise more types of tasks.',
+    oneTime: true,
   },
 ];
 
@@ -80,6 +81,8 @@ function buildItemList() {
   let activeItem = null;
 
   SHOP_ITEMS.forEach(item => {
+    if (item.oneTime && localStorage.getItem('owned_' + item.id)) return;
+
     const row = document.createElement('div');
     row.className = 'shop-item-row';
     row.innerHTML = `
@@ -134,6 +137,12 @@ function handleBuy(item) {
     return;
   }
   showShopNotice(`You bought a ${item.name}!`);
+  if (item.oneTime) {
+    localStorage.setItem('owned_' + item.id, '1');
+    const list = document.getElementById('shop-item-list');
+    list.innerHTML = '';
+    buildItemList();
+  }
 }
 
 function showShopNotice(msg) {

@@ -258,15 +258,31 @@ function buildFence() {
 // SECTION 2: CHICKEN CLASS
 // ============================================================
 
-// Sprite image paths (relative to the HTML file)
-const CHICKEN_SPRITES = {
-  idle:          'assets/images/chicken/chicken.png',
-  eyeClose:      'assets/images/chicken/chicken-eye-close.png',
-  loaf:          'assets/images/chicken/chicken-loaf.png',
-  loafEyeOpen:   'assets/images/chicken/chicken-loaf-eye-open.png',
-  walkFront:     'assets/images/chicken/chicken-walk-front.png',
-  walkBack:      'assets/images/chicken/chicken-walk-back.png',
-};
+function getSprites(type) {
+  const grey = type === 'grey';
+  const base = grey
+    ? 'assets/images/chicken/chicken-grey/chicken-grey'
+    : 'assets/images/chicken/chicken-default/chicken';
+  return {
+    idle:        `${base}.png`,
+    eyeClose:    `${base}-eye-close.png`,
+    loaf:        `${base}-loaf.png`,
+    loafEyeOpen: `${base}-loaf-eye-open.png`,
+    walkFront:   `${base}-walk-front.png`,
+    walkBack:    `${base}-walk-back.png`,
+    egg:  grey ? 'assets/images/chicken/chicken-grey/grey-egg.png' : 'assets/images/chicken/chicken-default/egg.png',
+  };
+}
+
+function getDragFrames(type) {
+  const prefix = type === 'grey'
+    ? 'assets/images/chicken/chicken-grey/chicken-grey'
+    : 'assets/images/chicken/chicken-default/chicken';
+  const useD1 = Math.random() < 0.5;
+  return useD1
+    ? [`${prefix}-D1-01.png`, `${prefix}-D1-02.png`, `${prefix}-D1-03.png`]
+    : [`${prefix}-D2-01.png`, `${prefix}-D2-02.png`, `${prefix}-D2-01.png`, `${prefix}-D2-03.png`];
+}
 
 // Random number between min and max (inclusive)
 function rand(min, max) {
@@ -279,12 +295,14 @@ function randChoice(arr) {
 }
 
 class Chicken {
-  constructor(id, x, y, taskText, note = '') {
+  constructor(id, x, y, taskText, note = '', type = 'white') {
     this.id       = id;         // unique identifier — used to remove the right chicken
     this.x        = x;
     this.y        = y;
     this.taskText = taskText;
     this.note     = note;
+    this.type     = type;
+    this.sprites  = getSprites(type);
     this.state    = 'idle';
     this.facing   = 'left';
     this.walkFrame = 0;
@@ -309,7 +327,7 @@ class Chicken {
     div.style.top  = this.y + 'px';
 
     const img = document.createElement('img');
-    img.src = CHICKEN_SPRITES.idle;
+    img.src = this.sprites.idle;
     img.alt = 'Chicken';
     img.draggable = false;
     div.appendChild(img);
@@ -414,20 +432,17 @@ class Chicken {
         this.timer = null;
 
         // Pick drag animation sequence by probability:
-        //   70% → D1 sequence (3 frames)
-        //   30% → D2 sequence (4 frames, D2-01 repeated as bridge)
-        const useD1  = Math.random() < 0.5;
-        const frames = useD1
-          ? ['chicken-D1-01', 'chicken-D1-02', 'chicken-D1-03']
-          : ['chicken-D2-01', 'chicken-D2-02', 'chicken-D2-01', 'chicken-D2-03'];
-        const fps    = useD1 ? DRAG_FPS : 2;
+        //   50% → D1 sequence (3 frames)
+        //   50% → D2 sequence (4 frames, D2-01 repeated as bridge)
+        const frames = getDragFrames(this.type);
+        const fps    = frames.length === 3 ? DRAG_FPS : 2;
         let frameIdx = 0;
         const imgEl  = div.querySelector('img');
 
-        imgEl.src = `assets/images/chicken/${frames[0]}.png`;
+        imgEl.src = frames[0];
         dragAnimInterval = setInterval(() => {
           frameIdx = (frameIdx + 1) % frames.length;
-          imgEl.src = `assets/images/chicken/${frames[frameIdx]}.png`;
+          imgEl.src = frames[frameIdx];
         }, Math.round(1000 / fps));
 
         document.addEventListener('mousemove', onMove);
@@ -442,7 +457,7 @@ class Chicken {
 
   // Update the sprite image
   setSprite(spriteName) {
-    this.el.querySelector('img').src = CHICKEN_SPRITES[spriteName];
+    this.el.querySelector('img').src = this.sprites[spriteName];
   }
 
   // Move to the next animation state after a random delay
@@ -601,12 +616,29 @@ function saveChickens() {
 }
 
 function openChickenModal() {
+  const greyOwned = !!localStorage.getItem('owned_grey-chicken');
+  const greyOption = greyOwned ? `
+    <button class="chicken-type-btn" data-type="grey">
+      <img src="assets/images/chicken/chicken-grey/chicken-grey.png" draggable="false">
+      <span>Grey Chicken</span>
+    </button>
+  ` : '';
+
   UI.show({
     title: '🐔 What\'s on your mind?',
     body: `
       <p style="color:#c8a87a; font-size:12px; font-family:sans-serif; line-height:1.8; margin-bottom:0;">
         Your chickens will roam the field while you focus.
       </p>
+
+      <label class="modal-label">Choose chicken type:</label>
+      <div class="chicken-type-options">
+        <button class="chicken-type-btn selected" data-type="white">
+          <img src="assets/images/chicken/chicken-default/chicken.png" draggable="false">
+          <span>White Chicken</span>
+        </button>
+        ${greyOption}
+      </div>
 
       <label class="modal-label">What can wait until later?</label>
       <input
@@ -633,6 +665,13 @@ function openChickenModal() {
     onOpen() {
       // Auto-focus so the user can type immediately
       document.getElementById('chicken-task-input').focus();
+
+      document.querySelectorAll('.chicken-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chicken-type-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+      });
 
       // Inject the ? help button into the modal box corner
       const modalBox = document.getElementById('modal-box');
@@ -662,6 +701,7 @@ function addChicken() {
   if (!text) return;
 
   const note = document.getElementById('chicken-note-input').value.trim();
+  const type = document.querySelector('.chicken-type-btn.selected')?.dataset.type || 'white';
 
   // Spawn at the barn door opening
   const x = Math.floor(rand(DOOR_SPAWN_X_MIN, DOOR_SPAWN_X_MAX));
@@ -669,12 +709,12 @@ function addChicken() {
 
   // Save the data
   const id   = Date.now(); // unique ID for this chicken
-  const data = { id, x, y, taskText: text, note };
+  const data = { id, x, y, taskText: text, note, type };
   chickenData.push(data);
   saveChickens();
 
   // Spawn the chicken on the map
-  new Chicken(id, x, y, text, note);
+  new Chicken(id, x, y, text, note, type);
 
   // Brief confirmation flash before closing
   const body = document.getElementById('modal-body');
@@ -685,7 +725,7 @@ function addChicken() {
 // Restore chickens from localStorage when the page loads
 function restoreChickens() {
   chickenData.forEach(data => {
-    new Chicken(data.id, data.x, data.y, data.taskText, data.note || '');
+    new Chicken(data.id, data.x, data.y, data.taskText, data.note || '', data.type || 'white');
   });
 }
 
@@ -751,7 +791,7 @@ function sellChicken(chicken) {
   // ── Place egg behind the chicken ──────────────────────────────────────────
   const penInterior = document.getElementById('pen-interior');
   const eggEl = document.createElement('img');
-  eggEl.src = 'assets/images/chicken/egg.png';
+  eggEl.src = chicken.sprites.egg;
   eggEl.draggable = false;
   eggEl.style.cssText = `
     position: absolute;
@@ -779,9 +819,9 @@ function sellChicken(chicken) {
   // ── Step 1: Farewell blink at 2 FPS (500ms per frame) ────────────────────
   // eye-close → loaf → eye-close
   const farewellFrames = [
-    CHICKEN_SPRITES.eyeClose,
-    CHICKEN_SPRITES.loaf,
-    CHICKEN_SPRITES.eyeClose,
+    chicken.sprites.eyeClose,
+    chicken.sprites.loaf,
+    chicken.sprites.eyeClose,
   ];
   let frameIdx = 0;
   img.src = farewellFrames[0];
@@ -792,7 +832,7 @@ function sellChicken(chicken) {
     if (frameIdx >= farewellFrames.length) {
       clearInterval(farewellInterval);
       // ── Step 2: Walk toward the barn door then vanish ──────────────────
-      walkChickenToBarn(chicken, div, img);
+      walkChickenToBarn(chicken, div, img, chicken.sprites);
       return;
     }
     img.src = farewellFrames[frameIdx];
@@ -812,7 +852,7 @@ function showPenFloatAnimation(mapX, mapY, text) {
 }
 
 // Walk the chicken from its current position to the barn door, then remove it
-function walkChickenToBarn(chicken, div, img) {
+function walkChickenToBarn(chicken, div, img, sprites) {
   const targetX = Math.floor(rand(DOOR_SPAWN_X_MIN, DOOR_SPAWN_X_MAX));
   const targetY = DOOR_SPAWN_Y;
   const SPEED   = 1.5; // px per tick
@@ -844,7 +884,7 @@ function walkChickenToBarn(chicken, div, img) {
 
     // Alternate walk sprites
     walkFrame = 1 - walkFrame;
-    img.src = CHICKEN_SPRITES[walkFrame === 0 ? 'walkFront' : 'walkBack'];
+    img.src = sprites[walkFrame === 0 ? 'walkFront' : 'walkBack'];
   }, 200); // 5 fps — matches the normal walk animation tick
 }
 

@@ -28,10 +28,10 @@ const PLANTS = {
     cost:       15,
     sellPrice:  30,
     stages: [
-      'assets/images/crops/turnip/turnip-seed.png',
-      'assets/images/crops/turnip/turnip-sprout.png',
-      'assets/images/crops/turnip/turnip-growth.png',
-      'assets/images/crops/turnip/turnip-final.png',
+      'assets/images/crops/parsnip/turnip-seed.png',
+      'assets/images/crops/parsnip/turnip-sprout.png',
+      'assets/images/crops/parsnip/turnip-growth.png',
+      'assets/images/crops/parsnip/turnip-final.png',
     ],
     growStages: 3,
   },
@@ -527,7 +527,7 @@ function openCropInfoModal(index) {
 
 // Harvest images per crop type
 const HARVEST_IMAGES = {
-  turnip:      'assets/images/crops/turnip/turnip-crop.png',
+  turnip:      'assets/images/crops/parsnip/turnip-crop.png',
   cauliflower: 'assets/images/crops/cauliflower/cauliflower-final.png',
   watermelon:  'assets/images/crops/watermelon/watermelon-crop.png',
 };
@@ -679,7 +679,7 @@ function openPlantModal() {
       <label class="modal-label">Choose plant type:</label>
       <div class="plant-options">
         <button class="plant-btn selected" data-type="turnip">
-          <div class="plant-img-wrap"><img src="assets/images/crops/turnip/turnip-crop.png" alt=""></div>
+          <div class="plant-img-wrap"><img src="assets/images/crops/parsnip/turnip-crop.png" alt=""></div>
           <span class="plant-name">Parsnip</span>
           <span class="plant-desc">🌱 Quick</span>
           <span class="plant-price">$15 → $30</span>
