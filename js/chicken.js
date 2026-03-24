@@ -559,20 +559,20 @@ class Chicken {
     } else if (newState === 'loaf') {
       this.speedX = 0;
       if (this.type === 'grey') {
-        // Phase 1: loaf-eye-open for 4–8 seconds
-        this.setSprite('loafEyeOpen');
+        // Phase 1: loaf (eye closed) for 4–8 seconds
+        this.setSprite('loaf');
         const phase1 = rand(4000, 8000);
         const phase2 = rand(15000, 60000);
         const flickerMs = rand(3000, 4000);
         setTimeout(() => {
           if (this.state !== 'loaf') return;
-          // Phase 2: loaf for 15–60 seconds
-          this.setSprite('loaf');
+          // Phase 2: loaf-eye-open for 15–60 seconds
+          this.setSprite('loafEyeOpen');
           setTimeout(() => {
             if (this.state !== 'loaf') return;
-            // Phase 3: flicker loaf-eye-open ↔ loaf at 3fps for 3–4 seconds
+            // Phase 3: flicker loaf ↔ loaf-eye-open at 3fps for 3–4 seconds
             let flickerFrame = 0;
-            const flickerFrames = ['loafEyeOpen', 'loaf', 'loafEyeOpen'];
+            const flickerFrames = ['loaf', 'loafEyeOpen', 'loaf'];
             const flickerInterval = setInterval(() => {
               if (this.state !== 'loaf') { clearInterval(flickerInterval); return; }
               flickerFrame = (flickerFrame + 1) % flickerFrames.length;
