@@ -1214,7 +1214,7 @@ img, .pixel-art {
 /* Ghost element that follows the cursor during placement mode */
 #deco-ghost {
   position: fixed;
-  width: auto;
+  width: 48px;
   height: 48px;
   pointer-events: none;
   z-index: 9000;
@@ -1233,7 +1233,7 @@ body.placement-active * {
 /* Placed decoration items on the farm-map */
 .deco-item {
   position: absolute;
-  width: auto;
+  width: 48px;
   height: 48px;
   image-rendering: pixelated;
   cursor: pointer;
