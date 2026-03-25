@@ -16,9 +16,9 @@ const SHOP_ITEMS = [
     id:    'sunflower',
     name:  'Sunflower',
     price: 50,
-    icon:  'assets/images/sunflower.png',
+    icon:  'assets/images/miscellaneous/sunflower.png',
     desc:  'Place a sunflower anywhere on your farm. Click it anytime to move or remove it.',
-    onBuy() { closeShop(); startPlacementMode('assets/images/sunflower.png'); },
+    onBuy() { closeShop(); startPlacementMode('assets/images/miscellaneous/sunflower.png'); },
   },
 ];
 
