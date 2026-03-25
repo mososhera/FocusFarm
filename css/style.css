@@ -306,7 +306,7 @@ img, .pixel-art {
 }
 
 #weather-temp-box {
-  top: 133px; /* 72 + 57 + 4 gap */
+  top: 131px; /* 72 + 57 + 2 gap */
   height: 57px;
   font-family: 'Press Start 2P', monospace;
 }
