@@ -492,8 +492,7 @@ img, .pixel-art {
     0 0 0 6px #8b5e3c,
     0 8px 32px rgba(0, 0, 0, 0.8);
   padding: 72px 59px 28px;
-  min-width: 514px;
-  max-width: 808px;
+  width: 560px;
   max-height: 88vh;
   overflow-y: auto;
   color: #f5e6d0;
@@ -537,8 +536,8 @@ img, .pixel-art {
 }
 
 .modal-textarea {
-  height: 80px;
-  resize: vertical;
+  height: 100%;
+  resize: none;
   line-height: 1.6;
 }
 
@@ -1101,6 +1100,16 @@ img, .pixel-art {
   border: 2px solid #5a3020;
   padding: 10px;
   margin-top: -2px;
+  height: 130px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+#checklist-items {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .tab-btn.active ~ * .tab-panel,
@@ -1168,6 +1177,14 @@ img, .pixel-art {
   cursor: pointer;
   text-align: left;
   margin-top: 4px;
+}
+
+.checklist-add-btn-extra {
+  width: 100%;
+  margin-top: 2px;
+  text-align: center;
+  padding: 4px 8px;
+  font-size: 13px;
 }
 
 .checklist-add-btn:hover {
