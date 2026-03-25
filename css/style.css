@@ -1107,9 +1107,8 @@ img, .pixel-art {
 }
 
 #checklist-items {
-  flex: 1;
   overflow-y: auto;
-  min-height: 0;
+  max-height: 70px;
 }
 
 .tab-btn.active ~ * .tab-panel,
