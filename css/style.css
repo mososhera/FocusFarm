@@ -1313,6 +1313,111 @@ body.placement-active * {
 }
 
 /* ============================================================
+   CROP TIMER BOX
+   Floating countdown above a watered soil patch.
+   ============================================================ */
+.crop-timer {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 10, 5, 0.88);
+  color: #f5c842;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  padding: 2px 5px;
+  border: 1px solid #5a3020;
+  border-radius: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
+  line-height: 1.4;
+}
+
+.crop-timer.pausable {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.crop-timer.pausable:hover {
+  border-color: #f5c842;
+}
+
+.crop-timer.paused {
+  color: #c8a87a;
+  border-color: #8b5e3c;
+}
+
+.crop-timer.paused::after {
+  content: ' ⏸';
+}
+
+.crop-timer.pausable:not(.paused)::after {
+  content: ' ▶';
+}
+
+/* ============================================================
+   WATER MODAL OPTIONS (timer + pause checkboxes)
+   ============================================================ */
+.water-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.water-opt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-family: sans-serif;
+  font-size: 13px;
+  color: #c8a87a;
+  position: relative;
+}
+
+.water-opt-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #f5c842;
+  flex-shrink: 0;
+}
+
+.water-opt-row input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.water-opt-row input[type="checkbox"]:disabled ~ span {
+  opacity: 0.4;
+}
+
+/* Tooltip shown on hover when timer is not selected */
+.water-pause-tip {
+  display: none;
+  position: absolute;
+  left: 140px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #1a0e08;
+  color: #f5c842;
+  font-family: sans-serif;
+  font-size: 11px;
+  padding: 4px 8px;
+  border: 1px solid #5a3020;
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.water-opt-row.timer-unselected:hover .water-pause-tip {
+  display: block;
+}
+
+/* ============================================================
    SHOP
    Pierre-style farmer's market panel.
    ============================================================ */

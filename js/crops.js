@@ -263,17 +263,47 @@ function openWaterModal(index, canEl) {
       <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.6;">
         Water this ${plant.label} to start the timer and begin growing.
       </p>
+      <div class="water-options">
+        <label class="water-opt-row">
+          <input type="checkbox" id="water-timer-chk">
+          <span>Set a timer</span>
+        </label>
+        <label class="water-opt-row timer-unselected" id="water-pause-row">
+          <input type="checkbox" id="water-pause-chk" disabled>
+          <span>Allow pause</span>
+          <span class="water-pause-tip">Select "Set a timer" first</span>
+        </label>
+      </div>
       <div class="modal-actions">
         <button class="btn-confirm" id="water-yes-btn">Yes, let's grow!</button>
         <button class="btn-cancel"  id="water-later-btn">Maybe later</button>
       </div>
     `,
     onOpen() {
+      const timerChk = document.getElementById('water-timer-chk');
+      const pauseChk = document.getElementById('water-pause-chk');
+      const pauseRow = document.getElementById('water-pause-row');
+
+      timerChk.addEventListener('change', () => {
+        pauseChk.disabled = !timerChk.checked;
+        if (!timerChk.checked) pauseChk.checked = false;
+        pauseRow.classList.toggle('timer-unselected', !timerChk.checked);
+      });
+
       document.getElementById('water-yes-btn').addEventListener('click', () => {
-        cropData[index].watered   = true;
-        cropData[index].startTime = Date.now();
+        const timerEnabled = timerChk.checked;
+        const pauseEnabled = timerEnabled && pauseChk.checked;
+
+        cropData[index].watered      = true;
+        cropData[index].startTime    = Date.now();
+        cropData[index].timerEnabled = timerEnabled;
+        cropData[index].pauseEnabled = pauseEnabled;
+        cropData[index].pausedMs     = 0;
+        cropData[index].paused       = false;
+        cropData[index].pausedAt     = null;
         saveCropData();
         updateCropSprite(index);
+        if (timerEnabled) updateCropTimer(index);
         UI.hide();
         // Play water animation briefly before returning the can
         const dropInterval = startWaterDrops(canEl);
@@ -377,11 +407,30 @@ function saveCropData() {
 // }
 //
 
+// Returns elapsed ms, accounting for any pause time
+function getElapsed(crop) {
+  if (!crop.startTime) return 0;
+  let pausedMs = crop.pausedMs || 0;
+  if (crop.paused && crop.pausedAt) pausedMs += Date.now() - crop.pausedAt;
+  return Date.now() - crop.startTime - pausedMs;
+}
+
+// Format remaining milliseconds as M:SS (or Xh Ym for long durations)
+function formatRemaining(ms) {
+  if (ms <= 0) return '0:00';
+  const totalSec = Math.ceil(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
 // Calculate which stage a crop should be at, given elapsed time
 function calculateStage(crop) {
   if (crop.watered === false || !crop.startTime) return 0; // seed until watered
   const plant       = PLANTS[crop.type];
-  const elapsed     = Date.now() - crop.startTime;
+  const elapsed     = getElapsed(crop);
   const totalStages = plant.stages.length - 1; // stages after seed = total - 1
   const msPerStage  = crop.totalMs / totalStages;
 
@@ -437,12 +486,18 @@ function updateCropSprite(index) {
     patch.classList.add('crop-complete');
     saveCropData();
   }
+
+  // Update the timer box if this crop has one
+  if (crop.timerEnabled) updateCropTimer(index);
 }
 
 // Restore all saved crops to their current stage on page load
 function restoreCrops() {
   cropData.forEach((crop, index) => {
-    if (crop) updateCropSprite(index);
+    if (crop) {
+      updateCropSprite(index);
+      if (crop.timerEnabled && crop.watered !== false) updateCropTimer(index);
+    }
   });
 }
 
@@ -456,6 +511,65 @@ function startGrowthTicker() {
       }
     });
   }, 10000); // 10,000ms = every 10 seconds
+}
+
+// Create or update the timer box floating above a crop patch
+function updateCropTimer(index) {
+  const crop  = cropData[index];
+  const patch = document.querySelector(`.soil-patch[data-index="${index}"]`);
+  if (!crop || !patch || !crop.timerEnabled) return;
+
+  let timerEl = patch.querySelector('.crop-timer');
+  if (!timerEl) {
+    timerEl = document.createElement('div');
+    timerEl.className = 'crop-timer';
+    patch.appendChild(timerEl);
+
+    if (crop.pauseEnabled) {
+      timerEl.classList.add('pausable');
+      timerEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (cropData[index] && cropData[index].paused) resumeCrop(index);
+        else pauseCrop(index);
+      });
+    }
+  }
+
+  const elapsed   = getElapsed(crop);
+  const remaining = Math.max(0, crop.totalMs - elapsed);
+  timerEl.textContent = formatRemaining(remaining);
+  timerEl.classList.toggle('paused', !!crop.paused);
+  timerEl.classList.toggle('done',   crop.done === true);
+}
+
+function pauseCrop(index) {
+  const crop = cropData[index];
+  if (!crop || crop.paused) return;
+  crop.paused   = true;
+  crop.pausedAt = Date.now();
+  saveCropData();
+  updateCropTimer(index);
+}
+
+function resumeCrop(index) {
+  const crop = cropData[index];
+  if (!crop || !crop.paused) return;
+  crop.pausedMs = (crop.pausedMs || 0) + (Date.now() - (crop.pausedAt || Date.now()));
+  crop.paused   = false;
+  crop.pausedAt = null;
+  saveCropData();
+  updateCropTimer(index);
+}
+
+// 1-second ticker to update all visible crop timers
+function startTimerTicker() {
+  setInterval(() => {
+    cropData.forEach((crop, index) => {
+      if (crop && crop.timerEnabled && !crop.done && crop.watered !== false) {
+        updateCropTimer(index);
+      }
+    });
+  }, 1000);
 }
 
 
@@ -486,7 +600,7 @@ function openCropInfoModal(index) {
   const stage   = calculateStage(crop);
   const isDone  = stage >= plant.stages.length - 1;
 
-  const elapsed    = crop.startTime ? Date.now() - crop.startTime : 0;
+  const elapsed    = crop.startTime ? getElapsed(crop) : 0;
   const remaining  = Math.max(0, crop.totalMs - elapsed);
   const remMinutes = Math.ceil(remaining / 60000);
   const isWatered  = crop.watered !== false;
@@ -560,8 +674,10 @@ function clearCrop(index, animate = true) {
     patch.classList.remove('watered');
     const sprite = patch.querySelector('.crop-sprite');
     const label  = patch.querySelector('.crop-label');
+    const timer  = patch.querySelector('.crop-timer');
     if (sprite) sprite.remove();
     if (label)  label.remove();
+    if (timer)  timer.remove();
   }
 }
 
@@ -866,4 +982,5 @@ function plantCrop(index, type, taskText, minutes, note = '', checklist = []) {
 buildCropField();
 restoreCrops();
 startGrowthTicker();
+startTimerTicker();
 window.addEventListener('load', buildWateringCan);
