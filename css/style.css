@@ -277,6 +277,54 @@ img, .pixel-art {
 }
 
 /* ============================================================
+   WEATHER WIDGET
+   Two stacked boxes flush-left of the clock box.
+   Icon box (top) + temperature box (bottom) = 118px total,
+   matching the clock box height exactly.
+   right: 16 (clock margin) + 248 (clock width) + 8 (gap) = 272px
+   ============================================================ */
+#weather-icon-box,
+#weather-temp-box {
+  position: fixed;
+  right: 272px;
+  width: 80px;
+  background: #2c1810;
+  border: 4px solid #8b5e3c;
+  box-shadow:
+    0 0 0 1px #5a3020,
+    0 0 0 3px #8b5e3c;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#weather-icon-box {
+  top: 72px;
+  height: 57px;
+}
+
+#weather-temp-box {
+  top: 133px; /* 72 + 57 + 4 gap */
+  height: 57px;
+  font-family: 'Press Start 2P', monospace;
+}
+
+#weather-canvas {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.weather-temp {
+  font-size: 13px;
+  color: #f5e6d0;
+  line-height: 1;
+}
+
+/* ============================================================
    MONEY BOX
    Sits below the clock box, top-right corner.
    ============================================================ */
