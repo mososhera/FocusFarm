@@ -668,7 +668,7 @@ function openPlantModal() {
   UI.show({
     title: '🌾 Plant a Crop',
     body: `
-      <p style="color:#c8a87a; font-size:12px; font-family:sans-serif; line-height:1.8; margin-bottom:0;">
+      <p style="color:#c8a87a; font-size:13px; font-family:sans-serif; line-height:1.8; margin-bottom:0;">
         Choose a crop that matches how long you'll focus.
       </p>
 
