@@ -1063,7 +1063,7 @@ img, .pixel-art {
    CROP MODAL — Notes / Checklist tab switcher
    ============================================================ */
 .notes-section {
-  margin-top: 28px;
+  margin-bottom: 28px;
 }
 
 .tab-switcher {
