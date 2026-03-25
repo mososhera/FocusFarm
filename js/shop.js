@@ -12,6 +12,14 @@ const SHOP_ITEMS = [
     desc:    'Add a grey chicken to your barn. The grey chicken is a shy and gentle chicken. You can put it in your farm to categorise more types of tasks.',
     oneTime: true,
   },
+  {
+    id:    'sunflower',
+    name:  'Sunflower',
+    price: 50,
+    icon:  'assets/images/sunflower.png',
+    desc:  'Place a sunflower anywhere on your farm. Click it anytime to move or remove it.',
+    onBuy() { closeShop(); startPlacementMode('assets/images/sunflower.png'); },
+  },
 ];
 
 
@@ -143,6 +151,7 @@ function handleBuy(item) {
     list.innerHTML = '';
     buildItemList();
   }
+  if (item.onBuy) item.onBuy();
 }
 
 function showShopNotice(msg) {
