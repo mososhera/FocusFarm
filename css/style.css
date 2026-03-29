@@ -2089,8 +2089,8 @@ body.placement-active * {
 }
 
 .alert-flag-icon {
-  width: 120px;
-  height: 120px;
+  width: 60px;
+  height: 60px;
   object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -2107,7 +2107,7 @@ body.placement-active * {
 
 .alert-flag-task {
   font-family: 'Press Start 2P', monospace;
-  font-size: 7px;
+  font-size: 9px;
   color: #f5e6d0;
   line-height: 1.5;
   margin-bottom: 4px;
@@ -2118,7 +2118,7 @@ body.placement-active * {
 
 .alert-flag-msg {
   font-family: sans-serif;
-  font-size: 11px;
+  font-size: 13px;
   color: #c8a87a;
   line-height: 1.4;
 }
