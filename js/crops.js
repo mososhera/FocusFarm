@@ -633,11 +633,6 @@ function openCropInfoModal(index) {
       ${statusHtml}
       ${checklistHtml}
       ${noteHtml}
-      <p class="info-hint">
-        Check back here anytime to see the timer, tick off checklist items, or read your notes.<br><br>
-        <strong>Uproot</strong> cancels the task — no harvest, no income.<br>
-        <strong>Task completed</strong> sends the crop straight to its final stage, ready to harvest.
-      </p>
       <div class="modal-actions">
         ${isDone
           ? '<button class="btn-confirm" id="crop-done-btn">Harvest</button>'
@@ -649,6 +644,21 @@ function openCropInfoModal(index) {
       ` : ''}
     `,
     onOpen() {
+      // ── ? help tooltip ───────────────────────────────────────
+      const modalBox = document.getElementById('modal-box');
+      const helpBtn  = document.createElement('button');
+      helpBtn.className = 'modal-help-btn';
+      helpBtn.setAttribute('aria-label', 'About this window');
+      helpBtn.textContent = '?';
+      const tooltip = document.createElement('div');
+      tooltip.className = 'modal-tooltip';
+      tooltip.innerHTML =
+        'Check back here anytime to see the live timer, tick off checklist items, or read your notes.<br><br>' +
+        '<strong>Uproot</strong> — cancels the task. No harvest, no income.<br><br>' +
+        '<strong>Task completed</strong> — marks the task done and sends the crop straight to its final stage, ready to harvest.';
+      helpBtn.appendChild(tooltip);
+      modalBox.appendChild(helpBtn);
+
       // "Task completed — remove timer" button
       if (showHideTimerBtn) {
         document.getElementById('crop-hide-timer-btn').addEventListener('click', () => {
