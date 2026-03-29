@@ -176,7 +176,7 @@ function checkCropThresholdAlert(crop) {
 
   if (remaining > 0 && remaining <= threshMs) {
     crop.thresholdAlerted = true;
-    showAlert(crop.taskText, `will be ready for harvest in ${alertSettings.crop.thresholdMin} minutes, do you need more time?`);
+    showAlert(crop.taskText, `will be ready to harvest in ${alertSettings.crop.thresholdMin} minutes, do you need more time?`);
   }
 }
 
