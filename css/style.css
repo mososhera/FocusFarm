@@ -2132,6 +2132,7 @@ body.placement-active * {
   line-height: 1;
   flex-shrink: 0;
   align-self: center;
+  margin-top: 6px;
   text-shadow: 0 1px 3px rgba(0,0,0,0.9);
 }
 
