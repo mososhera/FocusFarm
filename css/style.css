@@ -2074,11 +2074,11 @@ body.placement-active * {
 }
 
 .alert-flag {
-  background: #1e0808;
-  border: 2px solid #8b2020;
-  box-shadow: 0 0 0 1px #5a1010, 2px 2px 10px rgba(0,0,0,0.55);
+  background: #8b5e3c;
+  border: 2px solid #5a3020;
+  box-shadow: 0 0 0 1px #3a1a08, 2px 2px 10px rgba(0,0,0,0.55);
   display: flex;
-  align-items: stretch;
+  align-items: center;
   pointer-events: auto;
   animation: alert-slide-in 0.3s ease-out;
 }
@@ -2095,42 +2095,49 @@ body.placement-active * {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   flex-shrink: 0;
-  align-self: center;
-  padding: 4px 2px 4px 6px;
+  align-self: flex-start;
+  padding: 6px 2px 0 6px;
 }
 
 .alert-flag-content {
   flex: 1;
-  padding: 8px 10px;
+  padding: 0 6px;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
 }
 
 .alert-flag-task {
   font-family: 'Press Start 2P', monospace;
   font-size: 9px;
   color: #f5e6d0;
-  line-height: 1.5;
-  margin-bottom: 4px;
+  line-height: 1.4;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  flex-shrink: 0;
+  max-width: 45%;
 }
 
 .alert-flag-msg {
   font-family: sans-serif;
   font-size: 13px;
-  color: #c8a87a;
+  color: #1a0a04;
   line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .alert-flag-close {
   background: none;
   border: none;
-  color: #7a3020;
+  color: #3a1a08;
   cursor: pointer;
   font-size: 12px;
-  padding: 5px 8px;
-  align-self: flex-start;
+  padding: 0 8px;
   font-family: sans-serif;
   line-height: 1;
   flex-shrink: 0;
