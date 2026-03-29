@@ -499,7 +499,7 @@ function restoreCrops() {
   cropData.forEach((crop, index) => {
     if (crop) {
       updateCropSprite(index);
-      if (crop.timerEnabled && crop.watered !== false) updateCropTimer(index);
+      if (crop.timerEnabled && !crop.timerHidden && crop.watered !== false) updateCropTimer(index);
     }
   });
 }
@@ -521,6 +521,13 @@ function updateCropTimer(index) {
   const crop  = cropData[index];
   const patch = document.querySelector(`.soil-patch[data-index="${index}"]`);
   if (!crop || !patch || !crop.timerEnabled) return;
+
+  // Timer was hidden by user — remove the box if it exists and bail
+  if (crop.timerHidden) {
+    const existing = patch.querySelector('.crop-timer');
+    if (existing) existing.remove();
+    return;
+  }
 
   let timerEl = patch.querySelector('.crop-timer');
   if (!timerEl) {
@@ -568,7 +575,7 @@ function resumeCrop(index) {
 function startTimerTicker() {
   setInterval(() => {
     cropData.forEach((crop, index) => {
-      if (crop && crop.timerEnabled && !crop.done && crop.watered !== false) {
+      if (crop && crop.timerEnabled && !crop.timerHidden && !crop.done && crop.watered !== false) {
         updateCropTimer(index);
         if (!crop.thresholdAlerted && typeof checkCropThresholdAlert === 'function') {
           checkCropThresholdAlert(crop);
@@ -614,12 +621,14 @@ function openCropInfoModal(index) {
     statusHtml = `<p class="info-status">✅ Complete! Great work.</p>`;
   } else if (!isWatered) {
     statusHtml = `<p class="info-status">💧 Not started — drag the watering can here to begin.</p>`;
-  } else if (crop.timerEnabled) {
+  } else if (crop.timerEnabled && !crop.timerHidden) {
     const rem = Math.max(0, crop.totalMs - getElapsed(crop));
     statusHtml = `<p class="info-status" id="info-timer">⏱ ${formatRemaining(rem)}</p>`;
   } else {
     statusHtml = `<p class="info-status">▶ In progress</p>`;
   }
+
+  const showHideTimerBtn = crop.timerEnabled && !crop.timerHidden && !isDone && isWatered;
 
   // ── Checklist ────────────────────────────────────────────
   const checklist = crop.checklist || [];
@@ -648,6 +657,9 @@ function openCropInfoModal(index) {
       ${statusHtml}
       ${checklistHtml}
       ${noteHtml}
+      ${showHideTimerBtn ? `
+        <button class="btn-hide-timer" id="crop-hide-timer-btn">✓ Task completed — remove timer</button>
+      ` : ''}
       <div class="modal-actions">
         ${isDone
           ? '<button class="btn-confirm" id="crop-done-btn">Harvest</button>'
@@ -656,8 +668,20 @@ function openCropInfoModal(index) {
       </div>
     `,
     onOpen() {
+      // "Task completed — remove timer" button
+      if (showHideTimerBtn) {
+        document.getElementById('crop-hide-timer-btn').addEventListener('click', () => {
+          cropData[index].timerHidden      = true;
+          cropData[index].thresholdAlerted = true; // suppress the 30-min alert
+          saveCropData();
+          updateCropTimer(index); // removes the box from the patch
+          clearInterval(tickerId);
+          UI.hide();
+        });
+      }
+
       // Live countdown
-      if (crop.timerEnabled && !isDone && isWatered) {
+      if (crop.timerEnabled && !crop.timerHidden && !isDone && isWatered) {
         tickerId = setInterval(() => {
           const el = document.getElementById('info-timer');
           if (!el) { clearInterval(tickerId); return; }

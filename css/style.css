@@ -736,6 +736,23 @@ img, .pixel-art {
   color: #7a6050;
 }
 
+.btn-hide-timer {
+  width: 100%;
+  padding: 9px;
+  margin-bottom: 10px;
+  font-family: sans-serif;
+  font-size: 13px;
+  background: #2a4a2a;
+  color: #90c878;
+  border: 1px solid #4a7c3f;
+  cursor: pointer;
+  text-align: center;
+}
+
+.btn-hide-timer:hover {
+  background: #355535;
+}
+
 .info-note {
   font-family: sans-serif;
   font-size: 13px;
