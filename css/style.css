@@ -2089,8 +2089,8 @@ body.placement-active * {
 }
 
 .alert-flag-icon {
-  width: 80px;  /* 20px × 4 — exact pixel multiple for crisp scaling */
-  height: 64px; /* 16px × 4 */
+  width: 19px;
+  height: 15px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   flex-shrink: 0;
