@@ -753,6 +753,15 @@ img, .pixel-art {
   background: #355535;
 }
 
+.info-note-heading {
+  font-family: sans-serif;
+  font-size: 15px;
+  color: #f5e6d0;
+  font-weight: bold;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
 .info-note {
   font-family: sans-serif;
   font-size: 15px;

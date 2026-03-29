@@ -619,6 +619,7 @@ function openCropInfoModal(index) {
 
   // ── Note ─────────────────────────────────────────────────
   const noteHtml = (crop.note && crop.note.trim()) ? `
+    <p class="info-note-heading">Note</p>
     <p class="info-note">${crop.note.trim().replace(/\n/g, '<br>')}</p>
   ` : '';
 
