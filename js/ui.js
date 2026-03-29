@@ -62,7 +62,8 @@ const UI = (() => {
   overlay.addEventListener('click', (e) => {
     // e.target is the element that was actually clicked.
     // We only close if the click was ON the overlay, not on the box inside it.
-    if (e.target === overlay) hide();
+    // During onboarding the map is locked — keep the modal open.
+    if (e.target === overlay && !window.obLockMap) hide();
   });
 
   // --- Return the public API ---
