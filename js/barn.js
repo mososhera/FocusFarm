@@ -195,6 +195,7 @@ function openBarnModal() {
             }
             saveBarnTasks();
             updateBarnLight();
+            onBarnTaskCompleted(task);
             addHistoryEntry('barn', task.text);
             openBarnModal();
           });
@@ -214,6 +215,7 @@ function addBarnTask(recurrence = null) {
   barnTasks.push({ id: Date.now(), text, done: false, recurrence, nextOccurrence: null });
   saveBarnTasks();
   updateBarnLight();
+  onBarnTaskCreated(text, recurrence);
 
   openBarnModal();
 }

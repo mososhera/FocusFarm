@@ -181,6 +181,38 @@ function checkCropThresholdAlert(crop) {
 }
 
 
+function _formatRespawnDate(ts) {
+  const d        = new Date(ts);
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  if (d.toDateString() === tomorrow.toDateString()) return 'tomorrow';
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+// Called from barn.js when a task is added
+function onBarnTaskCreated(text, recurrence) {
+  if (!alertSettings.barn.enabled) return;
+  const ok =
+    (!recurrence          && alertSettings.barn.onetime) ||
+    (recurrence === 'daily'   && alertSettings.barn.daily)   ||
+    (recurrence === 'weekly'  && alertSettings.barn.weekly)  ||
+    (recurrence === 'monthly' && alertSettings.barn.monthly);
+  if (ok) showAlert(text, 'created.');
+}
+
+// Called from barn.js when a recurring task is checked off
+function onBarnTaskCompleted(task) {
+  if (!alertSettings.barn.enabled || !task.recurrence || !task.nextOccurrence) return;
+  const ok =
+    (task.recurrence === 'daily'   && alertSettings.barn.daily)   ||
+    (task.recurrence === 'weekly'  && alertSettings.barn.weekly)  ||
+    (task.recurrence === 'monthly' && alertSettings.barn.monthly);
+  if (!ok) return;
+  const when = _formatRespawnDate(task.nextOccurrence);
+  showAlert(task.text, `has been completed! It'll respawn again ${when}.`);
+}
+
+
 // ============================================================
 // INIT
 // ============================================================
