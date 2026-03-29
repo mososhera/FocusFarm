@@ -74,11 +74,15 @@ function showAlert(taskName, message) {
     <button class="alert-flag-close" title="Dismiss">✕</button>
   `;
 
-  // Animate flag at 3fps
+  // Animate flag at 3fps, play once and stop at final frame
   const img = el.querySelector('.alert-flag-icon');
   let frameIdx = 0;
   const animTimer = setInterval(() => {
-    frameIdx = (frameIdx + 1) % FLAG_FRAMES.length;
+    frameIdx++;
+    if (frameIdx >= FLAG_FRAMES.length) {
+      clearInterval(animTimer);
+      return;
+    }
     if (img.isConnected) img.src = FLAG_FRAMES[frameIdx];
     else clearInterval(animTimer);
   }, 333);
