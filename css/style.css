@@ -431,23 +431,28 @@ img, .pixel-art {
   z-index: 2;
 }
 
-.crop-sprite[src*="turnip-growth"] {
-  bottom: 3px;
-}
+/* Per-stage bottom offsets keep every crop's root at the same ground position.
+   Formula: bottom = round(empty_bottom_px × 44/32), derived from pixel analysis.
+   Without these, crops with less transparent padding at the bottom appear to sink. */
 
-.crop-sprite[src*="turnip-final"] {
-  bottom: 5px;
-}
+/* Parsnip: empty_bottom → seed=6, sprout=8, growth=3, final=0 */
+.crop-sprite[src*="parsnip-seed"]   { bottom: 8px; }
+.crop-sprite[src*="parsnip-sprout"] { bottom: 11px; }
+.crop-sprite[src*="parsnip-growth"] { bottom: 4px; }
+/* parsnip-final: 0px empty → default bottom:0 */
 
-.crop-sprite[src*="watermelon-sprout"] {
-  bottom: 2px;
-}
+/* Cauliflower: empty_bottom → seed=8, sprout=8, growth-1=5, growth-2=5, final=1 */
+.crop-sprite[src*="cauliflower-seed"]     { bottom: 11px; }
+.crop-sprite[src*="cauliflower-sprout"]   { bottom: 11px; }
+.crop-sprite[src*="cauliflower-growth-1"] { bottom: 7px; }
+.crop-sprite[src*="cauliflower-growth-2"] { bottom: 7px; }
+.crop-sprite[src*="cauliflower-final"]    { bottom: 1px; }
 
-.crop-sprite[src*="watermelon-growth-01"],
-.crop-sprite[src*="watermelon-growth-02"],
-.crop-sprite[src*="watermelon-final"] {
-  bottom: 5px;
-}
+/* Watermelon: empty_bottom → seed=12, sprout=4, growth-01=1, growth-02=0, final=0 */
+.crop-sprite[src*="watermelon-seed"]      { bottom: 17px; }
+.crop-sprite[src*="watermelon-sprout"]    { bottom: 6px; }
+.crop-sprite[src*="watermelon-growth-01"] { bottom: 1px; }
+/* watermelon-growth-02, watermelon-final: 0px empty → default bottom:0 */
 
 /* Task label below the crop */
 .crop-label {
