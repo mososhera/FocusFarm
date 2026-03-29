@@ -657,15 +657,15 @@ function openCropInfoModal(index) {
       ${statusHtml}
       ${checklistHtml}
       ${noteHtml}
-      ${showHideTimerBtn ? `
-        <button class="btn-hide-timer" id="crop-hide-timer-btn">✓ Task completed — remove timer</button>
-      ` : ''}
       <div class="modal-actions">
         ${isDone
           ? '<button class="btn-confirm" id="crop-done-btn">Harvest</button>'
           : '<button class="btn-uproot" id="crop-done-btn">Uproot</button>'}
         <button class="btn-cancel" id="crop-close-btn">Close</button>
       </div>
+      ${showHideTimerBtn ? `
+        <button class="btn-hide-timer" id="crop-hide-timer-btn">✓ Task completed — remove timer</button>
+      ` : ''}
     `,
     onOpen() {
       // "Task completed — remove timer" button
