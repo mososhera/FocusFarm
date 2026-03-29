@@ -2074,9 +2074,9 @@ body.placement-active * {
 }
 
 .alert-flag {
-  background: #8b5e3c;
-  border: 2px solid #5a3020;
-  box-shadow: 0 0 0 1px #3a1a08, 2px 2px 10px rgba(0,0,0,0.55);
+  background: #1e0808;
+  border: 2px solid #8b2020;
+  box-shadow: 0 0 0 1px #5a1010, 2px 2px 10px rgba(0,0,0,0.55);
   display: flex;
   align-items: center;
   pointer-events: auto;
@@ -2096,12 +2096,13 @@ body.placement-active * {
   image-rendering: crisp-edges;
   flex-shrink: 0;
   align-self: flex-start;
-  padding: 6px 2px 0 6px;
+  margin-top: 2px;
+  padding: 0 2px 0 4px;
 }
 
 .alert-flag-content {
   flex: 1;
-  padding: 0 6px;
+  padding: 4px 4px 4px 2px;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -2124,7 +2125,7 @@ body.placement-active * {
 .alert-flag-msg {
   font-family: sans-serif;
   font-size: 13px;
-  color: #1a0a04;
+  color: #c8a87a;
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
@@ -2134,10 +2135,10 @@ body.placement-active * {
 .alert-flag-close {
   background: none;
   border: none;
-  color: #3a1a08;
+  color: #7a3020;
   cursor: pointer;
   font-size: 12px;
-  padding: 0 8px;
+  padding: 0 6px;
   font-family: sans-serif;
   line-height: 1;
   flex-shrink: 0;
