@@ -2063,20 +2063,20 @@ body.placement-active * {
    ============================================================ */
 #alert-stack {
   position: fixed;
-  right: 16px;
-  top: 278px;
-  width: 248px;
+  right: 88px; /* left of zoom widget (right:24 + width:43 + gap:21) */
+  bottom: 40px;
+  max-width: 420px;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse; /* newest at bottom, stack upward */
   gap: 6px;
   z-index: 60;
   pointer-events: none;
 }
 
 .alert-flag {
-  background: #1e0808;
-  border: 2px solid #8b2020;
-  box-shadow: 0 0 0 1px #5a1010, 2px 2px 10px rgba(0,0,0,0.55);
+  background: none;
+  border: none;
+  box-shadow: none;
   display: flex;
   align-items: center;
   pointer-events: auto;
@@ -2097,55 +2097,58 @@ body.placement-active * {
   flex-shrink: 0;
   align-self: flex-start;
   margin-top: 2px;
-  padding: 0 2px 0 4px;
+  filter: drop-shadow(0 1px 4px rgba(0,0,0,0.9));
 }
 
 .alert-flag-content {
   flex: 1;
-  padding: 4px 4px 4px 2px;
+  padding: 0 4px 0 2px;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   overflow: hidden;
 }
 
 .alert-flag-task {
   font-family: 'Press Start 2P', monospace;
   font-size: 9px;
-  color: #f5e6d0;
+  color: #ffffff;
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   flex-shrink: 0;
   max-width: 45%;
+  text-shadow: 0 1px 4px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,1);
 }
 
 .alert-flag-msg {
   font-family: sans-serif;
   font-size: 13px;
-  color: #c8a87a;
+  color: #fff3e0;
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.9);
 }
 
 .alert-flag-close {
   background: none;
   border: none;
-  color: #7a3020;
+  color: rgba(255,255,255,0.7);
   cursor: pointer;
   font-size: 12px;
-  padding: 0 6px;
+  padding: 0 4px;
   font-family: sans-serif;
   line-height: 1;
   flex-shrink: 0;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.9);
 }
 
 .alert-flag-close:hover {
-  color: #e04040;
+  color: #ffffff;
 }
 
 /* ============================================================
