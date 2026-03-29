@@ -431,11 +431,9 @@ img, .pixel-art {
   z-index: 2;
 }
 
-.crop-sprite[src*="turnip-growth"] {
-  bottom: 3px;
-}
-
-.crop-sprite[src*="turnip-final"] {
+.crop-sprite[src*="parsnip-sprout"],
+.crop-sprite[src*="parsnip-growth"],
+.crop-sprite[src*="parsnip-final"] {
   bottom: 5px;
 }
 
