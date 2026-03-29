@@ -90,11 +90,10 @@ function showAlert(taskName, message) {
   el.querySelector('.alert-flag-close').addEventListener('click', () => dismissAlert(el));
   stack.appendChild(el);
 
-  el._timer = setTimeout(() => dismissAlert(el), 1800000); // 30 min [TEST]
+  // No auto-dismiss — only removed when user clicks ✕
 }
 
 function dismissAlert(flag) {
-  clearTimeout(flag._timer);
   clearInterval(flag._animTimer);
   flag.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
   flag.style.opacity    = '0';
