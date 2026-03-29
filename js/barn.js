@@ -179,6 +179,7 @@ function openBarnModal() {
             task.done = false;
             task.nextOccurrence = null;
             saveBarnTasks();
+            updateBarnLight();
             openBarnModal();
             return;
           }
@@ -193,6 +194,7 @@ function openBarnModal() {
               task.nextOccurrence = calcNextOccurrence(task.recurrence);
             }
             saveBarnTasks();
+            updateBarnLight();
             addHistoryEntry('barn', task.text);
             openBarnModal();
           });
@@ -211,6 +213,7 @@ function addBarnTask(recurrence = null) {
 
   barnTasks.push({ id: Date.now(), text, done: false, recurrence, nextOccurrence: null });
   saveBarnTasks();
+  updateBarnLight();
 
   openBarnModal();
 }
@@ -316,6 +319,20 @@ function showBarnSparkleAndStar(startX, startY) {
   }, 150);
 }
 
+// --- Barn window light: show when active tasks exist ---
+function updateBarnLight() {
+  const light = document.getElementById('barn-window-light');
+  if (!light) return;
+  const hasActive = barnTasks.some(t => !t.done);
+  light.style.display = hasActive ? '' : 'none';
+}
+
+// Create the window light overlay inside the barn div
+const _barnLightEl = document.createElement('div');
+_barnLightEl.id = 'barn-window-light';
+_barnLightEl.style.display = 'none';
+document.getElementById('barn').appendChild(_barnLightEl);
+
 // --- Wire up the barn click ---
 const barnEl = document.getElementById('barn');
 
@@ -326,4 +343,5 @@ barnEl.addEventListener('click', () => {
 
 // --- Check recurring tasks on load, then every minute ---
 checkRecurringTasks();
-setInterval(checkRecurringTasks, 60000);
+updateBarnLight();
+setInterval(() => { checkRecurringTasks(); updateBarnLight(); }, 60000);

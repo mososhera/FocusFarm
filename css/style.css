@@ -119,6 +119,31 @@ img, .pixel-art {
   filter: brightness(1.15) drop-shadow(0 0 8px rgba(255, 200, 50, 0.6));
 }
 
+/* Lit window overlay — shown when barn has active tasks.
+   Coordinates derived from pixel analysis of barn-3D.png (704×778px native):
+   glass bounding box (280,285)→(363,384) scaled to 158×175 CSS display. */
+#barn-window-light {
+  position: absolute;
+  left: 63px;
+  top: 64px;
+  width: 19px;
+  height: 22px;
+  background: rgba(255, 210, 60, 0.92);
+  mix-blend-mode: screen;
+  border-radius: 1px;
+  box-shadow: 0 0 12px 6px rgba(255, 185, 20, 0.35);
+  pointer-events: none;
+  z-index: 6;
+  animation: barn-flicker 4s ease-in-out infinite;
+}
+
+@keyframes barn-flicker {
+  0%,  100% { opacity: 0.95; }
+  20%        { opacity: 0.88; }
+  50%        { opacity: 1;    }
+  75%        { opacity: 0.91; }
+}
+
 /* ============================================================
    CHICKEN PEN
    Reference: fence starts at approx x=250, y=650 in the 3197px image.
