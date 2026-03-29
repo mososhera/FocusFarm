@@ -366,8 +366,8 @@ function showStep4e() {
       }
       const by = Math.max(8, r.top + r.height / 2 - 80);
       const bubble = makeBubble(bx, by, bw, `
-        Tick <strong>Set a timer</strong> to track your focus time —
-        or leave it unticked to <strong>work without the pressure</strong>.
+        Water your crop to <strong>start the timer</strong> and begin growing.
+        Hit <strong>Yes, let's grow!</strong> to kick things off!
       `, arrowDir, 'ob-step4e-next');
       document.body.appendChild(bubble);
 
@@ -395,9 +395,8 @@ function _showStep4eFallback() {
   const bx = Math.max(8, window.innerWidth  / 2 - 160);
   const by = Math.max(8, window.innerHeight / 2 - 110);
   const bubble = makeBubble(bx, by, 320, `
-    Dropping the can opens a window.<br><br>
-    Tick <strong>Set a timer</strong> to track your focus time —
-    or leave it unticked to <strong>work without the pressure</strong>.
+    Dropping the can on a planted crop opens a window.<br><br>
+    Hit <strong>Yes, let's grow!</strong> to start the timer and begin growing.
   `, 'none', 'ob-step4e-next');
   document.body.appendChild(bubble);
 

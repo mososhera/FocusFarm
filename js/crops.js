@@ -263,52 +263,25 @@ function openWaterModal(index, canEl) {
       <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.6;">
         Water this ${plant.label} to start the timer and begin growing.
       </p>
-      <div class="water-options">
-        <label class="water-opt-row">
-          <input type="checkbox" id="water-timer-chk">
-          <span>Set a timer</span>
-        </label>
-        <label class="water-opt-row timer-unselected" id="water-pause-row">
-          <input type="checkbox" id="water-pause-chk" disabled>
-          <span>Allow pause</span>
-          <span class="water-pause-tip">Select "Set a timer" first</span>
-        </label>
-      </div>
       <div class="modal-actions">
         <button class="btn-confirm" id="water-yes-btn">Yes, let's grow!</button>
         <button class="btn-cancel"  id="water-later-btn">Maybe later</button>
       </div>
     `,
     onOpen() {
-      const timerChk = document.getElementById('water-timer-chk');
-      const pauseChk = document.getElementById('water-pause-chk');
-      const pauseRow = document.getElementById('water-pause-row');
-
-      timerChk.addEventListener('change', () => {
-        pauseChk.disabled = !timerChk.checked;
-        if (!timerChk.checked) pauseChk.checked = false;
-        pauseRow.classList.toggle('timer-unselected', !timerChk.checked);
-      });
-
       document.getElementById('water-yes-btn').addEventListener('click', () => {
-        const timerEnabled = timerChk.checked;
-        const pauseEnabled = timerEnabled && pauseChk.checked;
-
         cropData[index].watered      = true;
         cropData[index].startTime    = Date.now();
-        cropData[index].timerEnabled = timerEnabled;
-        cropData[index].pauseEnabled = pauseEnabled;
+        cropData[index].timerEnabled = true;
+        cropData[index].pauseEnabled = true;
         cropData[index].pausedMs     = 0;
         cropData[index].paused       = false;
         cropData[index].pausedAt     = null;
         saveCropData();
         updateCropSprite(index);
-        if (timerEnabled) updateCropTimer(index);
-        if (timerEnabled && typeof onCropStarted === 'function') {
-          onCropStarted(crop.taskText);
-        }
+        updateCropTimer(index);
+        if (typeof onCropStarted === 'function') onCropStarted(crop.taskText);
         UI.hide();
-        // Play water animation briefly before returning the can
         const dropInterval = startWaterDrops(canEl);
         setTimeout(() => {
           stopWaterDrops(dropInterval);
