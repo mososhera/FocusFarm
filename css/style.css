@@ -2271,7 +2271,7 @@ body.placement-active * {
 .ob-bubble-footer {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
 }
 
 .ob-btn-next {

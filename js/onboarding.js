@@ -29,6 +29,7 @@ function markOnboardingDone() {
 }
 
 function exitOnboarding() {
+  setZoomDisabled(false);
   clearOnboarding();
   UI.hide();
   markOnboardingDone();
@@ -74,7 +75,16 @@ function showStep1() {
 // STEP 2 — Crop field spotlight with soft-edge mask + bubble
 // ============================================================
 
+function setZoomDisabled(disabled) {
+  ['zoom-in-btn', 'zoom-out-btn', 'zoom-slider'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = disabled;
+  });
+}
+
 function showStep2() {
+  setZoomDisabled(true);
+
   // Pan the map to centre on the crop field
   const midX = OB_FIELD_MAP_X + OB_FIELD_W / 2;
   const midY = OB_FIELD_MAP_Y + OB_FIELD_H / 2;
@@ -111,13 +121,13 @@ function showStep2() {
     const bx = Math.max(12, r.x - 268);
     const by = r.y + r.h / 2 - 90;
     const bubble = makeBubble(bx, by, 230, `
-      In here you can input your
-      <strong>work of the day</strong> —
-      plant a crop for every task you're focusing on today.
+      In the soil patches, you can plant a seed (literally) of a task
+      you want to complete within a certain time frame.
     `, 'right', 'ob-step2-next');
     document.body.appendChild(bubble);
 
     document.getElementById('ob-step2-next').addEventListener('click', () => {
+      setZoomDisabled(false);
       clearOnboarding();
       showStep3();
     });
@@ -369,7 +379,7 @@ function makeBubble(x, y, width, bodyHtml, arrowDir, btnId, btnLabel = '›') {
     <div class="ob-bubble-inner">
       <p class="ob-bubble-text">${bodyHtml}</p>
       <div class="ob-bubble-footer">
-        <button class="ob-btn-exit">OK</button>
+        <button class="ob-btn-exit">exit</button>
         <button class="ob-btn-next" id="${btnId}">${btnLabel}</button>
       </div>
       <div class="${arrowClass}"></div>
