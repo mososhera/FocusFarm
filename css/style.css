@@ -44,25 +44,6 @@ body {
 
 
 /* ============================================================
-   DAY / NIGHT OVERLAY
-   Covers the viewport below the header. Opacity is driven by
-   weather.js based on real sunrise/sunset times.
-   z-index 35 = above map (≤20), below header (50) and modals (100).
-   ============================================================ */
-#day-night-overlay {
-  position: fixed;
-  top: 56px;
-  left: 0;
-  width: 100%;
-  height: calc(100vh - 56px);
-  background: #08122e;
-  pointer-events: none;
-  z-index: 35;
-  opacity: 0;
-  transition: opacity 120s linear;
-}
-
-/* ============================================================
    MAP LAYERS
    ============================================================ */
 #viewport {

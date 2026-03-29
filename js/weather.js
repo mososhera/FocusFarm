@@ -127,46 +127,9 @@ function getWeatherInfo(code, windspeed) {
   return { label: 'Stormy', draw: drawStormy };
 }
 
-// ── Day / night cycle ─────────────────────────────────────────
-
-let _sunriseMs = null;
-let _sunsetMs  = null;
-const TRANSITION_MS = 45 * 60 * 1000; // 45-min fade window
-
-function updateDayNightCycle() {
-  const overlay = document.getElementById('day-night-overlay');
-  if (!overlay || _sunriseMs === null || _sunsetMs === null) return;
-
-  const now = Date.now();
-  let opacity = 0;
-
-  const beforeDawn  = _sunriseMs - TRANSITION_MS;
-  const afterDawn   = _sunriseMs + TRANSITION_MS;
-  const beforeDusk  = _sunsetMs  - TRANSITION_MS;
-  const afterDusk   = _sunsetMs  + TRANSITION_MS;
-
-  if (now <= beforeDawn || now >= afterDusk) {
-    opacity = 0.6; // full night
-  } else if (now >= afterDawn && now <= beforeDusk) {
-    opacity = 0;   // full day
-  } else if (now > beforeDawn && now < afterDawn) {
-    // dawn: fade out
-    opacity = 0.6 * (1 - (now - beforeDawn) / (TRANSITION_MS * 2));
-  } else {
-    // dusk: fade in
-    opacity = 0.6 * ((now - beforeDusk) / (TRANSITION_MS * 2));
-  }
-
-  overlay.style.opacity = opacity.toFixed(3);
-}
-
 // ── DOM ───────────────────────────────────────────────────────
 
 function buildWeatherBoxes() {
-  // Day/night overlay — sits above the map (z-index 35), below header (50) and modals (100)
-  const overlay = document.createElement('div');
-  overlay.id = 'day-night-overlay';
-  document.body.appendChild(overlay);
 
   const iconBox = document.createElement('div');
   iconBox.id = 'weather-icon-box';
@@ -198,17 +161,12 @@ function updateWeatherUI(temp, code, windspeed) {
 
 async function fetchWeather(lat, lon) {
   try {
-    const url  = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=sunrise,sunset&timezone=auto&forecast_days=1`;
+    const url  = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
     const res  = await fetch(url);
     const data = await res.json();
     const w    = data.current_weather;
     updateWeatherUI(w.temperature, w.weathercode, w.windspeed);
 
-    if (data.daily) {
-      _sunriseMs = new Date(data.daily.sunrise[0]).getTime();
-      _sunsetMs  = new Date(data.daily.sunset[0]).getTime();
-      updateDayNightCycle();
-    }
   } catch (_) {
     // silently fail — widget shows -- if offline
   }
@@ -227,22 +185,6 @@ function initWeather() {
 
   update();
   setInterval(update, WEATHER_REFRESH_MS);
-  setInterval(updateDayNightCycle, 60 * 1000);
 }
 
 window.addEventListener('load', initWeather);
-
-// TEMP PREVIEW — remove after review
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    const overlay = document.getElementById('day-night-overlay');
-    if (!overlay) return;
-    overlay.style.transition = 'opacity 3s linear';
-    overlay.style.opacity = '0.6';
-    setTimeout(() => {
-      overlay.style.transition = 'opacity 5s linear';
-      overlay.style.opacity = '0';
-      setTimeout(() => { overlay.style.transition = 'opacity 120s linear'; }, 5000);
-    }, 30000);
-  }, 1000);
-});
