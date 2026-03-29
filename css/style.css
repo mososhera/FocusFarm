@@ -119,19 +119,16 @@ img, .pixel-art {
   filter: brightness(1.15) drop-shadow(0 0 8px rgba(255, 200, 50, 0.6));
 }
 
-/* Lit window overlay — shown when barn has active tasks.
-   Coordinates derived from pixel analysis of barn-3D.png (704×778px native):
-   glass bounding box (280,285)→(363,384) scaled to 158×175 CSS display. */
-#barn-window-light {
+/* Lit window panes — shown when barn has active tasks.
+   Four individual pane divs matched to the glass pixel regions of
+   barn-3D.png (704×778px native → 158×175px CSS).
+   Vertical frame: native x=323-338; horizontal frame: native y=317-337.
+   Pane CSS positions derived from pixel analysis. */
+.barn-pane {
   position: absolute;
-  left: 63px;
-  top: 64px;
-  width: 19px;
-  height: 22px;
   background: rgba(255, 210, 60, 0.92);
   mix-blend-mode: screen;
-  border-radius: 1px;
-  box-shadow: 0 0 12px 6px rgba(255, 185, 20, 0.35);
+  box-shadow: 0 0 6px 3px rgba(255, 185, 20, 0.3);
   pointer-events: none;
   z-index: 6;
   animation: barn-flicker 4s ease-in-out infinite;

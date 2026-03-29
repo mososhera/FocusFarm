@@ -319,19 +319,33 @@ function showBarnSparkleAndStar(startX, startY) {
   }, 150);
 }
 
-// --- Barn window light: show when active tasks exist ---
+// --- Barn window light: 4 glass panes matched to pixel analysis of barn-3D.png ---
+// Native pane regions (704×778px image → 158×175px CSS):
+//   vertical frame x=323-338, horizontal frame y=317-337
+const _BARN_PANES = [
+  { id: 'barn-pane-tl', left: 67, top: 63, width: 5, height: 8 },
+  { id: 'barn-pane-tr', left: 76, top: 63, width: 5, height: 8 },
+  { id: 'barn-pane-bl', left: 67, top: 76, width: 5, height: 6 },
+  { id: 'barn-pane-br', left: 76, top: 76, width: 5, height: 6 },
+];
+
 function updateBarnLight() {
-  const light = document.getElementById('barn-window-light');
-  if (!light) return;
   const hasActive = barnTasks.some(t => !t.done);
-  light.style.display = hasActive ? '' : 'none';
+  _BARN_PANES.forEach(p => {
+    const el = document.getElementById(p.id);
+    if (el) el.style.display = hasActive ? '' : 'none';
+  });
 }
 
-// Create the window light overlay inside the barn div
-const _barnLightEl = document.createElement('div');
-_barnLightEl.id = 'barn-window-light';
-_barnLightEl.style.display = 'none';
-document.getElementById('barn').appendChild(_barnLightEl);
+// Create the 4 pane overlay divs inside the barn div
+const _barnDiv = document.getElementById('barn');
+_BARN_PANES.forEach(p => {
+  const el = document.createElement('div');
+  el.id = p.id;
+  el.className = 'barn-pane';
+  el.style.cssText = `left:${p.left}px;top:${p.top}px;width:${p.width}px;height:${p.height}px;display:none;`;
+  _barnDiv.appendChild(el);
+});
 
 // --- Wire up the barn click ---
 const barnEl = document.getElementById('barn');
