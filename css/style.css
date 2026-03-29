@@ -2067,7 +2067,7 @@ body.placement-active * {
   bottom: 40px;
   display: flex;
   flex-direction: column-reverse; /* newest at bottom, stack upward */
-  align-items: flex-start;
+  align-items: stretch;           /* all alerts match width of widest */
   gap: 6px;
   z-index: 60;
   pointer-events: none;
@@ -2099,6 +2099,7 @@ body.placement-active * {
 }
 
 .alert-flag-content {
+  flex: 1;
   padding: 0 4px 0 2px;
   white-space: nowrap;
   line-height: 1.6;
