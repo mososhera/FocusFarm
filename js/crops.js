@@ -554,6 +554,12 @@ function startTimerTicker() {
   setInterval(() => {
     cropData.forEach((crop, index) => {
       if (crop && crop.timerEnabled && !crop.timerHidden && !crop.done && crop.watered !== false) {
+        // If time is up, advance to final stage immediately rather than waiting
+        // for the 10-second growth ticker
+        if (getElapsed(crop) >= crop.totalMs) {
+          updateCropSprite(index);
+          saveCropData();
+        }
         updateCropTimer(index);
         if (!crop.thresholdAlerted && typeof checkCropThresholdAlert === 'function') {
           checkCropThresholdAlert(crop);
