@@ -125,7 +125,7 @@ function checkBarnAlerts() {
         (rec === 'weekly'  && alertSettings.barn.weekly) ||
         (rec === 'monthly' && alertSettings.barn.monthly);
       if (shouldAlert) {
-        setTimeout(() => showAlert(task.text, 'is ready to work on today'), delay);
+        setTimeout(() => showAlert(task.text, 'has spawned overnight, want to get started?'), delay);
         delay += 300;
       }
     });
@@ -147,7 +147,7 @@ function checkChickenAlerts() {
     const raw = JSON.parse(localStorage.getItem('chickens') || '[]');
     let delay = 0;
     raw.forEach(c => {
-      setTimeout(() => showAlert(c.taskText, 'chicken task is waiting for you'), delay);
+      setTimeout(() => showAlert(c.taskText, 'is still running around, want to check it out soon?'), delay);
       delay += 300;
     });
   }, 1200);
@@ -160,7 +160,7 @@ function checkChickenAlerts() {
 
 function onCropStarted(taskText) {
   if (!alertSettings.crop.enabled || !alertSettings.crop.onWater) return;
-  showAlert(taskText, 'has started growing — timer is running');
+  showAlert(taskText, 'timer has started, come back later to check the growth — go do your thing!');
 }
 
 function checkCropThresholdAlert(crop) {
@@ -176,7 +176,7 @@ function checkCropThresholdAlert(crop) {
 
   if (remaining > 0 && remaining <= threshMs) {
     crop.thresholdAlerted = true;
-    showAlert(crop.taskText, `has ${alertSettings.crop.thresholdMin} minutes left`);
+    showAlert(crop.taskText, `will be ready for harvest in ${alertSettings.crop.thresholdMin} minutes, do you need more time?`);
   }
 }
 
