@@ -2065,10 +2065,9 @@ body.placement-active * {
   position: fixed;
   right: 88px; /* left of zoom widget (right:24 + width:43 + gap:21) */
   bottom: 40px;
-  width: 320px;
   display: flex;
   flex-direction: column-reverse; /* newest at bottom, stack upward */
-  align-items: flex-start;        /* left-align all alerts */
+  align-items: flex-start;
   gap: 6px;
   z-index: 60;
   pointer-events: none;
@@ -2100,9 +2099,8 @@ body.placement-active * {
 }
 
 .alert-flag-content {
-  flex: 1;
   padding: 0 4px 0 2px;
-  min-width: 0;
+  white-space: nowrap;
   line-height: 1.6;
 }
 
