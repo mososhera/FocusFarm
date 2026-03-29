@@ -432,7 +432,10 @@ img, .pixel-art {
 }
 
 .crop-sprite[src*="parsnip-sprout"],
-.crop-sprite[src*="parsnip-growth"],
+.crop-sprite[src*="parsnip-growth"] {
+  bottom: 10px;
+}
+
 .crop-sprite[src*="parsnip-final"] {
   bottom: 15px;
 }
