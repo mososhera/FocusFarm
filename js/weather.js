@@ -231,3 +231,18 @@ function initWeather() {
 }
 
 window.addEventListener('load', initWeather);
+
+// TEMP PREVIEW — remove after review
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const overlay = document.getElementById('day-night-overlay');
+    if (!overlay) return;
+    overlay.style.transition = 'opacity 3s linear';
+    overlay.style.opacity = '0.6';
+    setTimeout(() => {
+      overlay.style.transition = 'opacity 5s linear';
+      overlay.style.opacity = '0';
+      setTimeout(() => { overlay.style.transition = 'opacity 120s linear'; }, 5000);
+    }, 30000);
+  }, 1000);
+});
