@@ -434,7 +434,7 @@ img, .pixel-art {
 .crop-sprite[src*="parsnip-sprout"],
 .crop-sprite[src*="parsnip-growth"],
 .crop-sprite[src*="parsnip-final"] {
-  bottom: 5px;
+  bottom: 15px;
 }
 
 .crop-sprite[src*="watermelon-sprout"] {
