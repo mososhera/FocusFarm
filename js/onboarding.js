@@ -76,6 +76,7 @@ function showStep1() {
 // ============================================================
 
 function setZoomDisabled(disabled) {
+  window.obLockMap = disabled;
   ['zoom-in-btn', 'zoom-out-btn', 'zoom-slider'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = disabled;

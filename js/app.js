@@ -148,6 +148,7 @@ function syncZoomWidget() {
 
 viewport.addEventListener('wheel', (e) => {
   e.preventDefault();
+  if (window.obLockMap) return;
 
   if (e.ctrlKey) {
     // PINCH → zoom toward the cursor
