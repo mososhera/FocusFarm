@@ -2067,7 +2067,7 @@ body.placement-active * {
   bottom: 40px;
   display: flex;
   flex-direction: column-reverse; /* newest at bottom, stack upward */
-  align-items: stretch;           /* all alerts match width of widest */
+  align-items: flex-end;          /* right-align all alerts */
   gap: 6px;
   z-index: 60;
   pointer-events: none;
@@ -2081,7 +2081,6 @@ body.placement-active * {
   align-items: flex-end;
   pointer-events: auto;
   animation: alert-slide-in 0.3s ease-out;
-  width: 100%;
 }
 
 @keyframes alert-slide-in {
