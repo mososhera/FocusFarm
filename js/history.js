@@ -329,9 +329,9 @@ window.addEventListener('load', () => {
       <button id="history-close-btn" title="Close">✕</button>
 
       <div id="nb-tab-bar">
-        <button class="nb-tab active" data-tab="history">📖 History</button>
-        <button class="nb-tab"        data-tab="alerts">🔔 Alerts</button>
-        <button class="nb-tab"        data-tab="settings">⚙ Settings</button>
+        <button class="nb-tab active" data-tab="history">History</button>
+        <button class="nb-tab"        data-tab="alerts">Alerts</button>
+        <button class="nb-tab"        data-tab="settings">Settings</button>
       </div>
 
       <div id="nb-body">
