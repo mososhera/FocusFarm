@@ -68,8 +68,7 @@ function showAlert(taskName, message) {
   el.innerHTML = `
     <img class="alert-flag-icon" src="${FLAG_FRAMES[0]}" alt="" draggable="false">
     <div class="alert-flag-content">
-      <div class="alert-flag-task">${taskName}</div>
-      <div class="alert-flag-msg">${message}</div>
+      <span class="alert-flag-task">${taskName}</span><span class="alert-flag-msg"> ${message}</span>
     </div>
     <button class="alert-flag-close" title="Dismiss">✕</button>
   `;
