@@ -736,6 +736,19 @@ img, .pixel-art {
   color: #7a6050;
 }
 
+.info-hint {
+  font-family: sans-serif;
+  font-size: 13px;
+  color: #7a6050;
+  line-height: 1.7;
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+
+.info-hint strong {
+  color: #a08060;
+}
+
 .btn-hide-timer {
   width: 100%;
   padding: 10px;

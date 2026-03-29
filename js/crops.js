@@ -633,6 +633,11 @@ function openCropInfoModal(index) {
       ${statusHtml}
       ${checklistHtml}
       ${noteHtml}
+      <p class="info-hint">
+        Check back here anytime to see the timer, tick off checklist items, or read your notes.<br><br>
+        <strong>Uproot</strong> cancels the task — no harvest, no income.<br>
+        <strong>Task completed</strong> sends the crop straight to its final stage, ready to harvest.
+      </p>
       <div class="modal-actions">
         ${isDone
           ? '<button class="btn-confirm" id="crop-done-btn">Harvest</button>'
