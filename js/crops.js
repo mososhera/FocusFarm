@@ -653,6 +653,7 @@ function openCropInfoModal(index) {
       const tooltip = document.createElement('div');
       tooltip.className = 'modal-tooltip';
       tooltip.innerHTML =
+        'Water the crop to start the task — a timer will appear automatically on top of the crop.<br><br>' +
         'Check back here anytime to see the live timer, tick off checklist items, or read your notes.<br><br>' +
         '<strong>Uproot</strong> — cancels the task. No harvest, no income.<br><br>' +
         '<strong>Task completed</strong> — marks the task done and sends the crop straight to its final stage, ready to harvest.';
