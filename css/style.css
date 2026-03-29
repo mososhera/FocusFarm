@@ -2131,6 +2131,7 @@ body.placement-active * {
   font-family: sans-serif;
   line-height: 1;
   flex-shrink: 0;
+  align-self: center;
   text-shadow: 0 1px 3px rgba(0,0,0,0.9);
 }
 
