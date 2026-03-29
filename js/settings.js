@@ -173,6 +173,7 @@ function checkCropThresholdAlert(crop) {
   const remaining = crop.totalMs - elapsed;
   const threshMs  = (alertSettings.crop.thresholdMin || 30) * 60 * 1000;
 
+  if (crop.totalMs <= threshMs) return; // task shorter than or equal to threshold — skip
   if (remaining > 0 && remaining <= threshMs) {
     crop.thresholdAlerted = true;
     showAlert(crop.taskText, `will be ready to harvest in ${alertSettings.crop.thresholdMin} minutes, do you need more time?`);
