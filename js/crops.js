@@ -260,8 +260,9 @@ function openWaterModal(index, canEl) {
       <p style="font-family:sans-serif; color:#f5e6d0; font-size:18px; line-height:1.6; margin-bottom:12px;">
         <strong>${crop.taskText}</strong>
       </p>
-      <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.6;">
-        Water this ${plant.label} to start the timer and begin growing.
+      <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.7;">
+        Watering this ${plant.label} starts your task and kicks off the timer — your crop will grow as you work.<br><br>
+        You can <strong style="color:#f5e6d0;">pause</strong> the timer anytime and <strong style="color:#f5e6d0;">resume</strong> when you're ready to continue.
       </p>
       <div class="modal-actions">
         <button class="btn-confirm" id="water-yes-btn">Yes, let's grow!</button>
