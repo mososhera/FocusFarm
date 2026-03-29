@@ -379,6 +379,6 @@ window.addEventListener('load', () => {
   const infoBox = document.getElementById('info-box');
   if (infoBox) {
     infoBox.style.cursor = 'pointer';
-    infoBox.addEventListener('click', () => openNotebook('settings'));
+    infoBox.addEventListener('click', () => { if (!window.obActive) openNotebook('settings'); });
   }
 });

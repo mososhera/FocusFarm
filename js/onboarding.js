@@ -16,6 +16,7 @@ const OB_FIELD_H     = 314;  // 2 × GRID_ROWS(3) × CELL_H(48) + GROUP_GAP(30) 
 // ============================================================
 
 function startOnboarding() {
+  window.obActive = true;
   clearOnboarding();
   showStep1();
 }
@@ -29,6 +30,7 @@ function markOnboardingDone() {
 }
 
 function exitOnboarding() {
+  window.obActive = false;
   setZoomDisabled(false);
   clearOnboarding();
   UI.hide();
@@ -302,6 +304,7 @@ function showStep5() {
   document.body.appendChild(bubble);
 
   document.getElementById('ob-step5-done').addEventListener('click', () => {
+    window.obActive = false;
     clearOnboarding();
     markOnboardingDone();
   });
@@ -409,7 +412,7 @@ window.addEventListener('load', () => {
   const qBox = document.getElementById('question-box');
   if (qBox) {
     qBox.style.cursor = 'pointer';
-    qBox.addEventListener('click', startOnboarding);
+    qBox.addEventListener('click', () => { if (!window.obActive) startOnboarding(); });
     const qImg = qBox.querySelector('img');
     if (qImg) qImg.style.pointerEvents = 'none';
   }

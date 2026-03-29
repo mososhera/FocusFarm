@@ -219,5 +219,5 @@ function stopDescAnimation() {
 
 window.addEventListener('load', () => {
   const shopBox = document.getElementById('shop-box');
-  if (shopBox) shopBox.addEventListener('click', openShop);
+  if (shopBox) shopBox.addEventListener('click', () => { if (!window.obActive) openShop(); });
 });
