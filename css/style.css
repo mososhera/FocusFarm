@@ -1701,6 +1701,7 @@ body.placement-active * {
     0 0 0 2px #8b5e3c,
     0 12px 40px rgba(0, 0, 0, 0.7);
   display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
@@ -1845,6 +1846,293 @@ body.placement-active * {
   color: #8b6040;
   flex-shrink: 0;
   font-style: italic;
+}
+
+/* ============================================================
+   NOTEBOOK TABS & NEW-PAGE LAYOUT
+   ============================================================ */
+
+/* Tab bar sits at the top of the notebook */
+#nb-tab-bar {
+  display: flex;
+  align-items: flex-end;
+  background: #e8d490;
+  border-bottom: 3px solid #8b6040;
+  flex-shrink: 0;
+  padding: 8px 12px 0;
+  gap: 4px;
+}
+
+.nb-tab {
+  padding: 7px 20px;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  background: #c8a84a;
+  border: 2px solid #8b6040;
+  border-bottom: none;
+  cursor: pointer;
+  color: #532817;
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  bottom: -3px;
+  transition: background 0.15s;
+}
+
+.nb-tab.active {
+  background: #fff3cb;
+  font-weight: bold;
+  color: #2a1008;
+  z-index: 1;
+  bottom: -3px;
+}
+
+.nb-tab:hover:not(.active) {
+  background: #d4ba60;
+}
+
+/* Body area below the tabs */
+#nb-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Each page section fills the body */
+.nb-page-section {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
+/* Full-width single page (settings & alerts) */
+.nb-page-full {
+  flex-direction: column;
+  padding: 28px 40px 20px;
+  overflow-y: auto;
+  color: #2a1008;
+  font-family: Georgia, serif;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    #e0cd88 27px,
+    #e0cd88 28px
+  );
+  background-attachment: local;
+}
+
+/* History two-page layout — children lay out horizontally via inherited flex */
+.nb-page-history {
+  /* inherits display: flex from .nb-page-section */
+}
+
+/* ============================================================
+   SETTINGS TAB CONTENT
+   ============================================================ */
+.nb-settings-grid {
+  display: flex;
+  gap: 48px;
+  margin-top: 10px;
+}
+
+.nb-settings-section {
+  flex: 1;
+}
+
+.nb-settings-heading {
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-weight: bold;
+  color: #532817;
+  margin-bottom: 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #cbbc87;
+}
+
+.nb-radio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  color: #2a1008;
+}
+
+.nb-radio-row em {
+  color: #8b6040;
+  font-size: 11px;
+}
+
+.nb-radio-row input[type="radio"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #532817;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   ALERTS TAB CONTENT
+   ============================================================ */
+.nb-alert-section {
+  margin-bottom: 6px;
+}
+
+.nb-alert-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.nb-alert-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.nb-alert-label {
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-weight: bold;
+  color: #532817;
+  flex: 1;
+}
+
+.nb-toggle {
+  width: 16px;
+  height: 16px;
+  accent-color: #532817;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nb-alert-opts {
+  padding-left: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nb-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  color: #2a1008;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.nb-check-row.nb-disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+.nb-check-row input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  accent-color: #532817;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nb-threshold-row {
+  cursor: default;
+  gap: 6px;
+}
+
+.nb-threshold-input {
+  width: 52px;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  background: rgba(255,243,203,0.8);
+  border: 1px solid #8b6040;
+  color: #2a1008;
+  padding: 2px 5px;
+  text-align: center;
+}
+
+/* ============================================================
+   ALERT NOTIFICATION FLAGS
+   Stack of red-flag notifications below the money box.
+   ============================================================ */
+#alert-stack {
+  position: fixed;
+  right: 16px;
+  top: 278px;
+  width: 248px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.alert-flag {
+  background: #1e0808;
+  border: 2px solid #8b2020;
+  box-shadow: 0 0 0 1px #5a1010, 2px 2px 10px rgba(0,0,0,0.55);
+  display: flex;
+  align-items: stretch;
+  pointer-events: auto;
+  animation: alert-slide-in 0.3s ease-out;
+}
+
+@keyframes alert-slide-in {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.alert-flag-bar {
+  width: 5px;
+  background: #cc1818;
+  flex-shrink: 0;
+}
+
+.alert-flag-content {
+  flex: 1;
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.alert-flag-task {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #f5e6d0;
+  line-height: 1.5;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alert-flag-msg {
+  font-family: sans-serif;
+  font-size: 11px;
+  color: #c8a87a;
+  line-height: 1.4;
+}
+
+.alert-flag-close {
+  background: none;
+  border: none;
+  color: #7a3020;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 5px 8px;
+  align-self: flex-start;
+  font-family: sans-serif;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.alert-flag-close:hover {
+  color: #e04040;
 }
 
 /* ============================================================

@@ -27,21 +27,29 @@ function updateClock() {
   if (!box) return;
 
   const now = new Date();
-
   const year    = now.getFullYear();
-  const day     = String(now.getDate()).padStart(2, '0');
-  const month   = String(now.getMonth() + 1).padStart(2, '0');
+  const dd      = String(now.getDate()).padStart(2, '0');
+  const mm      = String(now.getMonth() + 1).padStart(2, '0');
   const weekday = DAYS[now.getDay()];
 
-  let   hours = now.getHours();
-  const mins  = String(now.getMinutes()).padStart(2, '0');
-  const ampm  = hours >= 12 ? 'PM' : 'AM';
-  hours = hours % 12 || 12;
+  const fmt = (typeof appSettings !== 'undefined') ? appSettings : {};
+  const datePart = (fmt.dateFormat === 'MDY') ? `${mm}/${dd}` : `${dd}/${mm}`;
+
+  let hours = now.getHours();
+  const mins = String(now.getMinutes()).padStart(2, '0');
+  let timeStr;
+  if (fmt.timeFormat === '24h') {
+    timeStr = `${String(hours).padStart(2, '0')}:${mins}`;
+  } else {
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    timeStr = `${hours}:${mins} ${ampm}`;
+  }
 
   box.innerHTML = `
     <div class="clock-year">${year}</div>
-    <div class="clock-date">${day}/${month} ${weekday}</div>
-    <div class="clock-time">${hours}:${mins} ${ampm}</div>
+    <div class="clock-date">${datePart} ${weekday}</div>
+    <div class="clock-time">${timeStr}</div>
   `;
 }
 

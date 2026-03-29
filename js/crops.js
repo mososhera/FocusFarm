@@ -304,6 +304,9 @@ function openWaterModal(index, canEl) {
         saveCropData();
         updateCropSprite(index);
         if (timerEnabled) updateCropTimer(index);
+        if (timerEnabled && typeof onCropStarted === 'function') {
+          onCropStarted(crop.taskText);
+        }
         UI.hide();
         // Play water animation briefly before returning the can
         const dropInterval = startWaterDrops(canEl);
@@ -567,6 +570,10 @@ function startTimerTicker() {
     cropData.forEach((crop, index) => {
       if (crop && crop.timerEnabled && !crop.done && crop.watered !== false) {
         updateCropTimer(index);
+        if (!crop.thresholdAlerted && typeof checkCropThresholdAlert === 'function') {
+          checkCropThresholdAlert(crop);
+          if (crop.thresholdAlerted) saveCropData();
+        }
       }
     });
   }, 1000);

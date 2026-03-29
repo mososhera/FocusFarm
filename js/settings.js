@@ -1,0 +1,170 @@
+// ============================================================
+// settings.js — App Settings & Alert Notification System
+// ============================================================
+
+// ── App Settings ───────────────────────────────────────────
+const DEFAULT_APP_SETTINGS = {
+  dateFormat: 'DMY', // 'DMY' = DD/MM, 'MDY' = MM/DD
+  timeFormat: '12h', // '12h' | '24h'
+};
+
+let appSettings = Object.assign(
+  {}, DEFAULT_APP_SETTINGS,
+  JSON.parse(localStorage.getItem('appSettings') || '{}')
+);
+
+function saveAppSettings() {
+  localStorage.setItem('appSettings', JSON.stringify(appSettings));
+}
+
+
+// ── Alert Settings ─────────────────────────────────────────
+const DEFAULT_ALERT_SETTINGS = {
+  barn:    { enabled: true, onetime: true, daily: true, weekly: true, monthly: true },
+  chicken: { enabled: true, onStart: true },
+  crop:    { enabled: true, onWater: true, threshold: true, thresholdMin: 30 },
+};
+
+let alertSettings = JSON.parse(localStorage.getItem('alertSettings') || 'null');
+if (!alertSettings) {
+  alertSettings = JSON.parse(JSON.stringify(DEFAULT_ALERT_SETTINGS));
+} else {
+  ['barn', 'chicken', 'crop'].forEach(k => {
+    alertSettings[k] = Object.assign({}, DEFAULT_ALERT_SETTINGS[k], alertSettings[k]);
+  });
+}
+
+function saveAlertSettings() {
+  localStorage.setItem('alertSettings', JSON.stringify(alertSettings));
+}
+
+
+// ============================================================
+// ALERT NOTIFICATION STACK
+// ============================================================
+
+function ensureAlertStack() {
+  if (!document.getElementById('alert-stack')) {
+    const stack = document.createElement('div');
+    stack.id = 'alert-stack';
+    document.body.appendChild(stack);
+  }
+}
+
+function showAlert(taskName, message) {
+  ensureAlertStack();
+  const stack = document.getElementById('alert-stack');
+
+  const flag = document.createElement('div');
+  flag.className = 'alert-flag';
+  flag.innerHTML = `
+    <div class="alert-flag-bar"></div>
+    <div class="alert-flag-content">
+      <div class="alert-flag-task">${taskName}</div>
+      <div class="alert-flag-msg">${message}</div>
+    </div>
+    <button class="alert-flag-close" title="Dismiss">✕</button>
+  `;
+
+  flag.querySelector('.alert-flag-close').addEventListener('click', () => dismissAlert(flag));
+  stack.appendChild(flag);
+
+  flag._timer = setTimeout(() => dismissAlert(flag), 8000);
+}
+
+function dismissAlert(flag) {
+  clearTimeout(flag._timer);
+  flag.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+  flag.style.opacity    = '0';
+  flag.style.transform  = 'translateX(16px)';
+  setTimeout(() => flag.remove(), 300);
+}
+
+
+// ============================================================
+// BARN ALERTS
+// ============================================================
+
+function checkBarnAlerts() {
+  if (!alertSettings.barn.enabled) return;
+  const today = new Date().toDateString();
+  if (localStorage.getItem('barnAlertDate') === today) return;
+  localStorage.setItem('barnAlertDate', today);
+
+  setTimeout(() => {
+    if (typeof barnTasks === 'undefined') return;
+    let delay = 0;
+    barnTasks.forEach(task => {
+      if (task.done) return;
+      const rec = task.recurrence;
+      const shouldAlert =
+        (!rec && alertSettings.barn.onetime)             ||
+        (rec === 'daily'   && alertSettings.barn.daily)  ||
+        (rec === 'weekly'  && alertSettings.barn.weekly) ||
+        (rec === 'monthly' && alertSettings.barn.monthly);
+      if (shouldAlert) {
+        setTimeout(() => showAlert(task.text, 'is ready to work on today'), delay);
+        delay += 300;
+      }
+    });
+  }, 600);
+}
+
+
+// ============================================================
+// CHICKEN ALERTS
+// ============================================================
+
+function checkChickenAlerts() {
+  if (!alertSettings.chicken.enabled || !alertSettings.chicken.onStart) return;
+  const today = new Date().toDateString();
+  if (localStorage.getItem('chickenAlertDate') === today) return;
+  localStorage.setItem('chickenAlertDate', today);
+
+  setTimeout(() => {
+    const raw = JSON.parse(localStorage.getItem('chickens') || '[]');
+    let delay = 0;
+    raw.forEach(c => {
+      setTimeout(() => showAlert(c.taskText, 'chicken task is waiting for you'), delay);
+      delay += 300;
+    });
+  }, 1200);
+}
+
+
+// ============================================================
+// CROP ALERT HELPERS  (called from crops.js)
+// ============================================================
+
+function onCropStarted(taskText) {
+  if (!alertSettings.crop.enabled || !alertSettings.crop.onWater) return;
+  showAlert(taskText, 'has started growing — timer is running');
+}
+
+function checkCropThresholdAlert(crop) {
+  if (!alertSettings.crop.enabled || !alertSettings.crop.threshold) return;
+  if (crop.done || !crop.timerEnabled || !crop.startTime) return;
+  if (crop.thresholdAlerted) return;
+
+  const pausedMs  = crop.pausedMs || 0;
+  const pausedNow = (crop.paused && crop.pausedAt) ? Date.now() - crop.pausedAt : 0;
+  const elapsed   = Date.now() - crop.startTime - pausedMs - pausedNow;
+  const remaining = crop.totalMs - elapsed;
+  const threshMs  = (alertSettings.crop.thresholdMin || 30) * 60 * 1000;
+
+  if (remaining > 0 && remaining <= threshMs) {
+    crop.thresholdAlerted = true;
+    showAlert(crop.taskText, `has ${alertSettings.crop.thresholdMin} minutes left`);
+  }
+}
+
+
+// ============================================================
+// INIT
+// ============================================================
+
+window.addEventListener('load', () => {
+  ensureAlertStack();
+  checkBarnAlerts();
+  checkChickenAlerts();
+});

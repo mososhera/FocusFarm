@@ -1,14 +1,11 @@
 // ============================================================
-// history.js — Completed Task History Log
-// ============================================================
-//
-// Logs every completed task (crop harvest, chicken return, barn tick)
-// and keeps entries for up to 7 days. Triggered by clicking #info-box.
+// history.js — 3-Tab Settings / History / Alerts Notebook
+// Triggered by clicking #info-box.
 // ============================================================
 
 
 // ============================================================
-// SECTION 1: DATA
+// SECTION 1: HISTORY DATA
 // ============================================================
 
 let historyLog = JSON.parse(localStorage.getItem('historyLog') || '[]');
@@ -18,12 +15,9 @@ function saveHistory() {
 }
 
 // Called by crops.js, chicken.js, and barn.js on task completion.
-// type: 'crop' | 'chicken' | 'barn'
 function addHistoryEntry(type, text) {
   const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
   const cutoff     = Date.now() - SEVEN_DAYS;
-
-  // Prune old entries before adding
   historyLog = historyLog.filter(e => e.completedAt >= cutoff);
   historyLog.push({ id: Date.now(), type, text, completedAt: Date.now() });
   saveHistory();
@@ -31,7 +25,7 @@ function addHistoryEntry(type, text) {
 
 
 // ============================================================
-// SECTION 2: FORMATTING HELPERS
+// SECTION 2: HISTORY FORMATTING
 // ============================================================
 
 function formatEntryDate(timestamp) {
@@ -39,7 +33,6 @@ function formatEntryDate(timestamp) {
   const today     = new Date();
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
-
   if (d.toDateString() === today.toDateString())     return 'Today';
   if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
   return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
@@ -55,17 +48,16 @@ const TYPE_ICON = { crop: '🌾', chicken: '🐔', barn: '📚' };
 
 
 // ============================================================
-// SECTION 3: BUILD NOTEBOOK CONTENT
+// SECTION 3: TAB CONTENT BUILDERS
 // ============================================================
 
-function buildNotebookContent() {
+function buildHistoryContent() {
   const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
   const cutoff     = Date.now() - SEVEN_DAYS;
   const recent     = historyLog
     .filter(e => e.completedAt >= cutoff)
     .sort((a, b) => b.completedAt - a.completedAt);
 
-  // ── Left page: summary ───────────────────────────────────────
   const cropCount    = recent.filter(e => e.type === 'crop').length;
   const chickenCount = recent.filter(e => e.type === 'chicken').length;
   const barnCount    = recent.filter(e => e.type === 'barn').length;
@@ -81,20 +73,16 @@ function buildNotebookContent() {
     <div class="nb-total">Total &nbsp;<strong>${recent.length}</strong> tasks</div>
   `;
 
-  // ── Right page: entries grouped by date ────────────────────
   let rightHTML = '';
-
   if (recent.length === 0) {
     rightHTML = '<div class="nb-empty">Nothing completed yet.<br>Get to work! 🌱</div>';
   } else {
-    // Group by formatted date label
     const groups = {};
     recent.forEach(e => {
       const key = formatEntryDate(e.completedAt);
       if (!groups[key]) groups[key] = [];
       groups[key].push(e);
     });
-
     Object.entries(groups).forEach(([date, entries]) => {
       rightHTML += `<div class="nb-date-group">${date}</div>`;
       entries.forEach(e => {
@@ -111,25 +99,220 @@ function buildNotebookContent() {
   return { leftHTML, rightHTML };
 }
 
-
-// ============================================================
-// SECTION 4: OPEN / CLOSE
-// ============================================================
-
-function openHistoryModal() {
-  const overlay  = document.getElementById('history-overlay');
-  const leftPage = document.getElementById('history-left-page');
-  const rightPage= document.getElementById('history-right-page');
-
-  const { leftHTML, rightHTML } = buildNotebookContent();
-  leftPage.innerHTML  = leftHTML;
-  rightPage.innerHTML = rightHTML;
-
-  overlay.classList.remove('hidden');
+function buildSettingsHTML() {
+  const s = typeof appSettings !== 'undefined' ? appSettings : {};
+  const df = s.dateFormat || 'DMY';
+  const tf = s.timeFormat || '12h';
+  return `
+    <div class="nb-title">Settings</div>
+    <div class="nb-subtitle">Display preferences</div>
+    <div class="nb-divider"></div>
+    <div class="nb-settings-grid">
+      <div class="nb-settings-section">
+        <div class="nb-settings-heading">Date Format</div>
+        <label class="nb-radio-row">
+          <input type="radio" name="dateFormat" value="DMY" ${df === 'DMY' ? 'checked' : ''}>
+          <span>DD / MM &nbsp;<em>e.g. 25/03</em></span>
+        </label>
+        <label class="nb-radio-row">
+          <input type="radio" name="dateFormat" value="MDY" ${df === 'MDY' ? 'checked' : ''}>
+          <span>MM / DD &nbsp;<em>e.g. 03/25</em></span>
+        </label>
+      </div>
+      <div class="nb-settings-section">
+        <div class="nb-settings-heading">Time Format</div>
+        <label class="nb-radio-row">
+          <input type="radio" name="timeFormat" value="12h" ${tf === '12h' ? 'checked' : ''}>
+          <span>12-hour &nbsp;<em>2:34 PM</em></span>
+        </label>
+        <label class="nb-radio-row">
+          <input type="radio" name="timeFormat" value="24h" ${tf === '24h' ? 'checked' : ''}>
+          <span>24-hour &nbsp;<em>14:34</em></span>
+        </label>
+      </div>
+    </div>
+  `;
 }
 
-function closeHistoryModal() {
+function wireSettingsInputs() {
+  document.querySelectorAll('input[name="dateFormat"]').forEach(r => {
+    r.addEventListener('change', () => {
+      appSettings.dateFormat = r.value;
+      saveAppSettings();
+      if (typeof updateClock === 'function') updateClock();
+    });
+  });
+  document.querySelectorAll('input[name="timeFormat"]').forEach(r => {
+    r.addEventListener('change', () => {
+      appSettings.timeFormat = r.value;
+      saveAppSettings();
+      if (typeof updateClock === 'function') updateClock();
+    });
+  });
+}
+
+function buildAlertsHTML() {
+  const a = typeof alertSettings !== 'undefined' ? alertSettings : {
+    barn:    { enabled: true, onetime: true, daily: true, weekly: true, monthly: true },
+    chicken: { enabled: true, onStart: true },
+    crop:    { enabled: true, onWater: true, threshold: true, thresholdMin: 30 },
+  };
+
+  function toggleChk(category) {
+    return `<input type="checkbox" class="nb-toggle" data-category="${category}" ${a[category].enabled ? 'checked' : ''}>`;
+  }
+  function optChk(category, key, label) {
+    const dis = !a[category].enabled;
+    return `<label class="nb-check-row${dis ? ' nb-disabled' : ''}">
+      <input type="checkbox" class="nb-alert-chk" data-category="${category}" data-key="${key}"
+        ${a[category][key] ? 'checked' : ''} ${dis ? 'disabled' : ''}>
+      <span>${label}</span>
+    </label>`;
+  }
+
+  const threshDis = !a.crop.enabled || !a.crop.threshold;
+
+  return `
+    <div class="nb-title">Alerts</div>
+    <div class="nb-subtitle">Notification preferences</div>
+    <div class="nb-divider"></div>
+
+    <div class="nb-alert-section">
+      <div class="nb-alert-header">
+        ${toggleChk('barn')}
+        <span class="nb-alert-icon">📚</span>
+        <span class="nb-alert-label">Barn Tasks</span>
+      </div>
+      <div class="nb-alert-opts" id="barn-alert-opts">
+        ${optChk('barn', 'onetime', 'One-time tasks (daily reminder)')}
+        ${optChk('barn', 'daily',   'Daily recurring tasks')}
+        ${optChk('barn', 'weekly',  'Weekly tasks (on respawn)')}
+        ${optChk('barn', 'monthly', 'Monthly tasks (on respawn)')}
+      </div>
+    </div>
+
+    <div class="nb-divider"></div>
+
+    <div class="nb-alert-section">
+      <div class="nb-alert-header">
+        ${toggleChk('chicken')}
+        <span class="nb-alert-icon">🐔</span>
+        <span class="nb-alert-label">Chicken Tasks</span>
+      </div>
+      <div class="nb-alert-opts" id="chicken-alert-opts">
+        ${optChk('chicken', 'onStart', 'Remind on app start')}
+      </div>
+    </div>
+
+    <div class="nb-divider"></div>
+
+    <div class="nb-alert-section">
+      <div class="nb-alert-header">
+        ${toggleChk('crop')}
+        <span class="nb-alert-icon">🌾</span>
+        <span class="nb-alert-label">Crop Tasks</span>
+      </div>
+      <div class="nb-alert-opts" id="crop-alert-opts">
+        ${optChk('crop', 'onWater',   'Alert when task starts (watered)')}
+        ${optChk('crop', 'threshold', 'Alert when time is running low')}
+        <label class="nb-check-row nb-threshold-row${threshDis ? ' nb-disabled' : ''}">
+          <span>Threshold:</span>
+          <input type="number" id="nb-threshold-input" class="nb-threshold-input"
+            min="5" max="240" value="${a.crop.thresholdMin}"
+            ${threshDis ? 'disabled' : ''}>
+          <span>min</span>
+        </label>
+      </div>
+    </div>
+  `;
+}
+
+function wireAlertsInputs() {
+  // Main category toggles
+  document.querySelectorAll('.nb-toggle').forEach(chk => {
+    chk.addEventListener('change', () => {
+      const cat = chk.dataset.category;
+      alertSettings[cat].enabled = chk.checked;
+      saveAlertSettings();
+      const opts = document.getElementById(`${cat}-alert-opts`);
+      if (opts) {
+        opts.querySelectorAll('.nb-alert-chk').forEach(el => { el.disabled = !chk.checked; });
+        opts.querySelectorAll('.nb-check-row').forEach(row => row.classList.toggle('nb-disabled', !chk.checked));
+        if (cat === 'crop') _syncThresholdState();
+      }
+    });
+  });
+
+  // Individual option checkboxes
+  document.querySelectorAll('.nb-alert-chk').forEach(chk => {
+    chk.addEventListener('change', () => {
+      const cat = chk.dataset.category;
+      alertSettings[cat][chk.dataset.key] = chk.checked;
+      saveAlertSettings();
+      if (cat === 'crop' && chk.dataset.key === 'threshold') _syncThresholdState();
+    });
+  });
+
+  // Threshold minutes input
+  const ti = document.getElementById('nb-threshold-input');
+  if (ti) {
+    ti.addEventListener('change', () => {
+      const v = parseInt(ti.value);
+      if (!isNaN(v) && v >= 5 && v <= 240) {
+        alertSettings.crop.thresholdMin = v;
+        saveAlertSettings();
+      }
+    });
+  }
+}
+
+function _syncThresholdState() {
+  const row   = document.querySelector('.nb-threshold-row');
+  const input = document.getElementById('nb-threshold-input');
+  if (!row || !input) return;
+  const on = alertSettings.crop.enabled && alertSettings.crop.threshold;
+  row.classList.toggle('nb-disabled', !on);
+  input.disabled = !on;
+}
+
+
+// ============================================================
+// SECTION 4: NOTEBOOK OPEN / CLOSE / TABS
+// ============================================================
+
+let _activeNbTab = 'settings';
+
+function openNotebook(tab) {
+  _activeNbTab = tab || _activeNbTab;
+  document.getElementById('history-overlay').classList.remove('hidden');
+  _renderTab(_activeNbTab);
+  document.querySelectorAll('.nb-tab').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === _activeNbTab));
+}
+
+function closeNotebook() {
   document.getElementById('history-overlay').classList.add('hidden');
+}
+
+function _renderTab(tab) {
+  // Hide all sections
+  document.querySelectorAll('.nb-page-section').forEach(p => {
+    p.style.display = (p.dataset.tab === tab) ? '' : 'none';
+  });
+
+  if (tab === 'settings') {
+    const pg = document.getElementById('nb-settings-page');
+    pg.innerHTML = buildSettingsHTML();
+    wireSettingsInputs();
+  } else if (tab === 'history') {
+    const { leftHTML, rightHTML } = buildHistoryContent();
+    document.getElementById('history-left-page').innerHTML  = leftHTML;
+    document.getElementById('history-right-page').innerHTML = rightHTML;
+  } else if (tab === 'alerts') {
+    const pg = document.getElementById('nb-alerts-page');
+    pg.innerHTML = buildAlertsHTML();
+    wireAlertsInputs();
+  }
 }
 
 
@@ -138,7 +321,6 @@ function closeHistoryModal() {
 // ============================================================
 
 window.addEventListener('load', () => {
-  // Build the notebook overlay once
   const overlay = document.createElement('div');
   overlay.id        = 'history-overlay';
   overlay.className = 'hidden';
@@ -146,32 +328,57 @@ window.addEventListener('load', () => {
     <div id="history-notebook">
       <button id="history-close-btn" title="Close">✕</button>
 
-      <!-- Left page -->
-      <div class="notebook-page" id="history-left-page"></div>
-
-      <!-- Book spine: three vertical lines -->
-      <div class="notebook-spine">
-        <div class="spine-line" style="background:#cbbc87;"></div>
-        <div class="spine-line" style="background:#f1da8c; flex:2;"></div>
-        <div class="spine-line" style="background:#cbbc87;"></div>
+      <div id="nb-tab-bar">
+        <button class="nb-tab active" data-tab="settings">⚙ Settings</button>
+        <button class="nb-tab"        data-tab="history">📖 History</button>
+        <button class="nb-tab"        data-tab="alerts">🔔 Alerts</button>
       </div>
 
-      <!-- Right page -->
-      <div class="notebook-page" id="history-right-page"></div>
+      <div id="nb-body">
+
+        <!-- Settings -->
+        <div class="nb-page-section nb-page-full" data-tab="settings" id="nb-settings-page"></div>
+
+        <!-- History (existing left/spine/right layout) -->
+        <div class="nb-page-section nb-page-history" data-tab="history" style="display:none;">
+          <div class="notebook-page" id="history-left-page"></div>
+          <div class="notebook-spine">
+            <div class="spine-line" style="background:#cbbc87;"></div>
+            <div class="spine-line" style="background:#f1da8c; flex:2;"></div>
+            <div class="spine-line" style="background:#cbbc87;"></div>
+          </div>
+          <div class="notebook-page" id="history-right-page"></div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="nb-page-section nb-page-full" data-tab="alerts" id="nb-alerts-page" style="display:none;"></div>
+
+      </div>
     </div>
   `;
   document.body.appendChild(overlay);
 
-  // Close when clicking the dark backdrop
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) closeHistoryModal();
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeNotebook(); });
+  document.getElementById('history-close-btn').addEventListener('click', closeNotebook);
+  document.querySelectorAll('.nb-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      _activeNbTab = btn.dataset.tab;
+      _renderTab(_activeNbTab);
+      document.querySelectorAll('.nb-tab').forEach(b =>
+        b.classList.toggle('active', b.dataset.tab === _activeNbTab));
+    });
   });
-  document.getElementById('history-close-btn').addEventListener('click', closeHistoryModal);
 
-  // Wire up the info-box button
+  // Render initial settings tab
+  _renderTab('settings');
+
+  // Backward-compat alias
+  window.openHistoryModal = () => openNotebook('history');
+
+  // Wire up the info-box button — opens to settings tab by default
   const infoBox = document.getElementById('info-box');
   if (infoBox) {
     infoBox.style.cursor = 'pointer';
-    infoBox.addEventListener('click', openHistoryModal);
+    infoBox.addEventListener('click', () => openNotebook('settings'));
   }
 });
