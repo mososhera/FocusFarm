@@ -431,6 +431,7 @@ function formatRemaining(ms) {
 
 // Calculate which stage a crop should be at, given elapsed time
 function calculateStage(crop) {
+  if (crop.done) return PLANTS[crop.type].stages.length - 1; // force final stage
   if (crop.watered === false || !crop.startTime) return 0; // seed until watered
   const plant       = PLANTS[crop.type];
   const elapsed     = getElapsed(crop);
@@ -672,9 +673,11 @@ function openCropInfoModal(index) {
       if (showHideTimerBtn) {
         document.getElementById('crop-hide-timer-btn').addEventListener('click', () => {
           cropData[index].timerHidden      = true;
-          cropData[index].thresholdAlerted = true; // suppress the 30-min alert
+          cropData[index].thresholdAlerted = true;
+          cropData[index].done             = true; // jump to final stage
           saveCropData();
-          updateCropTimer(index); // removes the box from the patch
+          updateCropSprite(index);  // advances sprite to final, adds crop-complete class
+          updateCropTimer(index);   // removes the timer box
           clearInterval(tickerId);
           UI.hide();
         });
