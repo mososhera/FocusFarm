@@ -87,7 +87,7 @@ function showAlert(taskName, message) {
   el.querySelector('.alert-flag-close').addEventListener('click', () => dismissAlert(el));
   stack.appendChild(el);
 
-  el._timer = setTimeout(() => dismissAlert(el), 8000);
+  el._timer = setTimeout(() => dismissAlert(el), 60000);
 }
 
 function dismissAlert(flag) {
