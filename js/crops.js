@@ -503,7 +503,9 @@ function updateCropTimer(index) {
   // Timer was hidden by user — remove the box if it exists and bail
   if (crop.timerHidden) {
     const existing = patch.querySelector('.crop-timer');
+    const addBtn   = patch.querySelector('.crop-timer-add');
     if (existing) existing.remove();
+    if (addBtn)   addBtn.remove();
     return;
   }
 
@@ -521,6 +523,30 @@ function updateCropTimer(index) {
         else pauseCrop(index);
       });
     }
+  }
+
+  // + button above the timer
+  let addBtn = patch.querySelector('.crop-timer-add');
+  if (!addBtn) {
+    addBtn = document.createElement('button');
+    addBtn.className = 'crop-timer-add';
+    addBtn.textContent = '+';
+    addBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const mins = (typeof appSettings !== 'undefined' && appSettings.addTimeMin) || 10;
+      cropData[index].totalMs += mins * 60 * 1000;
+      // If the crop had already hit final stage, reopen it
+      if (cropData[index].done) {
+        cropData[index].done = false;
+        cropData[index].timerHidden = false;
+        cropData[index].thresholdAlerted = false;
+        patch.classList.remove('crop-complete');
+      }
+      saveCropData();
+      updateCropTimer(index);
+      updateCropSprite(index);
+    });
+    patch.appendChild(addBtn);
   }
 
   const elapsed   = getElapsed(crop);
@@ -756,9 +782,11 @@ function clearCrop(index, animate = true) {
     const sprite = patch.querySelector('.crop-sprite');
     const label  = patch.querySelector('.crop-label');
     const timer  = patch.querySelector('.crop-timer');
-    if (sprite) sprite.remove();
-    if (label)  label.remove();
-    if (timer)  timer.remove();
+    const addBtn = patch.querySelector('.crop-timer-add');
+    if (sprite)  sprite.remove();
+    if (label)   label.remove();
+    if (timer)   timer.remove();
+    if (addBtn)  addBtn.remove();
   }
 }
 

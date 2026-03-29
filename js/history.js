@@ -99,10 +99,14 @@ function buildHistoryContent() {
   return { leftHTML, rightHTML };
 }
 
+const ADD_TIME_PRESETS = [5, 10, 15, 30];
+
 function buildSettingsHTML() {
-  const s = typeof appSettings !== 'undefined' ? appSettings : {};
-  const df = s.dateFormat || 'DMY';
-  const tf = s.timeFormat || '12h';
+  const s   = typeof appSettings !== 'undefined' ? appSettings : {};
+  const df  = s.dateFormat || 'DMY';
+  const tf  = s.timeFormat || '12h';
+  const atm = s.addTimeMin != null ? s.addTimeMin : 10;
+  const isCustom = !ADD_TIME_PRESETS.includes(atm);
   return `
     <div class="nb-title">Settings</div>
     <div class="nb-subtitle">Display preferences</div>
@@ -131,6 +135,20 @@ function buildSettingsHTML() {
         </label>
       </div>
     </div>
+    <div class="nb-divider"></div>
+    <div class="nb-settings-section">
+      <div class="nb-settings-heading">Add Time Amount</div>
+      <div class="nb-addtime-row">
+        ${ADD_TIME_PRESETS.map(m => `
+          <button class="nb-addtime-btn${atm === m && !isCustom ? ' selected' : ''}" data-mins="${m}">${m} min</button>
+        `).join('')}
+        <button class="nb-addtime-btn${isCustom ? ' selected' : ''}" id="nb-addtime-custom-btn">Custom</button>
+      </div>
+      <div id="nb-addtime-custom-wrap" style="display:${isCustom ? 'flex' : 'none'};">
+        <input type="number" id="nb-addtime-input" class="nb-addtime-input"
+          min="1" max="120" value="${atm}"> <span class="nb-addtime-unit">min</span>
+      </div>
+    </div>
   `;
 }
 
@@ -149,6 +167,39 @@ function wireSettingsInputs() {
       if (typeof updateClock === 'function') updateClock();
     });
   });
+
+  // Add time presets
+  document.querySelectorAll('.nb-addtime-btn[data-mins]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nb-addtime-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('nb-addtime-custom-wrap').style.display = 'none';
+      appSettings.addTimeMin = parseInt(btn.dataset.mins);
+      saveAppSettings();
+    });
+  });
+
+  // Custom button
+  const customBtn  = document.getElementById('nb-addtime-custom-btn');
+  const customWrap = document.getElementById('nb-addtime-custom-wrap');
+  const customInput = document.getElementById('nb-addtime-input');
+  if (customBtn) {
+    customBtn.addEventListener('click', () => {
+      document.querySelectorAll('.nb-addtime-btn').forEach(b => b.classList.remove('selected'));
+      customBtn.classList.add('selected');
+      customWrap.style.display = 'flex';
+      customInput.focus();
+    });
+  }
+  if (customInput) {
+    customInput.addEventListener('input', () => {
+      const v = parseInt(customInput.value);
+      if (!isNaN(v) && v >= 1 && v <= 120) {
+        appSettings.addTimeMin = v;
+        saveAppSettings();
+      }
+    });
+  }
 }
 
 function buildAlertsHTML() {

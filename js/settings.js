@@ -6,6 +6,7 @@
 const DEFAULT_APP_SETTINGS = {
   dateFormat: 'DMY', // 'DMY' = DD/MM, 'MDY' = MM/DD
   timeFormat: '12h', // '12h' | '24h'
+  addTimeMin: 10,    // minutes added per + click on a crop timer
 };
 
 let appSettings = Object.assign(
