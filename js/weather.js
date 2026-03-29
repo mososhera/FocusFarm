@@ -103,6 +103,39 @@ function drawStormy(ctx) {
   ], '#f5c842');
 }
 
+function drawMoon(ctx) {
+  ctx.clearRect(0, 0, 16, 16);
+  ctx.imageSmoothingEnabled = false;
+  // Full circle
+  ctx.fillStyle = '#e8e4c0';
+  ctx.beginPath();
+  ctx.arc(7, 8, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+  // Punch out inner circle offset up-right to carve the crescent
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath();
+  ctx.arc(9.5, 6.5, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function drawMoonCloudy(ctx) {
+  ctx.clearRect(0, 0, 16, 16);
+  ctx.imageSmoothingEnabled = false;
+  // Small crescent in upper-right corner
+  ctx.fillStyle = '#e8e4c0';
+  ctx.beginPath();
+  ctx.arc(10, 4, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath();
+  ctx.arc(11.5, 3, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  // Night cloud (slightly darker than day cloud)
+  drawCloudShape(ctx, '#5e6470', 5);
+}
+
 function drawWindy(ctx) {
   ctx.clearRect(0, 0, 16, 16);
   pxFill(ctx, [
@@ -116,8 +149,12 @@ function drawWindy(ctx) {
 
 // ── WMO weather code → icon + label ──────────────────────────
 
-function getWeatherInfo(code, windspeed) {
-  if (windspeed >= 50)                              return { label: 'Windy',    draw: drawWindy };
+function getWeatherInfo(code, windspeed, isNight = false) {
+  if (windspeed >= 50)  return { label: 'Windy',       draw: drawWindy };
+  if (isNight) {
+    if (code === 0)     return { label: 'Clear night',  draw: drawMoon };
+    if (code <= 2)      return { label: 'Cloudy night', draw: drawMoonCloudy };
+  }
   if (code === 0)                                   return { label: 'Sunny',    draw: drawSunny };
   if (code <= 2)                                    return { label: 'Cloudy',   draw: drawPartlyCloudy };
   if (code === 3)                                   return { label: 'Overcast', draw: drawOvercast };
@@ -125,6 +162,18 @@ function getWeatherInfo(code, windspeed) {
   if (code <= 67 || (code >= 80 && code <= 82))     return { label: 'Rainy',   draw: drawRainy };
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: 'Snowy', draw: drawSnowy };
   return { label: 'Stormy', draw: drawStormy };
+}
+
+// ── Sunrise / sunset state ────────────────────────────────────
+
+let _sunriseMs = null;
+let _sunsetMs  = null;
+let _lastTemp  = null, _lastCode = null, _lastWind = null;
+
+function isNightTime() {
+  if (_sunriseMs === null || _sunsetMs === null) return false;
+  const now = Date.now();
+  return now < _sunriseMs || now > _sunsetMs;
 }
 
 // ── DOM ───────────────────────────────────────────────────────
@@ -147,7 +196,8 @@ function buildWeatherBoxes() {
 }
 
 function updateWeatherUI(temp, code, windspeed) {
-  const info   = getWeatherInfo(code, windspeed);
+  _lastTemp = temp; _lastCode = code; _lastWind = windspeed;
+  const info   = getWeatherInfo(code, windspeed, isNightTime());
   const canvas = document.getElementById('weather-canvas');
   const tempEl = document.querySelector('.weather-temp');
   if (!canvas || !tempEl) return;
@@ -161,10 +211,14 @@ function updateWeatherUI(temp, code, windspeed) {
 
 async function fetchWeather(lat, lon) {
   try {
-    const url  = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+    const url  = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=sunrise,sunset&timezone=auto&forecast_days=1`;
     const res  = await fetch(url);
     const data = await res.json();
     const w    = data.current_weather;
+    if (data.daily) {
+      _sunriseMs = new Date(data.daily.sunrise[0]).getTime();
+      _sunsetMs  = new Date(data.daily.sunset[0]).getTime();
+    }
     updateWeatherUI(w.temperature, w.weathercode, w.windspeed);
 
   } catch (_) {
@@ -185,6 +239,10 @@ function initWeather() {
 
   update();
   setInterval(update, WEATHER_REFRESH_MS);
+  // Refresh icon every minute so it switches at sunrise/sunset without waiting for full weather refresh
+  setInterval(() => {
+    if (_lastCode !== null) updateWeatherUI(_lastTemp, _lastCode, _lastWind);
+  }, 60 * 1000);
 }
 
 window.addEventListener('load', initWeather);
