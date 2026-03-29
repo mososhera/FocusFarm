@@ -51,14 +51,22 @@ function ensureAlertStack() {
   }
 }
 
+const FLAG_FRAMES = [
+  'assets/images/alert/flag-01.png',
+  'assets/images/alert/flag-02.png',
+  'assets/images/alert/flag-03.png',
+  'assets/images/alert/flag-04.png',
+  'assets/images/alert/flag-05.png',
+];
+
 function showAlert(taskName, message) {
   ensureAlertStack();
   const stack = document.getElementById('alert-stack');
 
-  const flag = document.createElement('div');
-  flag.className = 'alert-flag';
-  flag.innerHTML = `
-    <div class="alert-flag-bar"></div>
+  const el = document.createElement('div');
+  el.className = 'alert-flag';
+  el.innerHTML = `
+    <img class="alert-flag-icon" src="${FLAG_FRAMES[0]}" alt="" draggable="false">
     <div class="alert-flag-content">
       <div class="alert-flag-task">${taskName}</div>
       <div class="alert-flag-msg">${message}</div>
@@ -66,14 +74,25 @@ function showAlert(taskName, message) {
     <button class="alert-flag-close" title="Dismiss">✕</button>
   `;
 
-  flag.querySelector('.alert-flag-close').addEventListener('click', () => dismissAlert(flag));
-  stack.appendChild(flag);
+  // Animate flag at 3fps
+  const img = el.querySelector('.alert-flag-icon');
+  let frameIdx = 0;
+  const animTimer = setInterval(() => {
+    frameIdx = (frameIdx + 1) % FLAG_FRAMES.length;
+    if (img.isConnected) img.src = FLAG_FRAMES[frameIdx];
+    else clearInterval(animTimer);
+  }, 333);
+  el._animTimer = animTimer;
 
-  flag._timer = setTimeout(() => dismissAlert(flag), 8000);
+  el.querySelector('.alert-flag-close').addEventListener('click', () => dismissAlert(el));
+  stack.appendChild(el);
+
+  el._timer = setTimeout(() => dismissAlert(el), 8000);
 }
 
 function dismissAlert(flag) {
   clearTimeout(flag._timer);
+  clearInterval(flag._animTimer);
   flag.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
   flag.style.opacity    = '0';
   flag.style.transform  = 'translateX(16px)';

@@ -2088,10 +2088,15 @@ body.placement-active * {
   to   { opacity: 1; transform: translateX(0); }
 }
 
-.alert-flag-bar {
-  width: 5px;
-  background: #cc1818;
+.alert-flag-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
   flex-shrink: 0;
+  align-self: center;
+  padding: 4px 2px 4px 6px;
 }
 
 .alert-flag-content {
