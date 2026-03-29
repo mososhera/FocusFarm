@@ -52,11 +52,11 @@ function showStep1() {
   ov.innerHTML = `
     <div id="ob-welcome">
       <div class="ob-welcome-emoji">🌾</div>
-      <h2 class="ob-welcome-title">Welcome, Farmer!</h2>
+      <h2 class="ob-welcome-title">Welcome farmer!</h2>
       <p class="ob-welcome-text">
         We're going to walk you through<br>the map of this farm.
       </p>
-      <button class="ob-btn-primary" id="ob-step1-next">Let's go &nbsp;→</button>
+      <button class="ob-btn-primary" id="ob-step1-next">Let's go <span class="ob-btn-arrow">→</span></button>
       <button class="ob-btn-exit" id="ob-step1-exit">OK, skip tour</button>
     </div>
   `;

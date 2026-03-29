@@ -2185,6 +2185,17 @@ body.placement-active * {
   border: 2px solid #6ab050;
   padding: 12px 24px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ob-btn-arrow {
+  font-size: 10px;
+  line-height: 1;
 }
 
 .ob-btn-primary:hover {
