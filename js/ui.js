@@ -66,6 +66,16 @@ const UI = (() => {
     if (e.target === overlay && !window.obActive) hide();
   });
 
+  // ESC key: exit onboarding if active, otherwise close any open modal
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (window.obActive) {
+      if (typeof exitOnboarding === 'function') exitOnboarding();
+    } else if (!overlay.classList.contains('hidden')) {
+      hide();
+    }
+  });
+
   // --- Return the public API ---
   // Only these two functions are accessible from outside this module.
   return { show, hide };
