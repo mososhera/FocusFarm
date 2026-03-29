@@ -754,10 +754,11 @@ img, .pixel-art {
 }
 
 .info-note-heading {
-  font-family: sans-serif;
+  font-family: sans-serif !important;
   font-size: 15px;
   color: #f5e6d0;
   font-weight: bold;
+  text-transform: capitalize;
   margin-top: 10px;
   margin-bottom: 4px;
 }
