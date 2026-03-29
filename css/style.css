@@ -688,6 +688,65 @@ img, .pixel-art {
   background: #6a4520;
 }
 
+/* ── Crop info modal ──────────────────────────────────────── */
+.info-task-name {
+  font-family: sans-serif;
+  color: #f5e6d0;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.info-status {
+  font-family: sans-serif;
+  color: #c8a87a;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+#info-checklist {
+  margin-bottom: 10px;
+}
+
+.info-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+.info-check {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.info-check-text {
+  font-family: sans-serif;
+  font-size: 14px;
+  color: #f5e6d0;
+  line-height: 1.5;
+}
+
+.info-check-text.done {
+  text-decoration: line-through;
+  color: #7a6050;
+}
+
+.info-note {
+  font-family: sans-serif;
+  font-size: 13px;
+  color: #a08060;
+  line-height: 1.6;
+  margin-top: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-left: 2px solid #5a3820;
+}
+
 .btn-cancel {
   background: #5a2020;
   color: #f0b0b0;

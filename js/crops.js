@@ -602,30 +602,52 @@ function handlePatchClick(index, patchEl) {
 
 // --- Info modal for an already-planted crop ---
 function openCropInfoModal(index) {
-  const crop    = cropData[index];
-  const plant   = PLANTS[crop.type];
-  const stage   = calculateStage(crop);
-  const isDone  = stage >= plant.stages.length - 1;
+  const crop      = cropData[index];
+  const plant     = PLANTS[crop.type];
+  const stage     = calculateStage(crop);
+  const isDone    = stage >= plant.stages.length - 1;
+  const isWatered = crop.watered !== false;
 
-  const elapsed    = crop.startTime ? getElapsed(crop) : 0;
-  const remaining  = Math.max(0, crop.totalMs - elapsed);
-  const remMinutes = Math.ceil(remaining / 60000);
-  const isWatered  = crop.watered !== false;
+  // ── Status line ──────────────────────────────────────────
+  let statusHtml;
+  if (isDone) {
+    statusHtml = `<p class="info-status">✅ Complete! Great work.</p>`;
+  } else if (!isWatered) {
+    statusHtml = `<p class="info-status">💧 Not started — drag the watering can here to begin.</p>`;
+  } else if (crop.timerEnabled) {
+    const rem = Math.max(0, crop.totalMs - getElapsed(crop));
+    statusHtml = `<p class="info-status" id="info-timer">⏱ ${formatRemaining(rem)}</p>`;
+  } else {
+    statusHtml = `<p class="info-status">▶ In progress</p>`;
+  }
+
+  // ── Checklist ────────────────────────────────────────────
+  const checklist = crop.checklist || [];
+  const checklistHtml = checklist.length ? `
+    <div id="info-checklist">
+      ${checklist.map((item, i) => `
+        <label class="info-check-row">
+          <input type="checkbox" class="info-check" data-ci="${i}" ${item.done ? 'checked' : ''}>
+          <span class="info-check-text${item.done ? ' done' : ''}">${item.text}</span>
+        </label>
+      `).join('')}
+    </div>
+  ` : '';
+
+  // ── Note ─────────────────────────────────────────────────
+  const noteHtml = (crop.note && crop.note.trim()) ? `
+    <p class="info-note">${crop.note.trim().replace(/\n/g, '<br>')}</p>
+  ` : '';
+
+  let tickerId = null;
 
   UI.show({
     title: `🌱 ${plant.label}`,
     body: `
-      <p style="font-family:sans-serif; color:#f5e6d0; font-size:14px; line-height:1.6; margin-bottom:12px;">
-        Task: <strong>${crop.taskText}</strong>
-      </p>
-      <p style="font-family:sans-serif; color:#c8a87a; font-size:14px; line-height:1.6;">
-        Stage: ${stage} / ${plant.stages.length - 1}<br>
-        ${isDone
-          ? '✅ Complete! Great work.'
-          : isWatered
-            ? `⏳ ~${remMinutes} min remaining`
-            : '💧 Not started — drag the watering can here to begin'}
-      </p>
+      <p class="info-task-name"><strong>${crop.taskText}</strong></p>
+      ${statusHtml}
+      ${checklistHtml}
+      ${noteHtml}
       <div class="modal-actions">
         ${isDone
           ? '<button class="btn-confirm" id="crop-done-btn">Harvest</button>'
@@ -634,11 +656,36 @@ function openCropInfoModal(index) {
       </div>
     `,
     onOpen() {
+      // Live countdown
+      if (crop.timerEnabled && !isDone && isWatered) {
+        tickerId = setInterval(() => {
+          const el = document.getElementById('info-timer');
+          if (!el) { clearInterval(tickerId); return; }
+          const rem = Math.max(0, cropData[index].totalMs - getElapsed(cropData[index]));
+          el.textContent = `⏱ ${formatRemaining(rem)}`;
+        }, 1000);
+      }
+
+      // Checklist toggle with strikethrough
+      document.querySelectorAll('.info-check').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const ci = parseInt(chk.dataset.ci);
+          cropData[index].checklist[ci].done = chk.checked;
+          saveCropData();
+          const span = chk.nextElementSibling;
+          span.classList.toggle('done', chk.checked);
+        });
+      });
+
       document.getElementById('crop-done-btn').addEventListener('click', () => {
+        clearInterval(tickerId);
         clearCrop(index, isDone);
         UI.hide();
       });
-      document.getElementById('crop-close-btn').addEventListener('click', UI.hide);
+      document.getElementById('crop-close-btn').addEventListener('click', () => {
+        clearInterval(tickerId);
+        UI.hide();
+      });
     }
   });
 }
