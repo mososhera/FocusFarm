@@ -2566,6 +2566,18 @@ body.placement-active * {
   border-top:    none;
 }
 
+/* Arrow pointing left (bubble is to the right of the highlighted element) */
+.ob-bubble-arrow-left {
+  right: auto;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-top:    10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-right:  14px solid #f5c842;
+  border-left:   none;
+}
+
 /* Arrow pointing down (bubble is above the highlighted element) */
 .ob-bubble-arrow-down {
   right: auto;

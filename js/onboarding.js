@@ -1032,21 +1032,46 @@ function showStep7e() {
   clampPan();
   applyPan();
 
-  const r  = _obPenScreenRect();
-  const bw = 280;
-  const bx = Math.max(8, Math.min(r.x + r.w + 16, window.innerWidth - bw - 8));
-  const by = Math.max(8, r.y + r.h / 2 - 90);
-  const bubble = makeBubble(bx, by, bw, `
-    Once you send a chicken back to the barn, it will
-    <strong>lay an egg</strong> — that's your reward!<br><br>
-    Click the egg to <strong>sell it</strong> and generate more income.
-  `, 'left', 'ob-step7e-done', '✓');
-  document.body.appendChild(bubble);
+  // Wait for pan to settle then query the egg's actual screen position
+  setTimeout(() => {
+    const bw  = 280;
+    const bodyHtml = `
+      Once you send a chicken back to the barn, it will
+      <strong>lay an egg</strong> — that's your reward!<br><br>
+      Click the egg to <strong>sell it</strong> and generate more income.
+    `;
 
-  document.getElementById('ob-step7e-done').addEventListener('click', () => {
-    clearOnboarding();
-    _obFinish();
-  });
+    const eggEl = document.querySelector('#pen-interior img[src*="egg"]');
+    let bx, by, arrowDir;
+
+    if (eggEl) {
+      const er = eggEl.getBoundingClientRect();
+      // Prefer placing the bubble to the right of the egg; fall back to below
+      if (er.right + 20 + bw < window.innerWidth - 8) {
+        bx = er.right + 20;
+        by = Math.max(8, er.top + er.height / 2 - 90);
+        arrowDir = 'left';
+      } else {
+        bx = Math.max(8, er.left + er.width / 2 - bw / 2);
+        by = er.bottom + 16;
+        arrowDir = 'up';
+      }
+    } else {
+      // Fallback: right of pen
+      const r = _obPenScreenRect();
+      bx = Math.max(8, Math.min(r.x + r.w + 16, window.innerWidth - bw - 8));
+      by = Math.max(8, r.y + r.h / 2 - 90);
+      arrowDir = 'left';
+    }
+
+    const bubble = makeBubble(bx, by, bw, bodyHtml, arrowDir, 'ob-step7e-done', '✓');
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step7e-done').addEventListener('click', () => {
+      clearOnboarding();
+      _obFinish();
+    });
+  }, 300);
 }
 
 
@@ -1149,8 +1174,9 @@ function makeCircularGlowRing(cx, cy, radius, zIndex) {
 function makeBubble(x, y, width, bodyHtml, arrowDir, btnId, btnLabel = '›') {
   const arrowClass = arrowDir === 'up'   ? 'ob-bubble-arrow ob-bubble-arrow-up'
                    : arrowDir === 'down' ? 'ob-bubble-arrow ob-bubble-arrow-down'
+                   : arrowDir === 'left' ? 'ob-bubble-arrow ob-bubble-arrow-left'
                    : arrowDir === 'none' ? ''
-                   : 'ob-bubble-arrow';
+                   : 'ob-bubble-arrow'; // default = right-pointing (bubble is left of target)
   const arrowHtml  = arrowClass ? `<div class="${arrowClass}"></div>` : '';
   const nextHtml   = btnId
     ? `<button class="ob-btn-next" id="${btnId}">${btnLabel}</button>`
