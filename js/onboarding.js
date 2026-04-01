@@ -420,16 +420,11 @@ function _showStep4eSpotlight() {
   const r  = yesBtn.getBoundingClientRect();
   document.body.appendChild(makeGlowRing(r, 210));
 
-  const bw       = 280;
-  const bx       = Math.max(8, r.left + r.width / 2 - bw / 2);
-  const spaceAbove = r.top;
-  const bubble   = spaceAbove >= 150
-    ? makeBubble(bx, r.top - 150, bw, `
-        Water your crop to <strong>start the timer</strong> and begin growing.
-      `, 'down', 'ob-step4e-next')
-    : makeBubble(bx, r.bottom + 16, bw, `
-        Water your crop to <strong>start the timer</strong> and begin growing.
-      `, 'up', 'ob-step4e-next');
+  const bw     = 280;
+  const bx     = Math.max(8, r.left + r.width / 2 - bw / 2);
+  const bubble = makeBubble(bx, r.bottom + 16, bw, `
+    Water your crop to <strong>start the timer</strong> and begin growing.
+  `, 'up', 'ob-step4e-next');
   document.body.appendChild(bubble);
 
   document.getElementById('ob-step4e-next').addEventListener('click', () => {
