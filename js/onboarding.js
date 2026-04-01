@@ -404,55 +404,41 @@ function _obAnimateCanToPatch() {
     can.style.transition = '';
     if (!cropData[OB_PATCH_INDEX]) { _showStep4eFallback(); return; }
     openWaterModal(OB_PATCH_INDEX, can);
-    setTimeout(_showStep4eSideBySide, 120);
+    setTimeout(_showStep4eSpotlight, 120);
   }, 1100);
 }
 
 
 // ============================================================
-// STEP 4e — Water modal: instruction shown BESIDE the modal
-// No blocking overlay — the "Yes, let's grow!" button is clickable.
+// STEP 4e — Spotlight "Yes, let's grow!" button with › to trigger it
 // ============================================================
 
-function _showStep4eSideBySide() {
-  const modalBox = document.getElementById('modal-box');
-  if (!modalBox) { _showStep4eFallback(); return; }
+function _showStep4eSpotlight() {
+  const yesBtn = document.getElementById('water-yes-btn');
+  if (!yesBtn) { _showStep4eFallback(); return; }
 
-  const mr         = modalBox.getBoundingClientRect();
-  const bw         = 280;
-  const spaceRight = window.innerWidth - mr.right;
-  const spaceLeft  = mr.left;
+  const r  = yesBtn.getBoundingClientRect();
+  document.body.appendChild(makeGlowRing(r, 210));
 
-  let bx, arrowDir;
-  if (spaceRight >= bw + 24) {
-    bx = mr.right + 20;
-    arrowDir = 'none';
-  } else if (spaceLeft >= bw + 24) {
-    bx = mr.left - bw - 20;
-    arrowDir = 'right';
-  } else {
-    // Modal takes most of the screen — show below
-    bx = Math.max(8, mr.left);
-    arrowDir = 'none';
-  }
-  const by = Math.max(8, mr.top + mr.height / 2 - 80);
-
-  // No dark overlay and no ›› button — user clicks "Yes, let's grow!" directly
-  const bubble = makeBubble(bx, by, bw, `
-    Water your crop to <strong>start the timer</strong> and begin growing.<br><br>
-    Hit <strong>Yes, let's grow!</strong> to kick things off!
-  `, arrowDir, null);
+  const bw       = 280;
+  const bx       = Math.max(8, r.left + r.width / 2 - bw / 2);
+  const spaceAbove = r.top;
+  const bubble   = spaceAbove >= 150
+    ? makeBubble(bx, r.top - 150, bw, `
+        Water your crop to <strong>start the timer</strong> and begin growing.
+      `, 'down', 'ob-step4e-next')
+    : makeBubble(bx, r.bottom + 16, bw, `
+        Water your crop to <strong>start the timer</strong> and begin growing.
+      `, 'up', 'ob-step4e-next');
   document.body.appendChild(bubble);
 
-  // Hook the modal's Yes button to continue onboarding after the watering animation
-  const yesBtn = document.getElementById('water-yes-btn');
-  if (yesBtn) {
-    yesBtn.addEventListener('click', () => {
-      clearOnboarding();
-      // Watering animation is ~800 ms; add a small buffer before the next step
-      setTimeout(showStep4f, 1400);
-    });
-  }
+  document.getElementById('ob-step4e-next').addEventListener('click', () => {
+    clearOnboarding();
+    // Programmatically water the crop, then wait for the animation to finish
+    const btn = document.getElementById('water-yes-btn');
+    if (btn) btn.click();
+    setTimeout(showStep4f, 1400);
+  });
 }
 
 function _showStep4eFallback() {
@@ -575,8 +561,9 @@ function showStep4g() {
 
       document.getElementById('ob-step4g-next').addEventListener('click', () => {
         clearOnboarding();
+        _obPlayHarvestAnimation();
         _obCleanupDemoCrop();
-        showStep5();
+        setTimeout(showStep5, 1200);
       });
     }, 450);
   } else {
@@ -595,9 +582,23 @@ function _showStep4gFallback() {
 
   document.getElementById('ob-step4g-next').addEventListener('click', () => {
     clearOnboarding();
+    _obPlayHarvestAnimation();
     _obCleanupDemoCrop();
-    showStep5();
+    setTimeout(showStep5, 1200);
   });
+}
+
+// Play the harvest float + earn float animations at the demo patch position.
+function _obPlayHarvestAnimation() {
+  // Patch 0 centre in farm-map space
+  const mapX = OB_FIELD_MAP_X + 22;
+  const mapY = OB_FIELD_MAP_Y;
+  if (typeof showHarvestAnimation === 'function') {
+    showHarvestAnimation(mapX, mapY, HARVEST_IMAGES.turnip);
+  }
+  if (typeof showEarnAnimation === 'function') {
+    showEarnAnimation(mapX + 34, mapY, PLANTS.turnip.sellPrice);
+  }
 }
 
 
