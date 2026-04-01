@@ -651,34 +651,31 @@ function openCropInfoModal(index) {
 
   const showHideTimerBtn = crop.timerEnabled && !crop.timerHidden && !isDone && isWatered;
 
-  // ── Checklist ────────────────────────────────────────────
-  const checklist = crop.checklist || [];
-  const checklistHtml = checklist.length ? `
-    <div id="info-checklist">
-      ${checklist.map((item, i) => `
-        <label class="info-check-row">
-          <input type="checkbox" class="info-check" data-ci="${i}" ${item.done ? 'checked' : ''}>
-          <span class="info-check-text${item.done ? ' done' : ''}">${item.text}</span>
-        </label>
-      `).join('')}
-    </div>
-  ` : '';
-
-  // ── Note ─────────────────────────────────────────────────
-  const noteHtml = (crop.note && crop.note.trim()) ? `
-    <p class="info-note-heading">Note</p>
-    <p class="info-note">${crop.note.trim().replace(/\n/g, '<br>')}</p>
-  ` : '';
-
   let tickerId = null;
 
   UI.show({
     title: `🌱 ${plant.label}`,
     body: `
-      <p class="info-task-name"><strong>${crop.taskText}</strong></p>
+      <input type="text" id="info-task-name-input" class="modal-input" maxlength="60"
+             placeholder="Task name...">
+
       ${statusHtml}
-      ${checklistHtml}
-      ${noteHtml}
+
+      <div class="notes-section">
+        <div class="tab-switcher">
+          <button class="tab-btn active" data-tab="notes">Notes</button>
+          <button class="tab-btn" data-tab="checklist">Checklist</button>
+        </div>
+        <div id="tab-notes" class="tab-panel">
+          <textarea id="info-note-input" class="modal-input modal-textarea"
+            placeholder="Any context, links, or thoughts about this task..."></textarea>
+        </div>
+        <div id="tab-checklist" class="tab-panel" style="display:none;">
+          <div id="info-checklist-items"></div>
+          <button class="checklist-add-btn" id="info-checklist-add-btn">+ Add item</button>
+        </div>
+      </div>
+
       <div class="modal-actions">
         ${isDone
           ? '<button class="btn-confirm" id="crop-done-btn">Harvest</button>'
@@ -690,7 +687,97 @@ function openCropInfoModal(index) {
       ` : ''}
     `,
     onOpen() {
-      // ── ? help tooltip ───────────────────────────────────────
+      // ── Pre-fill editable fields ──────────────────────────
+      document.getElementById('info-task-name-input').value = crop.taskText || '';
+      document.getElementById('info-note-input').value      = crop.note     || '';
+
+      // ── Auto-save helper ─────────────────────────────────
+      function saveEdits() {
+        const nameInput = document.getElementById('info-task-name-input');
+        const newName   = nameInput ? nameInput.value.trim() : '';
+        if (newName) cropData[index].taskText = newName;
+
+        const noteInput = document.getElementById('info-note-input');
+        if (noteInput) cropData[index].note = noteInput.value;
+
+        cropData[index].checklist = [
+          ...document.querySelectorAll('#info-checklist-items .checklist-item')
+        ].map(row => ({
+          text: row.querySelector('.checklist-text-input').value.trim(),
+          done: row.querySelector('.checklist-check').checked,
+        })).filter(item => item.text);
+
+        saveCropData();
+
+        // Keep the on-patch label in sync
+        const patch = document.querySelector(`.soil-patch[data-index="${index}"]`);
+        const label = patch && patch.querySelector('.crop-label');
+        if (label && cropData[index].taskText) label.textContent = cropData[index].taskText;
+      }
+
+      document.getElementById('info-task-name-input').addEventListener('input', saveEdits);
+      document.getElementById('info-note-input').addEventListener('input', saveEdits);
+
+      // ── Tab switcher ─────────────────────────────────────
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.tab;
+          document.getElementById('tab-notes').style.display     = tab === 'notes'     ? '' : 'none';
+          document.getElementById('tab-checklist').style.display = tab === 'checklist' ? '' : 'none';
+        });
+      });
+
+      // ── Checklist rows ────────────────────────────────────
+      function addInfoChecklistItem(text = '', done = false) {
+        const list = document.getElementById('info-checklist-items');
+        const row  = document.createElement('div');
+        row.className = 'checklist-item';
+
+        const check = document.createElement('input');
+        check.type      = 'checkbox';
+        check.className = 'checklist-check';
+        check.checked   = done;
+
+        const textInput = document.createElement('input');
+        textInput.type        = 'text';
+        textInput.className   = 'checklist-text-input';
+        textInput.value       = text;
+        textInput.placeholder = 'Item...';
+        if (done) {
+          textInput.style.textDecoration = 'line-through';
+          textInput.style.color          = '#7a6050';
+        }
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className   = 'checklist-remove-btn';
+        removeBtn.textContent = '✕';
+
+        check.addEventListener('change', () => {
+          textInput.style.textDecoration = check.checked ? 'line-through' : '';
+          textInput.style.color          = check.checked ? '#7a6050'      : '';
+          saveEdits();
+        });
+        textInput.addEventListener('input',   saveEdits);
+        textInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); addInfoChecklistItem(); }
+        });
+        removeBtn.addEventListener('click', () => { row.remove(); saveEdits(); });
+
+        row.appendChild(check);
+        row.appendChild(textInput);
+        row.appendChild(removeBtn);
+        list.appendChild(row);
+        if (!text) textInput.focus();
+      }
+
+      // Populate existing checklist items
+      (crop.checklist || []).forEach(item => addInfoChecklistItem(item.text, item.done));
+
+      document.getElementById('info-checklist-add-btn').addEventListener('click', () => addInfoChecklistItem());
+
+      // ── ? help tooltip ───────────────────────────────────
       const modalBox = document.getElementById('modal-box');
       const helpBtn  = document.createElement('button');
       helpBtn.className = 'modal-help-btn';
@@ -709,12 +796,13 @@ function openCropInfoModal(index) {
       // "Task completed — remove timer" button
       if (showHideTimerBtn) {
         document.getElementById('crop-hide-timer-btn').addEventListener('click', () => {
+          saveEdits();
           cropData[index].timerHidden      = true;
           cropData[index].thresholdAlerted = true;
-          cropData[index].done             = true; // jump to final stage
+          cropData[index].done             = true;
           saveCropData();
-          updateCropSprite(index);  // advances sprite to final, adds crop-complete class
-          updateCropTimer(index);   // removes the timer box
+          updateCropSprite(index);
+          updateCropTimer(index);
           clearInterval(tickerId);
           UI.hide();
         });
@@ -730,23 +818,14 @@ function openCropInfoModal(index) {
         }, 1000);
       }
 
-      // Checklist toggle with strikethrough
-      document.querySelectorAll('.info-check').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const ci = parseInt(chk.dataset.ci);
-          cropData[index].checklist[ci].done = chk.checked;
-          saveCropData();
-          const span = chk.nextElementSibling;
-          span.classList.toggle('done', chk.checked);
-        });
-      });
-
       document.getElementById('crop-done-btn').addEventListener('click', () => {
+        saveEdits();
         clearInterval(tickerId);
         clearCrop(index, isDone);
         UI.hide();
       });
       document.getElementById('crop-close-btn').addEventListener('click', () => {
+        saveEdits();
         clearInterval(tickerId);
         UI.hide();
       });
