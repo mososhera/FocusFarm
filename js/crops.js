@@ -1137,11 +1137,33 @@ function openPlantModal() {
       document.getElementById('checklist-add-btn-extra').addEventListener('click', () => addChecklistItem());
 
       // ── Confirm planting ──────────────────────────────────────────────────
+      function flashError(el) {
+        if (!el) return;
+        el.classList.remove('field-error');
+        void el.offsetWidth; // force reflow so animation restarts
+        el.classList.add('field-error');
+        el.addEventListener('animationend', () => el.classList.remove('field-error'), { once: true });
+        const box = document.getElementById('modal-box');
+        if (box) {
+          box.classList.remove('modal-shake');
+          void box.offsetWidth;
+          box.classList.add('modal-shake');
+          box.addEventListener('animationend', () => box.classList.remove('modal-shake'), { once: true });
+        }
+      }
+
       document.getElementById('plant-confirm-btn').addEventListener('click', () => {
         const taskText = document.getElementById('crop-task-input').value.trim();
-        if (!taskText)        { alert('Please enter a task name.');    return; }
-        if (!selectedType)    { alert('Please choose a plant type.');  return; }
-        if (!selectedMinutes) { alert('Please choose a duration.');    return; }
+        if (!taskText) {
+          flashError(document.getElementById('crop-task-input'));
+          document.getElementById('crop-task-input').focus();
+          return;
+        }
+        if (!selectedMinutes) {
+          flashError(document.getElementById('time-options-container'));
+          document.getElementById('time-options-container').scrollIntoView({ block: 'nearest' });
+          return;
+        }
 
         const note      = document.getElementById('crop-note-input').value.trim();
         const checklist = [...document.querySelectorAll('.checklist-item')].map(row => ({
@@ -1151,7 +1173,7 @@ function openPlantModal() {
 
         const cost = PLANTS[selectedType].cost;
         if (!spendMoney(cost)) {
-          alert(`Not enough money! You need $${cost} to plant this crop.`);
+          flashError(document.getElementById('plant-confirm-btn'));
           return;
         }
 
