@@ -113,6 +113,7 @@ function exitOnboarding() {
   markOnboardingDone();
   _obCleanupDemoCrop();
   _obCleanupDemoChicken();
+  document.querySelectorAll('#pen-interior img[src*="egg"]').forEach(el => el.remove());
   const can = document.getElementById('watering-can');
   if (can && typeof returnCanToStump === 'function') returnCanToStump(can);
 }
@@ -811,6 +812,8 @@ function _obFinish() {
   window.obActive = false;
   setZoomDisabled(false);
   _obRemoveGlobalHide();
+  // Remove any demo egg left in the pen from the chicken farewell animation
+  document.querySelectorAll('#pen-interior img[src*="egg"]').forEach(el => el.remove());
   markOnboardingDone();
 }
 
