@@ -706,7 +706,7 @@ function showStep5() {
     Money earned from harvests can be used to
     <strong>upgrade your farm animals</strong>,
     decorate them, and unlock more features in the future!
-  `, 'right', 'ob-step5-done', '✓');
+  `, 'right', 'ob-step5-done');
   document.body.appendChild(bubble);
 
   document.getElementById('ob-step5-done').addEventListener('click', () => {
