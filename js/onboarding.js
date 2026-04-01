@@ -710,6 +710,43 @@ function showStep5() {
   document.body.appendChild(bubble);
 
   document.getElementById('ob-step5-done').addEventListener('click', () => {
+    clearOnboarding();
+    showStep6();
+  });
+}
+
+
+// ============================================================
+// STEP 6 — Shop spotlight
+// ============================================================
+
+function showStep6() {
+  const shopBox = document.getElementById('shop-box');
+  if (!shopBox) {
+    window.obActive = false;
+    setZoomDisabled(false);
+    _obRemoveGlobalHide();
+    markOnboardingDone();
+    return;
+  }
+
+  const r = shopBox.getBoundingClientRect();
+  document.body.appendChild(makeSoftRectOverlay(r, 95));
+  document.body.appendChild(makeGlowRing(r, 96));
+
+  const bw = 280;
+  // Place bubble to the left of the shop box; fall back below if too close to edge
+  const bx = Math.max(8, r.left - bw - 16);
+  const by = Math.max(8, r.top + r.height / 2 - 90);
+  const bubble = makeBubble(bx, by, bw, `
+    This is the <strong>Shop</strong>.<br><br>
+    Buy items here to <strong>decorate your farm</strong>,
+    add new types of farm features, and
+    <strong>categorise your tasks</strong> — more coming in the future!
+  `, 'right', 'ob-step6-done', '✓');
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step6-done').addEventListener('click', () => {
     window.obActive = false;
     setZoomDisabled(false);
     clearOnboarding();
