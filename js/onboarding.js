@@ -29,7 +29,46 @@ const OB_CAN_WATER_MAP_Y = OB_FIELD_MAP_Y - 20;
 function startOnboarding() {
   window.obActive = true;
   clearOnboarding();
+  _obApplyGlobalHide();
   showStep1();
+}
+
+// Persistent hide — not an ob-el, so it survives clearOnboarding() calls.
+// Hides all user task content (chickens, barn lights, crop content) for the
+// entire duration of onboarding so the demo plays on a clean map.
+function _obApplyGlobalHide() {
+  if (document.getElementById('ob-global-hide')) return;
+  const s = document.createElement('style');
+  s.id = 'ob-global-hide';
+  s.textContent = `
+    .chicken,
+    .barn-pane,
+    .soil-patch .crop-sprite,
+    .soil-patch .crop-label,
+    .soil-patch .crop-timer { visibility: hidden !important; }
+  `;
+  document.head.appendChild(s);
+}
+
+// Un-hides the demo patch on top of the global hide.
+// Applied from step 4d onwards so the seeded/growing/done demo crop is visible.
+function _obShowDemoPatch() {
+  if (document.getElementById('ob-show-demo')) return;
+  const s = document.createElement('style');
+  s.id = 'ob-show-demo';
+  s.textContent = `
+    .soil-patch[data-index="${OB_PATCH_INDEX}"] .crop-sprite,
+    .soil-patch[data-index="${OB_PATCH_INDEX}"] .crop-label,
+    .soil-patch[data-index="${OB_PATCH_INDEX}"] .crop-timer { visibility: visible !important; }
+  `;
+  document.head.appendChild(s);
+}
+
+function _obRemoveGlobalHide() {
+  ['ob-global-hide', 'ob-show-demo'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  });
 }
 
 function clearOnboarding() {
@@ -48,7 +87,7 @@ function _obCleanupDemoCrop() {
   const patch = document.querySelector(`.soil-patch[data-index="${OB_PATCH_INDEX}"]`);
   if (!patch) return;
   patch.classList.remove('crop-complete', 'watered');
-  ['.crop-sprite', '.crop-label', '.crop-timer', '.crop-timer-add'].forEach(sel => {
+  ['.crop-sprite', '.crop-label', '.crop-timer'].forEach(sel => {
     const el = patch.querySelector(sel);
     if (el) el.remove();
   });
@@ -58,6 +97,7 @@ function exitOnboarding() {
   window.obActive = false;
   setZoomDisabled(false);
   clearOnboarding();
+  _obRemoveGlobalHide();
   UI.hide();
   markOnboardingDone();
   _obCleanupDemoCrop();
@@ -115,18 +155,6 @@ function setZoomDisabled(disabled) {
 
 function showStep2() {
   setZoomDisabled(true);
-
-  // Hide all crop content so only bare soil patches are visible
-  const hideStyle = document.createElement('style');
-  hideStyle.className = 'ob-el';
-  hideStyle.textContent = `
-    .soil-patch .crop-sprite,
-    .soil-patch .crop-label,
-    .soil-patch .crop-timer,
-    .soil-patch .crop-timer-add,
-    .chicken { visibility: hidden !important; }
-  `;
-  document.head.appendChild(hideStyle);
 
   // Pan to centre on the crop field
   const midX = OB_FIELD_MAP_X + OB_FIELD_W / 2;
@@ -340,17 +368,8 @@ function showStep4c() {
 function showStep4d() {
   setZoomDisabled(true);
 
-  // Hide only the crop content on non-demo patches so all soil is visible
-  // but ongoing crops/timers elsewhere don't distract
-  const hideStyle = document.createElement('style');
-  hideStyle.className = 'ob-el';
-  hideStyle.textContent = `
-    .soil-patch:not([data-index="${OB_PATCH_INDEX}"]) .crop-sprite,
-    .soil-patch:not([data-index="${OB_PATCH_INDEX}"]) .crop-label,
-    .soil-patch:not([data-index="${OB_PATCH_INDEX}"]) .crop-timer,
-    .soil-patch:not([data-index="${OB_PATCH_INDEX}"]) .crop-timer-add { visibility: hidden !important; }
-  `;
-  document.head.appendChild(hideStyle);
+  // Reveal the demo patch (global hide suppresses all others)
+  _obShowDemoPatch();
 
   // Pan to show both the watering can and the demo patch
   const midX = (OB_CAN_MAP_X + OB_FIELD_MAP_X + 22) / 2;
@@ -520,11 +539,16 @@ function _showStep4fFallback() {
 // ============================================================
 
 function showStep4g() {
-  // Force the demo crop to its completed / final state
+  // Force the demo crop to its completed / final state with timer at 0:00
   if (typeof cropData !== 'undefined' && cropData[OB_PATCH_INDEX]) {
-    cropData[OB_PATCH_INDEX].done = true;
+    const c   = cropData[OB_PATCH_INDEX];
+    c.startTime = Date.now() - (c.totalMs + 1000); // elapsed > totalMs → 0:00
+    c.pausedMs  = 0;
+    c.paused    = false;
+    c.done      = true;
     saveCropData();
     updateCropSprite(OB_PATCH_INDEX);
+    updateCropTimer(OB_PATCH_INDEX);
   }
 
   const doneIdx = (typeof cropData !== 'undefined')
@@ -557,7 +581,6 @@ function showStep4g() {
       document.getElementById('ob-step4g-next').addEventListener('click', () => {
         clearOnboarding();
         _obPlayHarvestAnimation();
-        _obCleanupDemoCrop();
         setTimeout(showStep5, 1200);
       });
     }, 450);
@@ -578,7 +601,6 @@ function _showStep4gFallback() {
   document.getElementById('ob-step4g-next').addEventListener('click', () => {
     clearOnboarding();
     _obPlayHarvestAnimation();
-    _obCleanupDemoCrop();
     setTimeout(showStep5, 1200);
   });
 }
@@ -623,6 +645,7 @@ function showStep5() {
     window.obActive = false;
     setZoomDisabled(false);
     clearOnboarding();
+    _obRemoveGlobalHide();
     markOnboardingDone();
   });
 }
