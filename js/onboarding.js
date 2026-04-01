@@ -4,15 +4,22 @@
 
 const ONBOARD_KEY = 'onboardingDone';
 
+// The single soil patch used for the demo crop throughout onboarding
+const OB_PATCH_INDEX = 0;
+
 // Crop field map coordinates — mirrors crops.js constants
 const OB_FIELD_MAP_X = 880;
 const OB_FIELD_MAP_Y = 280;
 const OB_FIELD_W     = 245;  // GRID_COLS(5) × CELL_W(49)
-const OB_FIELD_H     = 314;  // 2 × GRID_ROWS(3) × CELL_H(48) + GROUP_GAP(30) − PATCH_GAP(5)
+const OB_FIELD_H     = 314;
 
 // Watering can home position — mirrors CAN_HOME_MAP_X/Y in crops.js
-const OB_CAN_MAP_X = 1147; // FIELD_MAP_X(880) + GRID_COLS*CELL_W(245) - PATCH_GAP(5) + 27
-const OB_CAN_MAP_Y = 205;  // FIELD_MAP_Y(280) - 75
+const OB_CAN_MAP_X = 1147;
+const OB_CAN_MAP_Y = 205;
+
+// Where the can should hover to water the demo patch (map coords)
+const OB_CAN_WATER_MAP_X = OB_FIELD_MAP_X + 10;
+const OB_CAN_WATER_MAP_Y = OB_FIELD_MAP_Y - 20;
 
 
 // ============================================================
@@ -33,12 +40,29 @@ function markOnboardingDone() {
   localStorage.setItem(ONBOARD_KEY, '1');
 }
 
+function _obCleanupDemoCrop() {
+  if (typeof cropData === 'undefined') return;
+  if (!cropData[OB_PATCH_INDEX]) return;
+  cropData[OB_PATCH_INDEX] = null;
+  saveCropData();
+  const patch = document.querySelector(`.soil-patch[data-index="${OB_PATCH_INDEX}"]`);
+  if (!patch) return;
+  patch.classList.remove('crop-complete', 'watered');
+  ['.crop-sprite', '.crop-label', '.crop-timer', '.crop-timer-add'].forEach(sel => {
+    const el = patch.querySelector(sel);
+    if (el) el.remove();
+  });
+}
+
 function exitOnboarding() {
   window.obActive = false;
   setZoomDisabled(false);
   clearOnboarding();
   UI.hide();
   markOnboardingDone();
+  _obCleanupDemoCrop();
+  const can = document.getElementById('watering-can');
+  if (can && typeof returnCanToStump === 'function') returnCanToStump(can);
 }
 
 
@@ -78,7 +102,7 @@ function showStep1() {
 
 
 // ============================================================
-// STEP 2 — Crop field spotlight with soft-edge mask + bubble
+// STEP 2 — Crop field spotlight (bare soil only)
 // ============================================================
 
 function setZoomDisabled(disabled) {
@@ -92,7 +116,21 @@ function setZoomDisabled(disabled) {
 function showStep2() {
   setZoomDisabled(true);
 
-  // Pan the map to centre on the crop field
+  // Hide all crop content so only bare soil patches are visible
+  const hideStyle = document.createElement('style');
+  hideStyle.className = 'ob-el';
+  hideStyle.textContent = `
+    .soil-patch .crop-sprite,
+    .soil-patch .crop-label,
+    .soil-patch .crop-timer,
+    .soil-patch .crop-timer-add { visibility: hidden !important; }
+    #watering-can { visibility: hidden !important; }
+    #chicken-pen  { visibility: hidden !important; }
+    #barn         { visibility: hidden !important; }
+  `;
+  document.head.appendChild(hideStyle);
+
+  // Pan to centre on the crop field
   const midX = OB_FIELD_MAP_X + OB_FIELD_W / 2;
   const midY = OB_FIELD_MAP_Y + OB_FIELD_H / 2;
   const s    = effectiveScale();
@@ -104,27 +142,18 @@ function showStep2() {
   setTimeout(() => {
     const r = getFieldScreenRect();
 
-    // ── 1. Dark overlay with soft rectangular mask ──────────
-    const overlay = makeSoftRectOverlay(r, 95);
-    document.body.appendChild(overlay);
+    document.body.appendChild(makeSoftRectOverlay(r, 95));
 
-    // ── 2. Pulsing glow ring over the crop field ─────────────
     const spot = document.createElement('div');
-    spot.id = 'ob-spotlight';
     spot.className = 'ob-el';
     spot.style.cssText = `
       position: fixed;
-      left:   ${r.x - 8}px;
-      top:    ${r.y - 8}px;
-      width:  ${r.w + 16}px;
-      height: ${r.h + 16}px;
-      z-index: 96;
-      pointer-events: none;
-      border-radius: 4px;
+      left: ${r.x - 8}px; top: ${r.y - 8}px;
+      width: ${r.w + 16}px; height: ${r.h + 16}px;
+      z-index: 96; pointer-events: none; border-radius: 4px;
     `;
     document.body.appendChild(spot);
 
-    // ── 3. Speech bubble ─────────────────────────────────────
     const bx = Math.max(12, r.x - 268);
     const by = r.y + r.h / 2 - 90;
     const bubble = makeBubble(bx, by, 230, `
@@ -143,12 +172,15 @@ function showStep2() {
 
 
 // ============================================================
-// STEP 3 — Open plant modal, spotlight task input field
+// STEP 3 — Open plant modal; spotlight task input
 // ============================================================
 
 function showStep3() {
-  const firstEmpty = [...document.querySelectorAll('.soil-patch')]
-    .find(p => !p.querySelector('.crop-sprite'));
+  // Prefer OB_PATCH_INDEX; fall back to any empty patch
+  const patches = [...document.querySelectorAll('.soil-patch')];
+  const target  = patches.find(p =>
+    parseInt(p.dataset.index) === OB_PATCH_INDEX && !p.querySelector('.crop-sprite')
+  ) || patches.find(p => !p.querySelector('.crop-sprite'));
 
   const modalOverlay = document.getElementById('modal-overlay');
   let triggered = false;
@@ -160,23 +192,22 @@ function showStep3() {
     setTimeout(showStep3Spotlight, 100);
   }
 
-  // Observe BEFORE clicking so we don't miss the synchronous class change
   const observer = new MutationObserver(() => {
     if (!modalOverlay.classList.contains('hidden')) triggerSpotlight();
   });
   observer.observe(modalOverlay, { attributes: true, attributeFilter: ['class'] });
 
-  if (firstEmpty) firstEmpty.click();
-
-  // Fallback: modal may have opened synchronously before observer could fire
+  if (target) target.click();
   if (!modalOverlay.classList.contains('hidden')) triggerSpotlight();
 }
 
 function showStep3Spotlight() {
   const input = document.getElementById('crop-task-input');
   if (!input) return;
-  const r = input.getBoundingClientRect();
 
+  _obFreezeModalBody();
+
+  const r  = input.getBoundingClientRect();
   document.body.appendChild(makeGlowRing(r, 200));
 
   const bx = r.left;
@@ -195,14 +226,16 @@ function showStep3Spotlight() {
 
 
 // ============================================================
-// STEP 4 — Spotlight plant type buttons
+// STEP 4 — Plant type (disabled, view only)
 // ============================================================
 
 function showStep4() {
   const plantOptions = document.querySelector('.plant-options');
   if (!plantOptions) return;
-  const r = plantOptions.getBoundingClientRect();
 
+  _obFreezeModalBody();
+
+  const r  = plantOptions.getBoundingClientRect();
   document.body.appendChild(makeGlowRing(r, 200));
 
   const bx = r.left;
@@ -221,31 +254,29 @@ function showStep4() {
 
 
 // ============================================================
-// STEP 4b — Spotlight time options
+// STEP 4b — Time options (disabled, view only)
 // ============================================================
 
 function showStep4b() {
   const timeContainer = document.getElementById('time-options-container');
   if (!timeContainer) return;
-  const r = timeContainer.getBoundingClientRect();
 
+  _obFreezeModalBody();
+
+  const r          = timeContainer.getBoundingClientRect();
+  const spaceBelow = window.innerHeight - r.bottom;
   document.body.appendChild(makeGlowRing(r, 200));
 
-  // Bubble above if too close to bottom, otherwise below
-  const spaceBelow = window.innerHeight - r.bottom;
-  const bx = r.left;
-  let bubble;
-  if (spaceBelow >= 160) {
-    bubble = makeBubble(bx, r.bottom + 16, 280, `
-      Pick a <strong>preset time frame</strong> that matches your task,
-      or choose <strong>Custom</strong> to enter your own duration.
-    `, 'up', 'ob-step4b-next');
-  } else {
-    bubble = makeBubble(bx, r.top - 130, 280, `
-      Pick a <strong>preset time frame</strong> that matches your task,
-      or choose <strong>Custom</strong> to enter your own duration.
-    `, 'down', 'ob-step4b-next');
-  }
+  const bx     = r.left;
+  const bubble = spaceBelow >= 160
+    ? makeBubble(bx, r.bottom + 16, 280, `
+        Pick a <strong>preset time frame</strong> that matches your task,
+        or choose <strong>Custom</strong> to enter your own duration.
+      `, 'up', 'ob-step4b-next')
+    : makeBubble(bx, r.top - 130, 280, `
+        Pick a <strong>preset time frame</strong> that matches your task,
+        or choose <strong>Custom</strong> to enter your own duration.
+      `, 'down', 'ob-step4b-next');
   document.body.appendChild(bubble);
 
   document.getElementById('ob-step4b-next').addEventListener('click', () => {
@@ -256,17 +287,19 @@ function showStep4b() {
 
 
 // ============================================================
-// STEP 4c — Spotlight notes / checklist section
+// STEP 4c — Notes / checklist (disabled, view only)
+// Then plants a demo crop and closes the modal.
 // ============================================================
 
 function showStep4c() {
   const notesSection = document.querySelector('.notes-section');
   if (!notesSection) return;
-  const r = notesSection.getBoundingClientRect();
 
+  _obFreezeModalBody();
+
+  const r  = notesSection.getBoundingClientRect();
   document.body.appendChild(makeGlowRing(r, 200));
 
-  const spaceBelow = window.innerHeight - r.bottom;
   const bx = Math.max(8, r.left - 290);
   const by = r.top + r.height / 2 - 80;
   const bubble = makeBubble(bx, by, 270, `
@@ -278,6 +311,23 @@ function showStep4c() {
 
   document.getElementById('ob-step4c-next').addEventListener('click', () => {
     clearOnboarding();
+
+    // Plant a demo crop at OB_PATCH_INDEX (30 s so the timer is visible)
+    cropData[OB_PATCH_INDEX] = {
+      type:      'turnip',
+      taskText:  'Focus session',
+      totalMs:   30 * 1000,
+      startTime: null,
+      stageIndex: 0,
+      done:      false,
+      watered:   false,
+      note:      '',
+      checklist: [],
+    };
+    saveCropData();
+    updateCropSprite(OB_PATCH_INDEX);
+    activePatchIndex = OB_PATCH_INDEX;
+
     UI.hide();
     setTimeout(showStep4d, 400);
   });
@@ -285,32 +335,42 @@ function showStep4c() {
 
 
 // ============================================================
-// STEP 4d — Watering can spotlight (circular)
+// STEP 4d — Watering can spotlight; then auto-animate drag
+// Only the demo patch (with seed) is visible during this step.
 // ============================================================
 
 function showStep4d() {
   setZoomDisabled(true);
 
-  // Pan to centre on the watering can
-  const s = effectiveScale();
-  pan.offsetX = window.innerWidth  / 2 - OB_CAN_MAP_X * s;
-  pan.offsetY = (window.innerHeight - HEADER_H) / 2 - OB_CAN_MAP_Y * s;
+  // Hide every soil patch except the demo one
+  const hideStyle = document.createElement('style');
+  hideStyle.className = 'ob-el';
+  hideStyle.textContent = `
+    .soil-patch:not([data-index="${OB_PATCH_INDEX}"]) { visibility: hidden !important; }
+  `;
+  document.head.appendChild(hideStyle);
+
+  // Pan to show both the watering can and the demo patch
+  const midX = (OB_CAN_MAP_X + OB_FIELD_MAP_X + 22) / 2;
+  const midY = (OB_CAN_MAP_Y + OB_FIELD_MAP_Y + 22) / 2;
+  const s    = effectiveScale();
+  pan.offsetX = window.innerWidth  / 2 - midX * s;
+  pan.offsetY = (window.innerHeight - HEADER_H) / 2 - midY * s;
   clampPan();
   applyPan();
 
   setTimeout(() => {
     const can = document.getElementById('watering-can');
-    if (!can) { showStep4e(); return; }
+    if (!can) { _showStep4eFallback(); return; }
 
-    const r  = can.getBoundingClientRect();
-    const cx = r.left + r.width  / 2;
-    const cy = r.top  + r.height / 2;
+    const r      = can.getBoundingClientRect();
+    const cx     = r.left + r.width  / 2;
+    const cy     = r.top  + r.height / 2;
     const radius = Math.max(r.width, r.height) / 2 + 24;
 
     document.body.appendChild(makeCircularOverlay(cx, cy, radius, 95));
     document.body.appendChild(makeCircularGlowRing(cx, cy, radius, 96));
 
-    // Bubble to the left, arrow pointing right toward the can
     const bx = Math.max(8, cx - radius - 272);
     const by = Math.max(8, cy - 80);
     const bubble = makeBubble(bx, by, 252, `
@@ -321,77 +381,79 @@ function showStep4d() {
 
     document.getElementById('ob-step4d-next').addEventListener('click', () => {
       clearOnboarding();
-      showStep4e();
+      _obAnimateCanToPatch();
     });
   }, 450);
 }
 
+// Smoothly move the can from its stump to above the demo patch,
+// then open the water modal.
+function _obAnimateCanToPatch() {
+  const can = document.getElementById('watering-can');
+  if (!can) { _showStep4eFallback(); return; }
+
+  can.style.transition = 'left 1.0s ease-in-out, top 1.0s ease-in-out, transform 0.8s ease-in-out';
+  can.style.left      = OB_CAN_WATER_MAP_X + 'px';
+  can.style.top       = OB_CAN_WATER_MAP_Y + 'px';
+  can.style.transform = 'rotate(-30deg)';
+  can.style.zIndex    = '50';
+
+  setTimeout(() => {
+    can.style.transition = '';
+    if (!cropData[OB_PATCH_INDEX]) { _showStep4eFallback(); return; }
+    openWaterModal(OB_PATCH_INDEX, can);
+    setTimeout(_showStep4eSideBySide, 120);
+  }, 1100);
+}
+
 
 // ============================================================
-// STEP 4e — Water modal: timer or no timer
+// STEP 4e — Water modal: instruction shown BESIDE the modal
+// No blocking overlay — the "Yes, let's grow!" button is clickable.
 // ============================================================
 
-function showStep4e() {
-  // Check for any unwatered planted crop — open the real modal if found
-  const uwIdx = (typeof cropData !== 'undefined')
-    ? cropData.findIndex(c => c && c.watered === false)
-    : -1;
+function _showStep4eSideBySide() {
+  const modalBox = document.getElementById('modal-box');
+  if (!modalBox) { _showStep4eFallback(); return; }
 
-  if (uwIdx >= 0) {
-    const canEl = document.getElementById('watering-can');
-    if (!canEl) { _showStep4eFallback(); return; }
+  const mr         = modalBox.getBoundingClientRect();
+  const bw         = 280;
+  const spaceRight = window.innerWidth - mr.right;
+  const spaceLeft  = mr.left;
 
-    openWaterModal(uwIdx, canEl);
-
-    // After the modal renders, overlay a bubble pointing at the checkboxes
-    setTimeout(() => {
-      const opts = document.querySelector('.water-options');
-      if (!opts) { _showStep4eFallback(); return; }
-
-      const r = opts.getBoundingClientRect();
-      document.body.appendChild(makeGlowRing(r, 210));
-
-      // Position bubble to the right of the modal (or to the left if no room)
-      const modalBox = document.getElementById('modal-box');
-      const mr = modalBox ? modalBox.getBoundingClientRect() : r;
-      const spaceRight = window.innerWidth - mr.right;
-      const bw = 280;
-      let bx, arrowDir;
-      if (spaceRight >= bw + 24) {
-        bx = mr.right + 20;
-        arrowDir = 'none';
-      } else {
-        bx = Math.max(8, mr.left - bw - 20);
-        arrowDir = 'right';
-      }
-      const by = Math.max(8, r.top + r.height / 2 - 80);
-      const bubble = makeBubble(bx, by, bw, `
-        Water your crop to <strong>start the timer</strong> and begin growing.
-        Hit <strong>Yes, let's grow!</strong> to kick things off!
-      `, arrowDir, 'ob-step4e-next');
-      document.body.appendChild(bubble);
-
-      document.getElementById('ob-step4e-next').addEventListener('click', () => {
-        UI.hide();
-        returnCanToStump(canEl);
-        clearOnboarding();
-        showStep4f();
-      });
-    }, 120);
+  let bx, arrowDir;
+  if (spaceRight >= bw + 24) {
+    bx = mr.right + 20;
+    arrowDir = 'none';
+  } else if (spaceLeft >= bw + 24) {
+    bx = mr.left - bw - 20;
+    arrowDir = 'right';
   } else {
-    _showStep4eFallback();
+    // Modal takes most of the screen — show below
+    bx = Math.max(8, mr.left);
+    arrowDir = 'none';
+  }
+  const by = Math.max(8, mr.top + mr.height / 2 - 80);
+
+  // No dark overlay and no ›› button — user clicks "Yes, let's grow!" directly
+  const bubble = makeBubble(bx, by, bw, `
+    Water your crop to <strong>start the timer</strong> and begin growing.<br><br>
+    Hit <strong>Yes, let's grow!</strong> to kick things off!
+  `, arrowDir, null);
+  document.body.appendChild(bubble);
+
+  // Hook the modal's Yes button to continue onboarding after the watering animation
+  const yesBtn = document.getElementById('water-yes-btn');
+  if (yesBtn) {
+    yesBtn.addEventListener('click', () => {
+      clearOnboarding();
+      // Watering animation is ~800 ms; add a small buffer before the next step
+      setTimeout(showStep4f, 1400);
+    });
   }
 }
 
 function _showStep4eFallback() {
-  const darkOv = document.createElement('div');
-  darkOv.className = 'ob-el';
-  darkOv.style.cssText = `
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.78); z-index: 200; pointer-events: none;
-  `;
-  document.body.appendChild(darkOv);
-
   const bx = Math.max(8, window.innerWidth  / 2 - 160);
   const by = Math.max(8, window.innerHeight / 2 - 110);
   const bubble = makeBubble(bx, by, 320, `
@@ -408,7 +470,7 @@ function _showStep4eFallback() {
 
 
 // ============================================================
-// STEP 4f — Timer running: pause & resume
+// STEP 4f — Watered patch with timer: "once started a timer…"
 // ============================================================
 
 function showStep4f() {
@@ -417,7 +479,6 @@ function showStep4f() {
     : -1;
 
   if (runIdx >= 0) {
-    // Pan to crop field centre
     const s = effectiveScale();
     pan.offsetX = window.innerWidth  / 2 - (OB_FIELD_MAP_X + OB_FIELD_W / 2) * s;
     pan.offsetY = (window.innerHeight - HEADER_H) / 2 - (OB_FIELD_MAP_Y + OB_FIELD_H / 2) * s;
@@ -425,10 +486,12 @@ function showStep4f() {
     applyPan();
 
     setTimeout(() => {
-      const timerEl = document.querySelector(`.soil-patch[data-index="${runIdx}"] .crop-timer`);
-      if (!timerEl) { _showStep4fFallback(); return; }
+      const patch   = document.querySelector(`.soil-patch[data-index="${runIdx}"]`);
+      const timerEl = patch && patch.querySelector('.crop-timer');
+      const target  = timerEl || patch;
+      if (!target) { _showStep4fFallback(); return; }
 
-      const r = timerEl.getBoundingClientRect();
+      const r = target.getBoundingClientRect();
       document.body.appendChild(makeSoftRectOverlay(r, 95));
       document.body.appendChild(makeGlowRing(r, 96));
 
@@ -452,14 +515,6 @@ function showStep4f() {
 }
 
 function _showStep4fFallback() {
-  const darkOv = document.createElement('div');
-  darkOv.className = 'ob-el';
-  darkOv.style.cssText = `
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.78); z-index: 200; pointer-events: none;
-  `;
-  document.body.appendChild(darkOv);
-
   const bx = Math.max(8, window.innerWidth  / 2 - 160);
   const by = Math.max(8, window.innerHeight / 2 - 110);
   const bubble = makeBubble(bx, by, 320, `
@@ -477,10 +532,18 @@ function _showStep4fFallback() {
 
 
 // ============================================================
-// STEP 4g — Ready to harvest
+// STEP 4g — Harvest-ready crop; "once your task is done…"
+// Forces the demo crop to its final stage for the showcase.
 // ============================================================
 
 function showStep4g() {
+  // Force the demo crop to its completed / final state
+  if (typeof cropData !== 'undefined' && cropData[OB_PATCH_INDEX]) {
+    cropData[OB_PATCH_INDEX].done = true;
+    saveCropData();
+    updateCropSprite(OB_PATCH_INDEX);
+  }
+
   const doneIdx = (typeof cropData !== 'undefined')
     ? cropData.findIndex(c => c && c.done === true)
     : -1;
@@ -503,13 +566,14 @@ function showStep4g() {
       const bx = Math.max(8, r.left - 280);
       const by = Math.max(8, r.top + r.height / 2 - 80);
       const bubble = makeBubble(bx, by, 260, `
-        This crop is <strong>ready to harvest</strong>! 🌾<br><br>
+        Once your task is done, the crop is <strong>fully grown</strong>!<br><br>
         Click it, then hit <strong>Harvest</strong> to collect your reward and earn money.
       `, 'right', 'ob-step4g-next');
       document.body.appendChild(bubble);
 
       document.getElementById('ob-step4g-next').addEventListener('click', () => {
         clearOnboarding();
+        _obCleanupDemoCrop();
         showStep5();
       });
     }, 450);
@@ -519,24 +583,17 @@ function showStep4g() {
 }
 
 function _showStep4gFallback() {
-  const darkOv = document.createElement('div');
-  darkOv.className = 'ob-el';
-  darkOv.style.cssText = `
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.78); z-index: 200; pointer-events: none;
-  `;
-  document.body.appendChild(darkOv);
-
   const bx = Math.max(8, window.innerWidth  / 2 - 160);
   const by = Math.max(8, window.innerHeight / 2 - 100);
   const bubble = makeBubble(bx, by, 320, `
-    Once your task is done, the crop is fully grown! 🌾<br><br>
+    Once your task is done, the crop is <strong>fully grown</strong>!<br><br>
     Click it, then hit <strong>Harvest</strong> to collect your reward and earn money.
   `, 'none', 'ob-step4g-next');
   document.body.appendChild(bubble);
 
   document.getElementById('ob-step4g-next').addEventListener('click', () => {
     clearOnboarding();
+    _obCleanupDemoCrop();
     showStep5();
   });
 }
@@ -554,7 +611,6 @@ function showStep5() {
   document.body.appendChild(makeSoftRectOverlay(r, 95));
   document.body.appendChild(makeGlowRing(r, 96));
 
-  // Bubble to the left of the money box
   const bw = 260;
   const bx = Math.max(8, r.left - bw - 20);
   const by = r.top + r.height / 2 - 80;
@@ -578,8 +634,17 @@ function showStep5() {
 // HELPERS
 // ============================================================
 
+// Freeze all interactions inside the plant modal body (inputs, buttons).
+// Called at the start of each modal-spotlight step.
+// Removed automatically by clearOnboarding() (it carries the ob-el class).
+function _obFreezeModalBody() {
+  const s = document.createElement('style');
+  s.className = 'ob-el';
+  s.textContent = '#modal-body { pointer-events: none !important; }';
+  document.head.appendChild(s);
+}
+
 // Soft rectangular dark overlay with a transparent window over `rect`.
-// rect can be either { x, y, w, h } or a DOMRect { left, top, right, bottom }.
 function makeSoftRectOverlay(rect, zIndex) {
   const fade = 18;
   const l  = rect.left  ?? rect.x;
@@ -617,10 +682,8 @@ function makeGlowRing(rect, zIndex) {
   ring.className = 'ob-el ob-glow-ring';
   ring.style.cssText = `
     position: fixed;
-    left:   ${l - 4}px;
-    top:    ${t - 4}px;
-    width:  ${w + 8}px;
-    height: ${h + 8}px;
+    left: ${l - 4}px; top: ${t - 4}px;
+    width: ${w + 8}px; height: ${h + 8}px;
     z-index: ${zIndex};
     pointer-events: none;
     border-radius: 6px;
@@ -628,10 +691,10 @@ function makeGlowRing(rect, zIndex) {
   return ring;
 }
 
-// Circular dark overlay with a soft transparent circle at (cx,cy)
+// Circular dark overlay with a soft transparent circle at (cx, cy).
 function makeCircularOverlay(cx, cy, radius, zIndex) {
   const fade = 24;
-  const ov = document.createElement('div');
+  const ov   = document.createElement('div');
   ov.className = 'ob-el';
   ov.style.cssText = `
     position: fixed; top: 0; left: 0;
@@ -645,16 +708,14 @@ function makeCircularOverlay(cx, cy, radius, zIndex) {
   return ov;
 }
 
-// Circular pulsing glow ring
+// Circular pulsing glow ring.
 function makeCircularGlowRing(cx, cy, radius, zIndex) {
   const ring = document.createElement('div');
   ring.className = 'ob-el ob-glow-ring';
   ring.style.cssText = `
     position: fixed;
-    left: ${cx - radius}px;
-    top:  ${cy - radius}px;
-    width:  ${radius * 2}px;
-    height: ${radius * 2}px;
+    left: ${cx - radius}px; top: ${cy - radius}px;
+    width: ${radius * 2}px; height: ${radius * 2}px;
     border-radius: 50%;
     z-index: ${zIndex};
     pointer-events: none;
@@ -662,19 +723,24 @@ function makeCircularGlowRing(cx, cy, radius, zIndex) {
   return ring;
 }
 
-// Speech bubble. arrowDir: 'right' | 'up' | 'down' | 'none'
+// Speech bubble.
+// arrowDir: 'right' | 'up' | 'down' | 'none'
+// btnId: string for the › button id, or null for no › button (exit only).
 function makeBubble(x, y, width, bodyHtml, arrowDir, btnId, btnLabel = '›') {
   const arrowClass = arrowDir === 'up'   ? 'ob-bubble-arrow ob-bubble-arrow-up'
                    : arrowDir === 'down' ? 'ob-bubble-arrow ob-bubble-arrow-down'
                    : arrowDir === 'none' ? ''
                    : 'ob-bubble-arrow';
-  const arrowHtml = arrowClass ? `<div class="${arrowClass}"></div>` : '';
+  const arrowHtml  = arrowClass ? `<div class="${arrowClass}"></div>` : '';
+  const nextHtml   = btnId
+    ? `<button class="ob-btn-next" id="${btnId}">${btnLabel}</button>`
+    : '';
+
   const bubble = document.createElement('div');
   bubble.className = 'ob-el';
   bubble.style.cssText = `
     position: fixed;
-    left: ${x}px;
-    top:  ${y}px;
+    left: ${x}px; top: ${y}px;
     width: ${width}px;
     z-index: 201;
   `;
@@ -683,7 +749,7 @@ function makeBubble(x, y, width, bodyHtml, arrowDir, btnId, btnLabel = '›') {
       <p class="ob-bubble-text">${bodyHtml}</p>
       <div class="ob-bubble-footer">
         <button class="ob-btn-exit">exit</button>
-        <button class="ob-btn-next" id="${btnId}">${btnLabel}</button>
+        ${nextHtml}
       </div>
       ${arrowHtml}
     </div>
