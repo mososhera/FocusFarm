@@ -124,9 +124,6 @@ function showStep2() {
     .soil-patch .crop-label,
     .soil-patch .crop-timer,
     .soil-patch .crop-timer-add { visibility: hidden !important; }
-    #watering-can { visibility: hidden !important; }
-    #chicken-pen  { visibility: hidden !important; }
-    #barn         { visibility: hidden !important; }
   `;
   document.head.appendChild(hideStyle);
 
