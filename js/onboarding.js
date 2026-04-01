@@ -508,7 +508,7 @@ function showStep4f() {
 
       document.getElementById('ob-step4f-next').addEventListener('click', () => {
         clearOnboarding();
-        showStep4g();
+        showStep4f2();
       });
     }, 450);
   } else {
@@ -527,6 +527,61 @@ function _showStep4fFallback() {
   document.body.appendChild(bubble);
 
   document.getElementById('ob-step4f-next').addEventListener('click', () => {
+    clearOnboarding();
+    showStep4f2();
+  });
+}
+
+
+// ============================================================
+// STEP 4f2 — "+" button: add time explanation
+// ============================================================
+
+function showStep4f2() {
+  const runIdx = (typeof cropData !== 'undefined')
+    ? cropData.findIndex(c => c && c.timerEnabled && !c.done && c.watered !== false)
+    : -1;
+
+  if (runIdx >= 0) {
+    setTimeout(() => {
+      const patch   = document.querySelector(`.soil-patch[data-index="${runIdx}"]`);
+      const addBtn  = patch && patch.querySelector('.crop-timer-add');
+      if (!addBtn) { _showStep4f2Fallback(); return; }
+
+      const r = addBtn.getBoundingClientRect();
+      document.body.appendChild(makeSoftRectOverlay(r, 95));
+      document.body.appendChild(makeGlowRing(r, 96));
+
+      const bx = Math.max(8, r.left - 272);
+      const by = Math.max(8, r.top + r.height / 2 - 60);
+      const bubble = makeBubble(bx, by, 252, `
+        Click <strong>+</strong> to add more time to your task.<br><br>
+        By default it adds <strong>10 minutes</strong> —
+        you can change this in <strong>Settings</strong>.
+      `, 'right', 'ob-step4f2-next');
+      document.body.appendChild(bubble);
+
+      document.getElementById('ob-step4f2-next').addEventListener('click', () => {
+        clearOnboarding();
+        showStep4g();
+      });
+    }, 300);
+  } else {
+    _showStep4f2Fallback();
+  }
+}
+
+function _showStep4f2Fallback() {
+  const bx = Math.max(8, window.innerWidth  / 2 - 160);
+  const by = Math.max(8, window.innerHeight / 2 - 80);
+  const bubble = makeBubble(bx, by, 300, `
+    Click <strong>+</strong> on the timer to add more time to your task.<br><br>
+    By default it adds <strong>10 minutes</strong> —
+    you can change this in <strong>Settings</strong>.
+  `, 'none', 'ob-step4f2-next');
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step4f2-next').addEventListener('click', () => {
     clearOnboarding();
     showStep4g();
   });
