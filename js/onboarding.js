@@ -7,6 +7,15 @@ const ONBOARD_KEY = 'onboardingDone';
 // The single soil patch used for the demo crop throughout onboarding
 const OB_PATCH_INDEX = 0;
 
+// Fenced pen map coordinates (mirrors chicken.js fence constants)
+const OB_PEN_MAP_X = 258;   // TL_X
+const OB_PEN_MAP_Y = 243;   // TOP_Y = BARN_BOTTOM
+const OB_PEN_MAP_W = 413;   // TR_X(671) − TL_X(258)
+const OB_PEN_MAP_H = 454;   // SIDE_BOTTOM_Y(697) − TOP_Y(243)
+
+// Demo chicken Chicken instance (steps 7b–7e)
+let _obDemoChicken = null;
+
 // Holds whatever was at OB_PATCH_INDEX before the demo was planted.
 // undefined  = save never taken (demo was never planted)
 // null       = patch was empty before the demo
@@ -103,6 +112,7 @@ function exitOnboarding() {
   UI.hide();
   markOnboardingDone();
   _obCleanupDemoCrop();
+  _obCleanupDemoChicken();
   const can = document.getElementById('watering-can');
   if (can && typeof returnCanToStump === 'function') returnCanToStump(can);
 }
@@ -775,13 +785,13 @@ function showStep6b() {
       Browse and <strong>buy items</strong> here to decorate your farm,
       add new types of farm features, and
       <strong>categorise your tasks</strong> — with more coming in the future!
-    `, 'left', 'ob-step6b-done', '✓');
+    `, 'left', 'ob-step6b-done');
     document.body.appendChild(bubble);
 
     document.getElementById('ob-step6b-done').addEventListener('click', () => {
       clearOnboarding();
       if (typeof closeShop === 'function') closeShop();
-      _obFinish();
+      showStep7a();
     });
   }, 120);
 }
@@ -796,6 +806,247 @@ function _obFinish() {
   setZoomDisabled(false);
   _obRemoveGlobalHide();
   markOnboardingDone();
+}
+
+
+// ============================================================
+// STEP 7a — Spotlight fenced coop area
+// ============================================================
+
+function _obPenScreenRect() {
+  const s = effectiveScale();
+  return {
+    x: OB_PEN_MAP_X * s + pan.offsetX,
+    y: OB_PEN_MAP_Y * s + pan.offsetY + HEADER_H,
+    w: OB_PEN_MAP_W * s,
+    h: OB_PEN_MAP_H * s,
+  };
+}
+
+function showStep7a() {
+  const s = effectiveScale();
+  pan.offsetX = window.innerWidth  / 2 - (OB_PEN_MAP_X + OB_PEN_MAP_W / 2) * s;
+  pan.offsetY = (window.innerHeight - HEADER_H) / 2 - (OB_PEN_MAP_Y + OB_PEN_MAP_H / 2) * s;
+  clampPan();
+  applyPan();
+
+  setTimeout(() => {
+    const r  = _obPenScreenRect();
+    document.body.appendChild(makeSoftRectOverlay(r, 95));
+    document.body.appendChild(makeGlowRing(r, 96));
+
+    const bw = 270;
+    const bx = Math.max(8, Math.min(r.x + r.w + 20, window.innerWidth - bw - 8));
+    const by = Math.max(8, r.y + r.h / 2 - 90);
+    const bubble = makeBubble(bx, by, bw, `
+      In the <strong>coop</strong>, you can add a chicken representing
+      small thoughts or random ideas that don't need to be completed
+      in any particular timeframe — things you want to
+      <strong>research or explore later</strong>.
+    `, 'left', 'ob-step7a-next');
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step7a-next').addEventListener('click', () => {
+      clearOnboarding();
+      showStep7b();
+    });
+  }, 450);
+}
+
+
+// ============================================================
+// STEP 7b — Open add-chicken modal, demo chicken spawns on >
+// ============================================================
+
+function showStep7b() {
+  if (typeof openChickenModal === 'function') openChickenModal();
+
+  // Freeze modal inputs — user watches; only the > bubble button advances
+  _obFreezeModalBody();
+
+  // Hide grey chicken option so only white chicken is shown
+  const hideGrey = document.createElement('style');
+  hideGrey.className = 'ob-el';
+  hideGrey.textContent = '.chicken-type-btn[data-type="grey"] { display: none !important; }';
+  document.head.appendChild(hideGrey);
+
+  setTimeout(() => {
+    const modalBox = document.getElementById('modal-box');
+    if (!modalBox) { clearOnboarding(); _obSpawnDemoChicken(); showStep7c(); return; }
+
+    const r  = modalBox.getBoundingClientRect();
+    const bw = 260;
+    const bx = Math.max(8, Math.min(r.right + 16, window.innerWidth - bw - 8));
+    const by = Math.max(8, r.top + r.height / 2 - 80);
+    const bubble = makeBubble(bx, by, bw, `
+      <strong>What can wait until later?</strong><br><br>
+      Tasks you don't have to do right now but want to
+      <strong>explore later</strong>. Add notes too!
+    `, 'left', 'ob-step7b-next');
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step7b-next').addEventListener('click', () => {
+      clearOnboarding();
+      UI.hide();
+      _obSpawnDemoChicken();
+      setTimeout(showStep7c, 700);
+    });
+  }, 120);
+}
+
+function _obSpawnDemoChicken() {
+  if (typeof Chicken === 'undefined' || typeof chickenData === 'undefined') return;
+  const id   = Date.now();
+  const x    = 190;
+  const y    = 18;
+  const task = 'Something to research later...';
+  chickenData.push({ id, x, y, taskText: task, note: '', type: 'white' });
+  if (typeof saveChickens === 'function') saveChickens();
+  _obDemoChicken = new Chicken(id, x, y, task, '', 'white');
+  // Override the global hide so only this chicken is visible
+  _obDemoChicken.el.style.setProperty('visibility', 'visible', 'important');
+}
+
+function _obCleanupDemoChicken() {
+  if (!_obDemoChicken || typeof allChickens === 'undefined') return;
+  clearTimeout(_obDemoChicken.timer);
+  clearInterval(_obDemoChicken.walkInterval);
+  const idx = allChickens.indexOf(_obDemoChicken);
+  if (idx !== -1) allChickens.splice(idx, 1);
+  if (typeof chickenData !== 'undefined') {
+    chickenData = chickenData.filter(d => d.id !== _obDemoChicken.id);
+    if (typeof saveChickens === 'function') saveChickens();
+  }
+  if (_obDemoChicken.el && _obDemoChicken.el.parentNode) _obDemoChicken.el.remove();
+  _obDemoChicken = null;
+}
+
+
+// ============================================================
+// STEP 7c — Field with one chicken, circular spotlight
+// ============================================================
+
+function showStep7c() {
+  const s = effectiveScale();
+  pan.offsetX = window.innerWidth  / 2 - (OB_PEN_MAP_X + OB_PEN_MAP_W / 2) * s;
+  pan.offsetY = (window.innerHeight - HEADER_H) / 2 - (OB_PEN_MAP_Y + OB_PEN_MAP_H / 2) * s;
+  clampPan();
+  applyPan();
+
+  setTimeout(() => {
+    const chicken = _obDemoChicken;
+    if (!chicken || !document.body.contains(chicken.el)) {
+      _showStep7cFallback();
+      return;
+    }
+
+    const r  = chicken.el.getBoundingClientRect();
+    const cx = r.left + r.width  / 2;
+    const cy = r.top  + r.height / 2;
+    document.body.appendChild(makeCircularOverlay(cx, cy, 46, 95));
+    document.body.appendChild(makeCircularGlowRing(cx, cy, 46, 96));
+
+    const bw = 270;
+    const bx = Math.max(8, Math.min(cx + 62, window.innerWidth - bw - 8));
+    const by = Math.max(8, cy - 80);
+    const bubble = makeBubble(bx, by, bw, `
+      Once a chicken is added, it will <strong>not go away</strong>
+      unless you ask it to.
+    `, 'left', 'ob-step7c-next');
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step7c-next').addEventListener('click', () => {
+      clearOnboarding();
+      showStep7d();
+    });
+  }, 450);
+}
+
+function _showStep7cFallback() {
+  const r  = _obPenScreenRect();
+  const bw = 270;
+  const bx = Math.max(8, Math.min(r.x + r.w + 16, window.innerWidth - bw - 8));
+  const by = Math.max(8, r.y + r.h / 2 - 60);
+  const bubble = makeBubble(bx, by, bw, `
+    Once a chicken is added, it will <strong>not go away</strong>
+    unless you ask it to.
+  `, 'left', 'ob-step7c-next');
+  document.body.appendChild(bubble);
+  document.getElementById('ob-step7c-next').addEventListener('click', () => {
+    clearOnboarding();
+    showStep7d();
+  });
+}
+
+
+// ============================================================
+// STEP 7d — Sell modal: instruction to send back to barn
+// ============================================================
+
+function showStep7d() {
+  const chicken = _obDemoChicken;
+  if (!chicken || typeof openSellModal !== 'function') {
+    showStep7e();
+    return;
+  }
+
+  openSellModal(chicken);
+
+  setTimeout(() => {
+    _obFreezeModalBody();
+
+    const modalBox = document.getElementById('modal-box');
+    if (!modalBox) { showStep7e(); return; }
+
+    const r  = modalBox.getBoundingClientRect();
+    const bw = 260;
+    const bx = Math.max(8, Math.min(r.right + 16, window.innerWidth - bw - 8));
+    const by = Math.max(8, r.top + r.height / 2 - 80);
+    const bubble = makeBubble(bx, by, bw, `
+      You can <strong>send the chicken back to the barn</strong>
+      anytime once you've finished exploring that thought.
+    `, 'left', 'ob-step7d-next');
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step7d-next').addEventListener('click', () => {
+      clearOnboarding();
+      // Trigger the sell — plays farewell blink + walk-to-barn animation
+      const sellBtn = document.getElementById('sell-confirm-btn');
+      if (sellBtn) sellBtn.click();
+      else if (typeof sellChicken === 'function') { sellChicken(chicken); UI.hide(); }
+      _obDemoChicken = null; // already being cleaned up by sellChicken
+      showStep7e();
+    });
+  }, 200);
+}
+
+
+// ============================================================
+// STEP 7e — Egg reward instruction (plays over sell animation)
+// ============================================================
+
+function showStep7e() {
+  const s = effectiveScale();
+  pan.offsetX = window.innerWidth  / 2 - (OB_PEN_MAP_X + OB_PEN_MAP_W / 2) * s;
+  pan.offsetY = (window.innerHeight - HEADER_H) / 2 - (OB_PEN_MAP_Y + OB_PEN_MAP_H / 2) * s;
+  clampPan();
+  applyPan();
+
+  const r  = _obPenScreenRect();
+  const bw = 280;
+  const bx = Math.max(8, Math.min(r.x + r.w + 16, window.innerWidth - bw - 8));
+  const by = Math.max(8, r.y + r.h / 2 - 90);
+  const bubble = makeBubble(bx, by, bw, `
+    Once you send a chicken back to the barn, it will
+    <strong>lay an egg</strong> — that's your reward!<br><br>
+    Click the egg to <strong>sell it</strong> and generate more income.
+  `, 'left', 'ob-step7e-done', '✓');
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step7e-done').addEventListener('click', () => {
+    clearOnboarding();
+    _obFinish();
+  });
 }
 
 
