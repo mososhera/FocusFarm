@@ -89,7 +89,7 @@ function buildItemList() {
   let activeItem = null;
 
   SHOP_ITEMS.forEach(item => {
-    if (item.oneTime && localStorage.getItem('owned_' + item.id)) return;
+    if (item.oneTime && localStorage.getItem('owned_' + item.id) && !window.obActive) return;
 
     const row = document.createElement('div');
     row.className = 'shop-item-row';

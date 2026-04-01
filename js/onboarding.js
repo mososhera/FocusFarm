@@ -717,42 +717,87 @@ function showStep5() {
 
 
 // ============================================================
-// STEP 6 — Shop spotlight
+// STEP 6a — Spotlight the shop button
 // ============================================================
 
 function showStep6() {
   const shopBox = document.getElementById('shop-box');
-  if (!shopBox) {
-    window.obActive = false;
-    setZoomDisabled(false);
-    _obRemoveGlobalHide();
-    markOnboardingDone();
-    return;
-  }
+  if (!shopBox) { _obFinish(); return; }
 
   const r = shopBox.getBoundingClientRect();
   document.body.appendChild(makeSoftRectOverlay(r, 95));
   document.body.appendChild(makeGlowRing(r, 96));
 
-  const bw = 280;
-  // Place bubble to the left of the shop box; fall back below if too close to edge
+  const bw = 260;
   const bx = Math.max(8, r.left - bw - 16);
-  const by = Math.max(8, r.top + r.height / 2 - 90);
+  const by = Math.max(8, r.top + r.height / 2 - 60);
   const bubble = makeBubble(bx, by, bw, `
-    This is the <strong>Shop</strong>.<br><br>
-    Buy items here to <strong>decorate your farm</strong>,
-    add new types of farm features, and
-    <strong>categorise your tasks</strong> — more coming in the future!
-  `, 'right', 'ob-step6-done', '✓');
+    This is the <strong>Shop</strong> — click it anytime to browse
+    what's available for your farm.
+  `, 'right', 'ob-step6a-next');
   document.body.appendChild(bubble);
 
-  document.getElementById('ob-step6-done').addEventListener('click', () => {
-    window.obActive = false;
-    setZoomDisabled(false);
+  document.getElementById('ob-step6a-next').addEventListener('click', () => {
     clearOnboarding();
-    _obRemoveGlobalHide();
-    markOnboardingDone();
+    showStep6b();
   });
+}
+
+
+// ============================================================
+// STEP 6b — Open shop, spotlight item list
+// ============================================================
+
+function showStep6b() {
+  // Open the shop (obActive=true so all items are shown regardless of owned state)
+  if (typeof openShop === 'function') openShop();
+
+  // Disable the shop's own close button and backdrop click during onboarding
+  const obShopGuard = document.createElement('style');
+  obShopGuard.className = 'ob-el';
+  obShopGuard.textContent = '#shop-close, #shop-overlay { pointer-events: none !important; }';
+  document.head.appendChild(obShopGuard);
+
+  setTimeout(() => {
+    const list = document.getElementById('shop-item-list');
+    if (!list) { _obFinish(); return; }
+
+    const r = list.getBoundingClientRect();
+    document.body.appendChild(makeSoftRectOverlay(r, 105));
+    document.body.appendChild(makeGlowRing(r, 106));
+
+    const bw = 280;
+    // Bubble to the right of the list, arrow pointing left
+    const panelRight = (document.getElementById('shop-panel')?.getBoundingClientRect().right) ?? window.innerWidth;
+    const bx = Math.min(r.right + 16, panelRight - bw - 8);
+    const by = Math.max(8, r.top + r.height / 2 - 90);
+    const bubble = makeBubble(bx, by, bw, `
+      Browse and <strong>buy items</strong> here to decorate your farm,
+      add new types of farm features, and
+      <strong>categorise your tasks</strong> — with more coming in the future!
+    `, 'left', 'ob-step6b-done', '✓');
+    // Raise bubble above shop panel
+    bubble.style.zIndex = '107';
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step6b-done').addEventListener('click', () => {
+      clearOnboarding();
+      if (typeof closeShop === 'function') closeShop();
+      _obFinish();
+    });
+  }, 120);
+}
+
+
+// ============================================================
+// SHARED EXIT
+// ============================================================
+
+function _obFinish() {
+  window.obActive = false;
+  setZoomDisabled(false);
+  _obRemoveGlobalHide();
+  markOnboardingDone();
 }
 
 
