@@ -845,7 +845,7 @@ function showStep7a() {
     const bx = Math.max(8, Math.min(r.x + r.w + 20, window.innerWidth - bw - 8));
     const by = Math.max(8, r.y + r.h / 2 - 90);
     const bubble = makeBubble(bx, by, bw, `
-      In the <strong>coop</strong>, you can add a chicken representing
+      In the <strong>yard</strong>, you can add a chicken representing
       small thoughts or random ideas that don't need to be completed
       in any particular timeframe — things you want to
       <strong>research or explore later</strong>.
@@ -882,13 +882,13 @@ function showStep7b() {
 
     const r  = modalBox.getBoundingClientRect();
     const bw = 260;
-    const bx = Math.max(8, Math.min(r.right + 16, window.innerWidth - bw - 8));
+    const bx = Math.max(8, r.left - bw - 16);
     const by = Math.max(8, r.top + r.height / 2 - 80);
     const bubble = makeBubble(bx, by, bw, `
       <strong>What can wait until later?</strong><br><br>
       Tasks you don't have to do right now but want to
       <strong>explore later</strong>. Add notes too!
-    `, 'left', 'ob-step7b-next');
+    `, 'right', 'ob-step7b-next');
     document.body.appendChild(bubble);
 
     document.getElementById('ob-step7b-next').addEventListener('click', () => {
@@ -946,15 +946,33 @@ function showStep7c() {
       return;
     }
 
-    const r  = chicken.el.getBoundingClientRect();
-    const cx = r.left + r.width  / 2;
-    const cy = r.top  + r.height / 2;
-    document.body.appendChild(makeCircularOverlay(cx, cy, 46, 95));
-    document.body.appendChild(makeCircularGlowRing(cx, cy, 46, 96));
+    const r0 = chicken.el.getBoundingClientRect();
+    const cx0 = r0.left + r0.width  / 2;
+    const cy0 = r0.top  + r0.height / 2;
+    const circOverlay = makeCircularOverlay(cx0, cy0, 46, 95);
+    const circGlow    = makeCircularGlowRing(cx0, cy0, 46, 96);
+    document.body.appendChild(circOverlay);
+    document.body.appendChild(circGlow);
+
+    // Keep overlay centred on the chicken as it roams
+    const _obCircRadius = 46;
+    const _obCircFade   = 24;
+    const _obChickenTrackInterval = setInterval(() => {
+      const chicken = _obDemoChicken;
+      if (!chicken || !document.body.contains(chicken.el)) { clearInterval(_obChickenTrackInterval); return; }
+      const cr  = chicken.el.getBoundingClientRect();
+      const ncx = cr.left + cr.width  / 2;
+      const ncy = cr.top  + cr.height / 2;
+      const grad = `radial-gradient(circle at ${ncx}px ${ncy}px, transparent ${_obCircRadius - _obCircFade}px, black ${_obCircRadius + _obCircFade}px)`;
+      circOverlay.style.webkitMaskImage = grad;
+      circOverlay.style.maskImage       = grad;
+      circGlow.style.left = (ncx - _obCircRadius) + 'px';
+      circGlow.style.top  = (ncy - _obCircRadius) + 'px';
+    }, 100);
 
     const bw = 270;
-    const bx = Math.max(8, Math.min(cx + 62, window.innerWidth - bw - 8));
-    const by = Math.max(8, cy - 80);
+    const bx = Math.max(8, Math.min(cx0 + 62, window.innerWidth - bw - 8));
+    const by = Math.max(8, cy0 - 80);
     const bubble = makeBubble(bx, by, bw, `
       Once a chicken is added, it will <strong>not go away</strong>
       unless you ask it to.
@@ -962,6 +980,7 @@ function showStep7c() {
     document.body.appendChild(bubble);
 
     document.getElementById('ob-step7c-next').addEventListener('click', () => {
+      clearInterval(_obChickenTrackInterval);
       clearOnboarding();
       showStep7d();
     });
@@ -1004,14 +1023,22 @@ function showStep7d() {
     const modalBox = document.getElementById('modal-box');
     if (!modalBox) { showStep7e(); return; }
 
-    const r  = modalBox.getBoundingClientRect();
+    const sellBtn = document.getElementById('sell-confirm-btn');
     const bw = 260;
-    const bx = Math.max(8, Math.min(r.right + 16, window.innerWidth - bw - 8));
-    const by = Math.max(8, r.top + r.height / 2 - 80);
+    let bx, by;
+    if (sellBtn) {
+      const sr = sellBtn.getBoundingClientRect();
+      bx = Math.max(8, Math.min(sr.left + sr.width / 2 - bw / 2, window.innerWidth - bw - 8));
+      by = sr.bottom + 12;
+    } else {
+      const r = modalBox.getBoundingClientRect();
+      bx = Math.max(8, Math.min(r.left + r.width / 2 - bw / 2, window.innerWidth - bw - 8));
+      by = r.bottom + 12;
+    }
     const bubble = makeBubble(bx, by, bw, `
       You can <strong>send the chicken back to the barn</strong>
       anytime once you've finished exploring that thought.
-    `, 'left', 'ob-step7d-next');
+    `, 'up', 'ob-step7d-next');
     document.body.appendChild(bubble);
 
     document.getElementById('ob-step7d-next').addEventListener('click', () => {
