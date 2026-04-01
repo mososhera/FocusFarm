@@ -763,21 +763,19 @@ function showStep6b() {
     if (!list) { _obFinish(); return; }
 
     const r = list.getBoundingClientRect();
-    document.body.appendChild(makeSoftRectOverlay(r, 105));
-    document.body.appendChild(makeGlowRing(r, 106));
+    // z-index must exceed #shop-overlay (110) so elements appear above it
+    document.body.appendChild(makeGlowRing(r, 115));
 
     const bw = 280;
-    // Bubble to the right of the list, arrow pointing left
     const panelRight = (document.getElementById('shop-panel')?.getBoundingClientRect().right) ?? window.innerWidth;
     const bx = Math.min(r.right + 16, panelRight - bw - 8);
     const by = Math.max(8, r.top + r.height / 2 - 90);
+    // makeBubble sets z-index:201 — already above the shop overlay
     const bubble = makeBubble(bx, by, bw, `
       Browse and <strong>buy items</strong> here to decorate your farm,
       add new types of farm features, and
       <strong>categorise your tasks</strong> — with more coming in the future!
     `, 'left', 'ob-step6b-done', '✓');
-    // Raise bubble above shop panel
-    bubble.style.zIndex = '107';
     document.body.appendChild(bubble);
 
     document.getElementById('ob-step6b-done').addEventListener('click', () => {
