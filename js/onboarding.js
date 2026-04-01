@@ -7,6 +7,12 @@ const ONBOARD_KEY = 'onboardingDone';
 // The single soil patch used for the demo crop throughout onboarding
 const OB_PATCH_INDEX = 0;
 
+// Holds whatever was at OB_PATCH_INDEX before the demo was planted.
+// undefined  = save never taken (demo was never planted)
+// null       = patch was empty before the demo
+// object     = deep copy of the original crop
+let _obSavedCrop = undefined;
+
 // Crop field map coordinates — mirrors crops.js constants
 const OB_FIELD_MAP_X = 880;
 const OB_FIELD_MAP_Y = 280;
@@ -79,18 +85,14 @@ function markOnboardingDone() {
   localStorage.setItem(ONBOARD_KEY, '1');
 }
 
+// Called on skip path. Removes the demo crop and restores the original one (if any).
 function _obCleanupDemoCrop() {
   if (typeof cropData === 'undefined') return;
-  if (!cropData[OB_PATCH_INDEX]) return;
-  cropData[OB_PATCH_INDEX] = null;
+  if (_obSavedCrop === undefined) return; // demo was never planted
+  cropData[OB_PATCH_INDEX] = _obSavedCrop; // null if patch was empty; original crop otherwise
   saveCropData();
-  const patch = document.querySelector(`.soil-patch[data-index="${OB_PATCH_INDEX}"]`);
-  if (!patch) return;
-  patch.classList.remove('crop-complete', 'watered');
-  ['.crop-sprite', '.crop-label', '.crop-timer'].forEach(sel => {
-    const el = patch.querySelector(sel);
-    if (el) el.remove();
-  });
+  updateCropSprite(OB_PATCH_INDEX);
+  _obSavedCrop = undefined;
 }
 
 function exitOnboarding() {
@@ -337,6 +339,11 @@ function showStep4c() {
 
   document.getElementById('ob-step4c-next').addEventListener('click', () => {
     clearOnboarding();
+
+    // Save whatever is already at this patch so we can restore it later
+    _obSavedCrop = (typeof cropData !== 'undefined' && cropData[OB_PATCH_INDEX])
+      ? JSON.parse(JSON.stringify(cropData[OB_PATCH_INDEX]))
+      : null;
 
     // Plant a demo crop at OB_PATCH_INDEX (30 s so the timer is visible)
     cropData[OB_PATCH_INDEX] = {
@@ -635,7 +642,7 @@ function showStep4g() {
 
       document.getElementById('ob-step4g-next').addEventListener('click', () => {
         clearOnboarding();
-        _obPlayHarvestAnimation();
+        _obDoHarvest();
         setTimeout(showStep5, 1200);
       });
     }, 450);
@@ -655,21 +662,27 @@ function _showStep4gFallback() {
 
   document.getElementById('ob-step4g-next').addEventListener('click', () => {
     clearOnboarding();
-    _obPlayHarvestAnimation();
+    _obDoHarvest();
     setTimeout(showStep5, 1200);
   });
 }
 
-// Play the harvest float + earn float animations at the demo patch position.
-function _obPlayHarvestAnimation() {
-  // Patch 0 centre in farm-map space
-  const mapX = OB_FIELD_MAP_X + 22;
-  const mapY = OB_FIELD_MAP_Y;
-  if (typeof showHarvestAnimation === 'function') {
-    showHarvestAnimation(mapX, mapY, HARVEST_IMAGES.turnip);
+// Harvest the demo crop: plays animation, adds money, removes it from the patch,
+// then restores whatever crop was there before onboarding started.
+function _obDoHarvest() {
+  if (typeof clearCrop === 'function') {
+    clearCrop(OB_PATCH_INDEX, true); // plays harvest + earn animations, calls earnMoney, clears patch
   }
-  if (typeof showEarnAnimation === 'function') {
-    showEarnAnimation(mapX + 34, mapY, PLANTS.turnip.sellPrice);
+  // Hide the demo-patch show-override so the restored crop stays hidden until
+  // onboarding fully exits (ob-global-hide is still in effect during step 5).
+  const showDemo = document.getElementById('ob-show-demo');
+  if (showDemo) showDemo.remove();
+  // Restore the original crop (or null if the patch was empty before onboarding)
+  if (typeof cropData !== 'undefined' && _obSavedCrop !== undefined) {
+    cropData[OB_PATCH_INDEX] = _obSavedCrop;
+    saveCropData();
+    updateCropSprite(OB_PATCH_INDEX);
+    _obSavedCrop = undefined;
   }
 }
 
