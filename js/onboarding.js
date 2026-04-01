@@ -342,11 +342,15 @@ function showStep4c() {
 function showStep4d() {
   setZoomDisabled(true);
 
-  // Hide every soil patch except the demo one
+  // Hide only the crop content on non-demo patches so all soil is visible
+  // but ongoing crops/timers elsewhere don't distract
   const hideStyle = document.createElement('style');
   hideStyle.className = 'ob-el';
   hideStyle.textContent = `
-    .soil-patch:not([data-index="${OB_PATCH_INDEX}"]) { visibility: hidden !important; }
+    .soil-patch:not([data-index="${OB_PATCH_INDEX}"]) .crop-sprite,
+    .soil-patch:not([data-index="${OB_PATCH_INDEX}"]) .crop-label,
+    .soil-patch:not([data-index="${OB_PATCH_INDEX}"]) .crop-timer,
+    .soil-patch:not([data-index="${OB_PATCH_INDEX}"]) .crop-timer-add { visibility: hidden !important; }
   `;
   document.head.appendChild(hideStyle);
 
