@@ -453,6 +453,12 @@ function _showStep4eSpotlight() {
   const yesBtn = document.getElementById('water-yes-btn');
   if (!yesBtn) { _showStep4eFallback(); return; }
 
+  // Disable both water-modal buttons — only exit / › can advance
+  const btnFreeze = document.createElement('style');
+  btnFreeze.className = 'ob-el';
+  btnFreeze.textContent = '#water-yes-btn, #water-later-btn { pointer-events: none !important; opacity: 0.4 !important; }';
+  document.head.appendChild(btnFreeze);
+
   const r  = yesBtn.getBoundingClientRect();
   document.body.appendChild(makeGlowRing(r, 210));
 
