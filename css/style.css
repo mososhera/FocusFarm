@@ -1462,60 +1462,70 @@ body.placement-active * {
   pointer-events: none;
   z-index: 10;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: stretch;
-  min-width: 36px;
-}
-
-.crop-timer.pausable {
-  pointer-events: auto;
-}
-
-.crop-timer.pausable:hover {
-  border-color: #f5c842;
 }
 
 .crop-timer.paused {
   border-color: #8b5e3c;
 }
 
-/* + button — top row inside the timer box */
-.crop-timer-add {
-  background: transparent;
-  color: #90c878;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 6px;
-  padding: 2px 5px;
-  border: none;
-  border-bottom: 1px solid #3a2010;
-  border-radius: 0;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.4;
-  text-align: center;
-}
-
-.crop-timer-add:hover {
-  color: #f5c842;
-}
-
-/* Time + play/pause icon — bottom row inside the timer box */
+/* Time display — left side, vertically centred */
 .crop-timer-display {
   color: #f5c842;
   font-family: 'Press Start 2P', monospace;
   font-size: 6px;
-  padding: 2px 5px;
+  padding: 0 5px;
   line-height: 1.4;
-  text-align: center;
+  display: flex;
+  align-items: center;
 }
 
 .crop-timer.paused .crop-timer-display {
   color: #c8a87a;
 }
 
-.crop-timer.pausable .crop-timer-display {
-  cursor: pointer;
+/* Right column: + stacked above ▶/⏸ */
+.crop-timer-btns {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #3a2010;
 }
+
+/* Shared style for both right-column buttons */
+.crop-timer-add,
+.crop-timer-pause {
+  flex: 1;
+  background: transparent;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  padding: 2px 4px;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+  line-height: 1.4;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.crop-timer-add {
+  color: #90c878;
+  border-bottom: 1px solid #3a2010;
+}
+
+.crop-timer-add:hover  { color: #f5c842; }
+
+.crop-timer-pause {
+  color: #f5c842;
+}
+
+.crop-timer.paused .crop-timer-pause {
+  color: #c8a87a;
+}
+
+.crop-timer-pause:hover { color: #fff; }
 
 /* ============================================================
    WATER MODAL OPTIONS (timer + pause checkboxes)

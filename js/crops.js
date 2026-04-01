@@ -513,7 +513,16 @@ function updateCropTimer(index) {
     timerEl.className = 'crop-timer';
     patch.appendChild(timerEl);
 
-    // + button — top row
+    // Left: time display (vertically centred)
+    const displayEl = document.createElement('div');
+    displayEl.className = 'crop-timer-display';
+    timerEl.appendChild(displayEl);
+
+    // Right column: + on top, pause/play on bottom
+    const btns = document.createElement('div');
+    btns.className = 'crop-timer-btns';
+    timerEl.appendChild(btns);
+
     const addBtn = document.createElement('button');
     addBtn.className = 'crop-timer-add';
     addBtn.textContent = '+';
@@ -531,27 +540,28 @@ function updateCropTimer(index) {
       updateCropTimer(index);
       updateCropSprite(index);
     });
-    timerEl.appendChild(addBtn);
+    btns.appendChild(addBtn);
 
-    // Time + icon display — bottom row
-    const displayEl = document.createElement('div');
-    displayEl.className = 'crop-timer-display';
     if (crop.pauseEnabled) {
       timerEl.classList.add('pausable');
-      displayEl.addEventListener('click', (e) => {
+      const pauseBtn = document.createElement('button');
+      pauseBtn.className = 'crop-timer-pause';
+      pauseBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (cropData[index] && cropData[index].paused) resumeCrop(index);
         else pauseCrop(index);
       });
+      btns.appendChild(pauseBtn);
     }
-    timerEl.appendChild(displayEl);
   }
 
-  const elapsed     = getElapsed(crop);
-  const remaining   = Math.max(0, crop.totalMs - elapsed);
-  const icon        = crop.pauseEnabled ? (crop.paused ? ' ⏸' : ' ▶') : '';
-  const displayEl   = timerEl.querySelector('.crop-timer-display');
-  if (displayEl) displayEl.textContent = formatRemaining(remaining) + icon;
+  const elapsed   = getElapsed(crop);
+  const remaining = Math.max(0, crop.totalMs - elapsed);
+  const displayEl = timerEl.querySelector('.crop-timer-display');
+  if (displayEl) displayEl.textContent = formatRemaining(remaining);
+
+  const pauseBtn = timerEl.querySelector('.crop-timer-pause');
+  if (pauseBtn) pauseBtn.textContent = crop.paused ? '⏸' : '▶';
 
   timerEl.classList.toggle('paused', !!crop.paused);
   timerEl.classList.toggle('done',   crop.done === true);
