@@ -691,6 +691,16 @@ function openCropInfoModal(index) {
       document.getElementById('info-task-name-input').value = crop.taskText || '';
       document.getElementById('info-note-input').value      = crop.note     || '';
 
+      // ── Default tab: checklist-only → show checklist; otherwise notes ──────
+      const hasNote      = !!(crop.note && crop.note.trim());
+      const hasChecklist = !!(crop.checklist && crop.checklist.length);
+      if (hasChecklist && !hasNote) {
+        document.querySelectorAll('.tab-btn').forEach(b =>
+          b.classList.toggle('active', b.dataset.tab === 'checklist'));
+        document.getElementById('tab-notes').style.display     = 'none';
+        document.getElementById('tab-checklist').style.display = '';
+      }
+
       // ── Auto-save helper ─────────────────────────────────
       function saveEdits() {
         const nameInput = document.getElementById('info-task-name-input');
