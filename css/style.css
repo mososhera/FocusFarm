@@ -1452,24 +1452,22 @@ body.placement-active * {
    ============================================================ */
 .crop-timer {
   position: absolute;
-  top: -18px;
+  bottom: calc(100% + 2px);
   left: 50%;
   transform: translateX(-50%);
   background: rgba(20, 10, 5, 0.88);
-  color: #f5c842;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 6px;
-  padding: 2px 5px;
   border: 1px solid #5a3020;
   border-radius: 2px;
   white-space: nowrap;
   pointer-events: none;
   z-index: 10;
-  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 36px;
 }
 
 .crop-timer.pausable {
-  cursor: pointer;
   pointer-events: auto;
 }
 
@@ -1478,41 +1476,45 @@ body.placement-active * {
 }
 
 .crop-timer.paused {
-  color: #c8a87a;
   border-color: #8b5e3c;
 }
 
-.crop-timer.paused::after {
-  content: ' ⏸';
-}
-
-.crop-timer.pausable:not(.paused)::after {
-  content: ' ▶';
-}
-
-/* + button above the crop timer — adds time per click */
+/* + button — top row inside the timer box */
 .crop-timer-add {
-  position: absolute;
-  top: -34px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(10, 20, 10, 0.85);
+  background: transparent;
   color: #90c878;
   font-family: 'Press Start 2P', monospace;
-  font-size: 8px;
-  padding: 1px 5px;
-  border: 1px solid #4a7c3f;
-  border-radius: 2px;
+  font-size: 6px;
+  padding: 2px 5px;
+  border: none;
+  border-bottom: 1px solid #3a2010;
+  border-radius: 0;
   cursor: pointer;
   pointer-events: auto;
-  z-index: 11;
   line-height: 1.4;
-  white-space: nowrap;
+  text-align: center;
 }
 
 .crop-timer-add:hover {
-  border-color: #f5c842;
   color: #f5c842;
+}
+
+/* Time + play/pause icon — bottom row inside the timer box */
+.crop-timer-display {
+  color: #f5c842;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  padding: 2px 5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.crop-timer.paused .crop-timer-display {
+  color: #c8a87a;
+}
+
+.crop-timer.pausable .crop-timer-display {
+  cursor: pointer;
 }
 
 /* ============================================================

@@ -503,9 +503,7 @@ function updateCropTimer(index) {
   // Timer was hidden by user — remove the box if it exists and bail
   if (crop.timerHidden) {
     const existing = patch.querySelector('.crop-timer');
-    const addBtn   = patch.querySelector('.crop-timer-add');
     if (existing) existing.remove();
-    if (addBtn)   addBtn.remove();
     return;
   }
 
@@ -515,27 +513,14 @@ function updateCropTimer(index) {
     timerEl.className = 'crop-timer';
     patch.appendChild(timerEl);
 
-    if (crop.pauseEnabled) {
-      timerEl.classList.add('pausable');
-      timerEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (cropData[index] && cropData[index].paused) resumeCrop(index);
-        else pauseCrop(index);
-      });
-    }
-  }
-
-  // + button above the timer
-  let addBtn = patch.querySelector('.crop-timer-add');
-  if (!addBtn) {
-    addBtn = document.createElement('button');
+    // + button — top row
+    const addBtn = document.createElement('button');
     addBtn.className = 'crop-timer-add';
     addBtn.textContent = '+';
     addBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const mins = (typeof appSettings !== 'undefined' && appSettings.addTimeMin) || 10;
       cropData[index].totalMs += mins * 60 * 1000;
-      // If the crop had already hit final stage, reopen it
       if (cropData[index].done) {
         cropData[index].done = false;
         cropData[index].timerHidden = false;
@@ -546,12 +531,28 @@ function updateCropTimer(index) {
       updateCropTimer(index);
       updateCropSprite(index);
     });
-    patch.appendChild(addBtn);
+    timerEl.appendChild(addBtn);
+
+    // Time + icon display — bottom row
+    const displayEl = document.createElement('div');
+    displayEl.className = 'crop-timer-display';
+    if (crop.pauseEnabled) {
+      timerEl.classList.add('pausable');
+      displayEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (cropData[index] && cropData[index].paused) resumeCrop(index);
+        else pauseCrop(index);
+      });
+    }
+    timerEl.appendChild(displayEl);
   }
 
-  const elapsed   = getElapsed(crop);
-  const remaining = Math.max(0, crop.totalMs - elapsed);
-  timerEl.textContent = formatRemaining(remaining);
+  const elapsed     = getElapsed(crop);
+  const remaining   = Math.max(0, crop.totalMs - elapsed);
+  const icon        = crop.pauseEnabled ? (crop.paused ? ' ⏸' : ' ▶') : '';
+  const displayEl   = timerEl.querySelector('.crop-timer-display');
+  if (displayEl) displayEl.textContent = formatRemaining(remaining) + icon;
+
   timerEl.classList.toggle('paused', !!crop.paused);
   timerEl.classList.toggle('done',   crop.done === true);
 }
