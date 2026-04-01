@@ -123,7 +123,8 @@ function showStep2() {
     .soil-patch .crop-sprite,
     .soil-patch .crop-label,
     .soil-patch .crop-timer,
-    .soil-patch .crop-timer-add { visibility: hidden !important; }
+    .soil-patch .crop-timer-add,
+    .chicken { visibility: hidden !important; }
   `;
   document.head.appendChild(hideStyle);
 
