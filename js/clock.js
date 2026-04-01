@@ -16,7 +16,7 @@ const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Satur
 function buildClockBox() {
   const box = document.createElement('div');
   box.id = 'clock-box';
-  document.body.appendChild(box);
+  (document.getElementById('ui-right-panel') || document.body).appendChild(box);
 
   updateClock();
   setInterval(updateClock, 1000);

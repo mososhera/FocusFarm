@@ -187,12 +187,13 @@ function buildWeatherBoxes() {
   canvas.width  = 16;
   canvas.height = 16;
   iconBox.appendChild(canvas);
-  document.body.appendChild(iconBox);
+  const panel = document.getElementById('ui-right-panel') || document.body;
+  panel.appendChild(iconBox);
 
   const tempBox = document.createElement('div');
   tempBox.id = 'weather-temp-box';
   tempBox.innerHTML = '<div class="weather-temp">--°</div>';
-  document.body.appendChild(tempBox);
+  panel.appendChild(tempBox);
 }
 
 function updateWeatherUI(temp, code, windspeed) {

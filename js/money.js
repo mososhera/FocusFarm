@@ -47,7 +47,7 @@ function buildMoneyBox() {
     <div class="money-label">Balance</div>
     <div class="money-value">$0000</div>
   `;
-  document.body.appendChild(box);
+  (document.getElementById('ui-right-panel') || document.body).appendChild(box);
   renderMoney();
 }
 

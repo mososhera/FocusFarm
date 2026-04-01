@@ -254,12 +254,31 @@ img, .pixel-art {
 }
 
 /* ============================================================
+   UI RIGHT PANEL
+   Fixed wrapper that holds the clock, money, and weather widgets.
+   Scales with browser window width via --ui-scale (set by JS).
+   transform-origin: top right keeps the panel anchored to the
+   top-right corner as it scales down on narrower windows.
+   ============================================================ */
+#ui-right-panel {
+  position: fixed;
+  top: 56px;
+  right: 0;
+  width: 360px;
+  height: 240px;
+  pointer-events: none;
+  transform-origin: top right;
+  transform: scale(var(--ui-scale, 1));
+  z-index: 50;
+}
+
+/* ============================================================
    CLOCK BOX
    Sized to 3×2 soil patches (142×91px). Top-right of the map.
    ============================================================ */
 #clock-box {
-  position: fixed;
-  top: 72px;
+  position: absolute;
+  top: 16px;
   right: 16px;
   width: 248px;
   height: 118px;
@@ -307,7 +326,7 @@ img, .pixel-art {
    ============================================================ */
 #weather-icon-box,
 #weather-temp-box {
-  position: fixed;
+  position: absolute;
   right: 272px;
   width: 80px;
   background: #2c1810;
@@ -323,12 +342,12 @@ img, .pixel-art {
 }
 
 #weather-icon-box {
-  top: 72px;
+  top: 16px;
   height: 57px;
 }
 
 #weather-temp-box {
-  top: 134px; /* 72 + 57 + 5 gap */
+  top: 78px; /* 16 + 57 + 5 gap */
   height: 57px;
   font-family: 'Press Start 2P', monospace;
 }
@@ -351,8 +370,8 @@ img, .pixel-art {
    Sits below the clock box, top-right corner.
    ============================================================ */
 #money-box {
-  position: fixed;
-  top: 202px; /* 72px (clock top) + 118px (clock height) + 12px gap */
+  position: absolute;
+  top: 146px; /* 16px (clock top) + 118px (clock height) + 12px gap */
   right: 16px;
   width: 248px;
   background: #2c1810;
@@ -860,6 +879,8 @@ img, .pixel-art {
   align-items: center;
   gap: 10px;
   z-index: 60;
+  transform-origin: bottom right;
+  transform: scale(var(--ui-scale, 1));
 }
 
 #question-box,

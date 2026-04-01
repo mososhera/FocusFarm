@@ -223,8 +223,15 @@ function centreMap() {
   syncZoomWidget();
 }
 
-window.addEventListener('load', centreMap);
-window.addEventListener('resize', centreMap);
+// Scale the fixed UI panel (clock/money/weather/zoom) with browser window width.
+// Reference width is 1440px (full size). Clamps between 0.5 and 1.
+function updateUIScale() {
+  const scale = Math.min(1, Math.max(0.5, window.innerWidth / 1440));
+  document.documentElement.style.setProperty('--ui-scale', scale);
+}
+
+window.addEventListener('load', () => { centreMap(); updateUIScale(); });
+window.addEventListener('resize', () => { centreMap(); updateUIScale(); });
 
 
 // ============================================================
