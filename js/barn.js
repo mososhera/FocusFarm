@@ -354,6 +354,7 @@ const barnEl = document.getElementById('barn');
 
 barnEl.addEventListener('click', () => {
   if (window.hasDragged) return;
+  if (window.obActive) return;
   openBarnModal();
 });
 

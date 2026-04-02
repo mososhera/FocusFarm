@@ -13,8 +13,17 @@ const OB_PEN_MAP_Y = 243;   // TOP_Y = BARN_BOTTOM
 const OB_PEN_MAP_W = 413;   // TR_X(671) − TL_X(258)
 const OB_PEN_MAP_H = 454;   // SIDE_BOTTOM_Y(697) − TOP_Y(243)
 
+// Barn map coordinates (mirrors CSS #barn left/top/width/height)
+const OB_BARN_MAP_X = 400;
+const OB_BARN_MAP_Y = 118;
+const OB_BARN_MAP_W = 158;
+const OB_BARN_MAP_H = 175;
+
 // Demo chicken Chicken instance (steps 7b–7e)
 let _obDemoChicken = null;
+
+// ID of the demo barn task added in step 8b; cleaned up on finish/exit
+let _obDemoBarnTaskId = null;
 
 // Holds whatever was at OB_PATCH_INDEX before the demo was planted.
 // undefined  = save never taken (demo was never planted)
@@ -113,6 +122,7 @@ function exitOnboarding() {
   markOnboardingDone();
   _obCleanupDemoCrop();
   _obCleanupDemoChicken();
+  _obCleanupDemoBarnTask();
   document.querySelectorAll('#pen-interior img[src*="egg"]').forEach(el => el.remove());
   const can = document.getElementById('watering-can');
   if (can && typeof returnCanToStump === 'function') returnCanToStump(can);
@@ -1100,14 +1110,156 @@ function showStep7e() {
       arrowDir = 'left';
     }
 
-    const bubble = makeBubble(bx, by, bw, bodyHtml, arrowDir, 'ob-step7e-done', '✓');
+    const bubble = makeBubble(bx, by, bw, bodyHtml, arrowDir, 'ob-step7e-done');
     document.body.appendChild(bubble);
 
     document.getElementById('ob-step7e-done').addEventListener('click', () => {
       clearOnboarding();
-      _obFinish();
+      showStep8a();
     });
   }, 300);
+}
+
+
+// ============================================================
+// STEP 8a — Spotlight barn with hover-style shine (no dark overlay)
+// ============================================================
+
+function _obBarnScreenRect() {
+  const s = effectiveScale();
+  return {
+    x: OB_BARN_MAP_X * s + pan.offsetX,
+    y: OB_BARN_MAP_Y * s + pan.offsetY + HEADER_H,
+    w: OB_BARN_MAP_W * s,
+    h: OB_BARN_MAP_H * s,
+  };
+}
+
+function showStep8a() {
+  const s = effectiveScale();
+  pan.offsetX = window.innerWidth  / 2 - (OB_BARN_MAP_X + OB_BARN_MAP_W / 2) * s;
+  pan.offsetY = (window.innerHeight - HEADER_H) / 2 - (OB_BARN_MAP_Y + OB_BARN_MAP_H / 2) * s;
+  clampPan();
+  applyPan();
+
+  setTimeout(() => {
+    // Apply hover shine directly (no dark overlay — barn shines on its own)
+    const shine = document.createElement('style');
+    shine.className = 'ob-el';
+    shine.textContent = '#barn img { filter: brightness(1.18) drop-shadow(0 0 10px rgba(255, 200, 50, 0.75)) !important; }';
+    document.head.appendChild(shine);
+
+    const r  = _obBarnScreenRect();
+    document.body.appendChild(makeGlowRing(r, 96));
+
+    const bw = 270;
+    const bx = Math.max(8, Math.min(r.x + r.w + 20, window.innerWidth - bw - 8));
+    const by = Math.max(8, r.y + r.h / 2 - 90);
+    const bubble = makeBubble(bx, by, bw, `
+      In the <strong>barn</strong>, you can add your learning goals and tasks —
+      so you always know what you're working towards.
+    `, 'left', 'ob-step8a-next');
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step8a-next').addEventListener('click', () => {
+      clearOnboarding();
+      showStep8b();
+    });
+  }, 450);
+}
+
+
+// ============================================================
+// STEP 8b — Open barn modal, show task input + frequency choice
+// ============================================================
+
+function showStep8b() {
+  if (typeof openBarnModal === 'function') openBarnModal();
+
+  setTimeout(() => {
+    _obFreezeModalBody();
+    const modalBox = document.getElementById('modal-box');
+    if (!modalBox) { _obAddDemoBarnTask(); setTimeout(showStep8c, 300); return; }
+
+    const r  = modalBox.getBoundingClientRect();
+    const bw = 270;
+    const bx = Math.max(8, Math.min(r.right + 16, window.innerWidth - bw - 8));
+    const by = Math.max(8, r.top + r.height / 2 - 100);
+    const bubble = makeBubble(bx, by, bw, `
+      Add a task here — it'll show up in the list for you to check off.<br><br>
+      Choose <strong>one-time only</strong>, or set it to <strong>recurring</strong>
+      so it reappears automatically on your schedule.
+    `, 'left', 'ob-step8b-next');
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step8b-next').addEventListener('click', () => {
+      clearOnboarding();
+      _obAddDemoBarnTask();
+      if (typeof UI !== 'undefined') UI.hide();
+      setTimeout(showStep8c, 400);
+    });
+  }, 200);
+}
+
+function _obAddDemoBarnTask() {
+  if (typeof barnTasks === 'undefined') return;
+  _obDemoBarnTaskId = Date.now();
+  barnTasks.push({ id: _obDemoBarnTaskId, text: 'Read for 20 minutes', done: false, recurrence: null, nextOccurrence: null });
+  if (typeof saveBarnTasks === 'function') saveBarnTasks();
+  if (typeof updateBarnLight === 'function') updateBarnLight();
+}
+
+function _obCleanupDemoBarnTask() {
+  if (_obDemoBarnTaskId === null || typeof barnTasks === 'undefined') return;
+  barnTasks = barnTasks.filter(t => t.id !== _obDemoBarnTaskId);
+  _obDemoBarnTaskId = null;
+  if (typeof saveBarnTasks === 'function') saveBarnTasks();
+  if (typeof updateBarnLight === 'function') updateBarnLight();
+}
+
+
+// ============================================================
+// STEP 8c — Back to map, barn windows lit, explain the signal
+// ============================================================
+
+function showStep8c() {
+  const s = effectiveScale();
+  pan.offsetX = window.innerWidth  / 2 - (OB_BARN_MAP_X + OB_BARN_MAP_W / 2) * s;
+  pan.offsetY = (window.innerHeight - HEADER_H) / 2 - (OB_BARN_MAP_Y + OB_BARN_MAP_H / 2) * s;
+  clampPan();
+  applyPan();
+
+  setTimeout(() => {
+    // Override the global hide so barn panes are visible for this step
+    const showPanes = document.createElement('style');
+    showPanes.className = 'ob-el';
+    showPanes.textContent = '.barn-pane { visibility: visible !important; }';
+    document.head.appendChild(showPanes);
+
+    // Hover shine again so the barn remains highlighted
+    const shine = document.createElement('style');
+    shine.className = 'ob-el';
+    shine.textContent = '#barn img { filter: brightness(1.18) drop-shadow(0 0 10px rgba(255, 200, 50, 0.75)) !important; }';
+    document.head.appendChild(shine);
+
+    const r  = _obBarnScreenRect();
+    document.body.appendChild(makeGlowRing(r, 96));
+
+    const bw = 270;
+    const bx = Math.max(8, Math.min(r.x + r.w + 20, window.innerWidth - bw - 8));
+    const by = Math.max(8, r.y + r.h / 2 - 90);
+    const bubble = makeBubble(bx, by, bw, `
+      Once you add a task, the <strong>barn windows light up</strong> —
+      your reminder to drop in and check on your learning goals.
+    `, 'left', 'ob-step8c-done', '✓');
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step8c-done').addEventListener('click', () => {
+      clearOnboarding();
+      _obCleanupDemoBarnTask();
+      _obFinish();
+    });
+  }, 450);
 }
 
 
