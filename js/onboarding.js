@@ -1195,11 +1195,48 @@ function showStep8b() {
 
     document.getElementById('ob-step8b-next').addEventListener('click', () => {
       clearOnboarding();
+      // Reveal recurring options so the next step can spotlight them
+      const recurringBtn = document.getElementById('barn-type-recurring');
+      const oneTimeBtn   = document.getElementById('barn-type-onetime');
+      const recurOptions = document.getElementById('barn-recur-options');
+      if (recurringBtn) recurringBtn.classList.add('selected');
+      if (oneTimeBtn)   oneTimeBtn.classList.remove('selected');
+      if (recurOptions) recurOptions.style.display = '';
+      setTimeout(showStep8b2, 80);
+    });
+  }, 200);
+}
+
+
+// ============================================================
+// STEP 8b2 — Spotlight recurring sub-options (daily/weekly/monthly)
+// ============================================================
+
+function showStep8b2() {
+  _obFreezeModalBody();
+
+  setTimeout(() => {
+    const modalBox = document.getElementById('modal-box');
+    if (!modalBox) { _obAddDemoBarnTask(); if (typeof UI !== 'undefined') UI.hide(); setTimeout(showStep8c, 300); return; }
+
+    const r  = modalBox.getBoundingClientRect();
+    const bw = 270;
+    const bx = Math.max(8, Math.min(r.right + 16, window.innerWidth - bw - 8));
+    const by = Math.max(8, r.top + r.height / 2 - 100);
+    const bubble = makeBubble(bx, by, bw, `
+      For recurring tasks, pick how often it should come back —
+      <strong>daily</strong>, <strong>weekly</strong>, or <strong>monthly</strong>.<br><br>
+      Once you check it off, it reappears automatically on that schedule.
+    `, 'left', 'ob-step8b2-next');
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step8b2-next').addEventListener('click', () => {
+      clearOnboarding();
       _obAddDemoBarnTask();
       if (typeof UI !== 'undefined') UI.hide();
       setTimeout(showStep8c, 400);
     });
-  }, 200);
+  }, 80);
 }
 
 function _obAddDemoBarnTask() {
