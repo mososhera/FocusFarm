@@ -70,6 +70,7 @@ function _obApplyGlobalHide() {
     .soil-patch .crop-sprite,
     .soil-patch .crop-label,
     .soil-patch .crop-timer { visibility: hidden !important; }
+    .task-list { display: none !important; }
   `;
   document.head.appendChild(s);
 }
