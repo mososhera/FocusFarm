@@ -211,6 +211,7 @@ function showStep2() {
       you want to complete within a certain time frame.
     `, 'right', 'ob-step2-next');
     document.body.appendChild(bubble);
+    _obAddSkipButton(bubble, () => { setZoomDisabled(false); showStep5(); });
 
     document.getElementById('ob-step2-next').addEventListener('click', () => {
       setZoomDisabled(false);
@@ -736,6 +737,7 @@ function showStep5() {
     decorate them, and unlock more features in the future!
   `, 'right', 'ob-step5-done');
   document.body.appendChild(bubble);
+  _obAddSkipButton(bubble, () => showStep6());
 
   document.getElementById('ob-step5-done').addEventListener('click', () => {
     clearOnboarding();
@@ -764,6 +766,7 @@ function showStep6() {
     what's available for your farm.
   `, 'right', 'ob-step6a-next');
   document.body.appendChild(bubble);
+  _obAddSkipButton(bubble, () => showStep7a());
 
   document.getElementById('ob-step6a-next').addEventListener('click', () => {
     clearOnboarding();
@@ -865,6 +868,7 @@ function showStep7a() {
       <strong>research or explore later</strong>.
     `, 'left', 'ob-step7a-next');
     document.body.appendChild(bubble);
+    _obAddSkipButton(bubble, () => showStep8a());
 
     document.getElementById('ob-step7a-next').addEventListener('click', () => {
       clearOnboarding();
@@ -1164,6 +1168,7 @@ function showStep8a() {
       so you always know what you're working towards.
     `, 'left', 'ob-step8a-next');
     document.body.appendChild(bubble);
+    _obAddSkipButton(bubble, () => _obFinish());
 
     document.getElementById('ob-step8a-next').addEventListener('click', () => {
       clearOnboarding();
@@ -1307,6 +1312,21 @@ function showStep8c() {
 // ============================================================
 // HELPERS
 // ============================================================
+
+// Insert a "skip" button to the left of the exit button in a bubble.
+// onSkip() is called after clearOnboarding() so the next step starts clean.
+function _obAddSkipButton(bubble, onSkip) {
+  const footer  = bubble.querySelector('.ob-bubble-footer');
+  const exitBtn = footer.querySelector('.ob-btn-exit');
+  const skipBtn = document.createElement('button');
+  skipBtn.className   = 'ob-btn-skip';
+  skipBtn.textContent = 'skip';
+  skipBtn.addEventListener('click', () => {
+    clearOnboarding();
+    onSkip();
+  });
+  footer.insertBefore(skipBtn, exitBtn);
+}
 
 // Freeze all interactions inside the plant modal body (inputs, buttons).
 // Called at the start of each modal-spotlight step.

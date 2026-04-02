@@ -2477,6 +2477,21 @@ body.placement-active * {
   padding: 4px 10px;
 }
 
+.ob-btn-skip {
+  font-family: sans-serif;
+  font-size: 11px;
+  background: transparent;
+  color: #7a6050;
+  border: 1px solid #7a6050;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ob-btn-skip:hover {
+  color: #a08060;
+  border-color: #a08060;
+}
+
 /* ── Step 2: Spotlight ───────────────────────────────────── */
 #ob-spotlight {
   border: 2px solid rgba(245,200,50,0.5);
