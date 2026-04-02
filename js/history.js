@@ -52,6 +52,12 @@ const TYPE_ICON = { crop: '🌾', chicken: '🐔', barn: '📚' };
 // ============================================================
 
 function buildHistoryContent() {
+  if (window.obActive) {
+    return {
+      leftHTML:  `<div class="nb-title">Task Log</div><div class="nb-subtitle">Last 7 days</div><div class="nb-divider"></div><div class="nb-stat">🌾 Crops harvested &nbsp;<strong>0</strong></div><div class="nb-stat">🐔 Returned to barn &nbsp;<strong>0</strong></div><div class="nb-stat">📚 Learning tasks &nbsp;<strong>0</strong></div><div class="nb-divider"></div><div class="nb-total">Total &nbsp;<strong>0</strong> tasks</div>`,
+      rightHTML: '<div class="nb-empty">Nothing completed yet.<br>Get to work! 🌱</div>',
+    };
+  }
   const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
   const cutoff     = Date.now() - SEVEN_DAYS;
   const recent     = historyLog
