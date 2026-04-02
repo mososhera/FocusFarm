@@ -1297,15 +1297,205 @@ function showStep8c() {
     const bubble = makeBubble(bx, by, bw, `
       Once you add a task, the <strong>barn windows light up</strong> —
       your reminder to drop in and check on your learning goals.
-    `, 'left', 'ob-step8c-done', '✓');
+    `, 'left', 'ob-step8c-done');
     document.body.appendChild(bubble);
 
     document.getElementById('ob-step8c-done').addEventListener('click', () => {
       clearOnboarding();
       _obCleanupDemoBarnTask();
-      _obFinish();
+      showStep9a();
     });
   }, 450);
+}
+
+
+// ============================================================
+// STEP 9a — Spotlight the info button
+// ============================================================
+
+function showStep9a() {
+  const infoBox = document.getElementById('info-box');
+  if (!infoBox) { showStep10(); return; }
+
+  const r  = infoBox.getBoundingClientRect();
+  document.body.appendChild(makeSoftRectOverlay(r, 95));
+  document.body.appendChild(makeGlowRing(r, 96));
+
+  const bw = 270;
+  const bx = Math.max(8, r.left - bw - 16);
+  const by = Math.max(8, r.top + r.height / 2 - 80);
+  const bubble = makeBubble(bx, by, bw, `
+    The <strong>info button</strong> is your farm's notebook — history,
+    alerts, and settings all in one place.
+  `, 'right', 'ob-step9a-next');
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step9a-next').addEventListener('click', () => {
+    clearOnboarding();
+    showStep9b();
+  });
+}
+
+
+// ============================================================
+// STEP 9b — Open notebook → History tab
+// ============================================================
+
+function showStep9b() {
+  if (typeof openNotebook === 'function') openNotebook('history');
+
+  // Prevent user from closing the notebook during guided steps
+  const freeze = document.createElement('style');
+  freeze.className = 'ob-el';
+  freeze.textContent = '#history-close-btn { pointer-events: none !important; opacity: 0 !important; } #history-overlay { pointer-events: none !important; }';
+  document.head.appendChild(freeze);
+
+  setTimeout(() => {
+    const nb = document.getElementById('history-notebook');
+    if (!nb) { showStep10(); return; }
+
+    const r  = nb.getBoundingClientRect();
+    const bw = 270;
+    const bx = Math.max(8, r.left - bw - 20);
+    const by = Math.max(8, r.top + r.height / 2 - 90);
+    const bubble = makeBubble(bx, by, bw, `
+      The <strong>History</strong> tab shows everything you've completed —
+      crops harvested, chickens retired, and learning goals ticked off.
+    `, 'right', 'ob-step9b-next');
+    // Re-allow pointer on bubble itself
+    bubble.style.pointerEvents = 'auto';
+    document.body.appendChild(bubble);
+
+    document.getElementById('ob-step9b-next').addEventListener('click', () => {
+      clearOnboarding();
+      // Keep notebook open; switch to alerts tab
+      const freeze2 = document.createElement('style');
+      freeze2.className = 'ob-el';
+      freeze2.textContent = '#history-close-btn { pointer-events: none !important; opacity: 0 !important; } #history-overlay { pointer-events: none !important; }';
+      document.head.appendChild(freeze2);
+      const alertsTab = document.querySelector('.nb-tab[data-tab="alerts"]');
+      if (alertsTab) alertsTab.click();
+      setTimeout(showStep9c, 80);
+    });
+  }, 250);
+}
+
+
+// ============================================================
+// STEP 9c — Alerts tab
+// ============================================================
+
+function showStep9c() {
+  const nb = document.getElementById('history-notebook');
+  if (!nb) { showStep10(); return; }
+
+  const r  = nb.getBoundingClientRect();
+  const bw = 270;
+  const bx = Math.max(8, r.left - bw - 20);
+  const by = Math.max(8, r.top + r.height / 2 - 90);
+  const bubble = makeBubble(bx, by, bw, `
+    In <strong>Alerts</strong>, control when you get notified —
+    set reminders for crops ready to harvest, chickens waiting, and more.
+  `, 'right', 'ob-step9c-next');
+  bubble.style.pointerEvents = 'auto';
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step9c-next').addEventListener('click', () => {
+    clearOnboarding();
+    const freeze = document.createElement('style');
+    freeze.className = 'ob-el';
+    freeze.textContent = '#history-close-btn { pointer-events: none !important; opacity: 0 !important; } #history-overlay { pointer-events: none !important; }';
+    document.head.appendChild(freeze);
+    const settingsTab = document.querySelector('.nb-tab[data-tab="settings"]');
+    if (settingsTab) settingsTab.click();
+    setTimeout(showStep9d, 80);
+  });
+}
+
+
+// ============================================================
+// STEP 9d — Settings tab
+// ============================================================
+
+function showStep9d() {
+  const nb = document.getElementById('history-notebook');
+  if (!nb) { showStep10(); return; }
+
+  const r  = nb.getBoundingClientRect();
+  const bw = 270;
+  const bx = Math.max(8, r.left - bw - 20);
+  const by = Math.max(8, r.top + r.height / 2 - 90);
+  const bubble = makeBubble(bx, by, bw, `
+    In <strong>Settings</strong>, choose how dates and times display,
+    and set the default minutes added each time you press
+    <strong>+</strong> on a crop timer.
+  `, 'right', 'ob-step9d-next');
+  bubble.style.pointerEvents = 'auto';
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step9d-next').addEventListener('click', () => {
+    clearOnboarding();
+    if (typeof closeNotebook === 'function') closeNotebook();
+    setTimeout(showStep10, 200);
+  });
+}
+
+
+// ============================================================
+// STEP 10 — Zoom widget
+// ============================================================
+
+function showStep10() {
+  const zoomWidget = document.getElementById('zoom-widget');
+  if (!zoomWidget) { showStep11(); return; }
+
+  const r  = zoomWidget.getBoundingClientRect();
+  document.body.appendChild(makeSoftRectOverlay(r, 95));
+  document.body.appendChild(makeGlowRing(r, 96));
+
+  const bw = 270;
+  const bx = Math.max(8, r.left - bw - 16);
+  const by = Math.max(8, r.bottom - 160);
+  const bubble = makeBubble(bx, by, bw, `
+    Use the <strong>zoom bar</strong> to zoom in and out of your farm.
+    The default is 20%.<br><br>
+    You can also <strong>pinch with two fingers</strong> on a trackpad
+    or touchscreen to zoom.
+  `, 'right', 'ob-step10-next');
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step10-next').addEventListener('click', () => {
+    clearOnboarding();
+    showStep11();
+  });
+}
+
+
+// ============================================================
+// STEP 11 — Final step: point to ? button
+// ============================================================
+
+function showStep11() {
+  const qBox = document.getElementById('question-box');
+  if (!qBox) { _obFinish(); return; }
+
+  const r  = qBox.getBoundingClientRect();
+  document.body.appendChild(makeSoftRectOverlay(r, 95));
+  document.body.appendChild(makeGlowRing(r, 96));
+
+  const bw = 270;
+  const bx = Math.max(8, r.left - bw - 16);
+  const by = Math.max(8, r.top + r.height / 2 - 80);
+  const bubble = makeBubble(bx, by, bw, `
+    That's everything! If you ever want to revisit these instructions,
+    just tap the <strong>? button</strong> anytime.
+  `, 'right', 'ob-step11-done', '✓');
+  document.body.appendChild(bubble);
+
+  document.getElementById('ob-step11-done').addEventListener('click', () => {
+    clearOnboarding();
+    _obFinish();
+  });
 }
 
 
