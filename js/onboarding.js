@@ -1329,8 +1329,8 @@ function _obAddSkipButton(bubble, onSkip) {
   const group = document.createElement('div');
   group.style.cssText = 'display:flex; gap:4px; align-items:center;';
   footer.insertBefore(group, exitBtn);
-  group.appendChild(skipBtn);
   group.appendChild(exitBtn);
+  group.appendChild(skipBtn);
 }
 
 // Freeze all interactions inside the plant modal body (inputs, buttons).
