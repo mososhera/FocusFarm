@@ -1168,7 +1168,7 @@ function showStep8a() {
       so you always know what you're working towards.
     `, 'left', 'ob-step8a-next');
     document.body.appendChild(bubble);
-    _obAddSkipButton(bubble, () => _obFinish());
+    _obAddSkipButton(bubble, () => showStep9a());
 
     document.getElementById('ob-step8a-next').addEventListener('click', () => {
       clearOnboarding();
@@ -1329,6 +1329,7 @@ function showStep9a() {
     alerts, and settings all in one place.
   `, 'right', 'ob-step9a-next');
   document.body.appendChild(bubble);
+  _obAddSkipButton(bubble, () => showStep9b());
 
   document.getElementById('ob-step9a-next').addEventListener('click', () => {
     clearOnboarding();
@@ -1365,6 +1366,7 @@ function showStep9b() {
     // Re-allow pointer on bubble itself
     bubble.style.pointerEvents = 'auto';
     document.body.appendChild(bubble);
+    _obAddSkipButton(bubble, () => { if (typeof closeNotebook === 'function') closeNotebook(); showStep10(); });
 
     document.getElementById('ob-step9b-next').addEventListener('click', () => {
       clearOnboarding();
@@ -1446,16 +1448,25 @@ function showStep9d() {
 // ============================================================
 
 function showStep10() {
-  const zoomWidget = document.getElementById('zoom-widget');
-  if (!zoomWidget) { showStep11(); return; }
+  const topEl    = document.getElementById('zoom-in-btn');
+  const bottomEl = document.getElementById('zoom-label');
+  if (!topEl || !bottomEl) { showStep11(); return; }
 
-  const r  = zoomWidget.getBoundingClientRect();
+  // Rect spanning exactly from + button to 20% label
+  const tr = topEl.getBoundingClientRect();
+  const br = bottomEl.getBoundingClientRect();
+  const r  = {
+    x: Math.min(tr.left, br.left),
+    y: tr.top,
+    w: Math.max(tr.right, br.right) - Math.min(tr.left, br.left),
+    h: br.bottom - tr.top,
+  };
   document.body.appendChild(makeSoftRectOverlay(r, 95));
   document.body.appendChild(makeGlowRing(r, 96));
 
   const bw = 270;
-  const bx = Math.max(8, r.left - bw - 16);
-  const by = Math.max(8, r.bottom - 160);
+  const bx = Math.max(8, r.x - bw - 16);
+  const by = Math.max(8, r.y + r.h / 2 - 90);
   const bubble = makeBubble(bx, by, bw, `
     Use the <strong>zoom bar</strong> to zoom in and out of your farm.
     The default is 20%.<br><br>
@@ -1463,6 +1474,7 @@ function showStep10() {
     or touchscreen to zoom.
   `, 'right', 'ob-step10-next');
   document.body.appendChild(bubble);
+  _obAddSkipButton(bubble, () => showStep11());
 
   document.getElementById('ob-step10-next').addEventListener('click', () => {
     clearOnboarding();
