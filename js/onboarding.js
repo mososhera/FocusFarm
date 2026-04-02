@@ -1115,6 +1115,9 @@ function showStep7e() {
     document.body.appendChild(bubble);
 
     document.getElementById('ob-step7e-done').addEventListener('click', () => {
+      // Trigger the egg sell animation (same as clicking it manually)
+      const eggEl = document.querySelector('#pen-interior img[src*="egg"]');
+      if (eggEl) eggEl.click();
       clearOnboarding();
       showStep8a();
     });
