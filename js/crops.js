@@ -279,6 +279,7 @@ function openWaterModal(index, canEl) {
     `,
     onOpen() {
       document.getElementById('water-yes-btn').addEventListener('click', () => {
+        _playSound('assets/sound effect/watering.mp3');
         cropData[index].watered      = true;
         cropData[index].startTime    = Date.now();
         cropData[index].timerEnabled = true;
