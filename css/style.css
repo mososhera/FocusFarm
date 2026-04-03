@@ -2556,6 +2556,24 @@ body.placement-active * {
 .ob-btn-next:hover {
   background: #ffd860;
 }
+.ob-btn-back {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  line-height: 1;
+  background: transparent;
+  color: #f5c842;
+  border: 2px solid #f5c842;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.ob-btn-back:hover {
+  background: rgba(245, 200, 50, 0.15);
+}
 
 /* Arrow pointing right */
 .ob-bubble-arrow {

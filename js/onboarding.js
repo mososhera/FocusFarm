@@ -25,6 +25,9 @@ let _obDemoChicken = null;
 // ID of the demo barn task added in step 8b; cleaned up on finish/exit
 let _obDemoBarnTaskId = null;
 
+// Navigation history stack — each entry is a function to re-show the previous step
+let _obNavStack = [];
+
 // Holds whatever was at OB_PATCH_INDEX before the demo was planted.
 // undefined  = save never taken (demo was never planted)
 // null       = patch was empty before the demo
@@ -52,6 +55,7 @@ const OB_CAN_WATER_MAP_Y = OB_FIELD_MAP_Y - 20;
 
 function startOnboarding() {
   window.obActive = true;
+  _obNavStack = [];
   clearOnboarding();
   _obApplyGlobalHide();
   showStep1();
@@ -158,6 +162,7 @@ function showStep1() {
   document.body.appendChild(ov);
 
   document.getElementById('ob-step1-next').addEventListener('click', () => {
+    _obNavStack.push(showStep1);
     ov.remove();
     showStep2();
   });
@@ -211,9 +216,11 @@ function showStep2() {
       you want to complete within a certain time frame.
     `, 'right', 'ob-step2-next');
     document.body.appendChild(bubble);
-    _obAddSkipButton(bubble, () => { setZoomDisabled(false); showStep5(); });
+    _obAddBackButton(bubble);
+    _obAddSkipButton(bubble, () => { setZoomDisabled(false); showStep5(); }, showStep2);
 
     document.getElementById('ob-step2-next').addEventListener('click', () => {
+      _obNavStack.push(() => { UI.hide(); showStep2(); });
       setZoomDisabled(false);
       clearOnboarding();
       showStep3();
@@ -268,8 +275,10 @@ function showStep3Spotlight() {
     what are you working on today?
   `, 'up', 'ob-step3-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step3-next').addEventListener('click', () => {
+    _obNavStack.push(showStep3Spotlight);
     clearOnboarding();
     showStep4();
   });
@@ -296,8 +305,10 @@ function showStep4() {
     Longer, harder tasks sell for more money when harvested!
   `, 'up', 'ob-step4-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step4-next').addEventListener('click', () => {
+    _obNavStack.push(showStep4);
     clearOnboarding();
     showStep4b();
   });
@@ -329,8 +340,10 @@ function showStep4b() {
         or choose <strong>Custom</strong> to enter your own duration.
       `, 'down', 'ob-step4b-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step4b-next').addEventListener('click', () => {
+    _obNavStack.push(showStep4b);
     clearOnboarding();
     showStep4c();
   });
@@ -359,8 +372,10 @@ function showStep4c() {
     smaller steps you can tick off as you go!
   `, 'right', 'ob-step4c-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step4c-next').addEventListener('click', () => {
+    _obNavStack.push(() => { openCropInfoModal(OB_PATCH_INDEX); _obFreezeModalBody(); setTimeout(showStep4c, 120); });
     clearOnboarding();
 
     // Save whatever is already at this patch so we can restore it later
@@ -429,8 +444,10 @@ function showStep4d() {
       Drag it onto a planted crop to water the seed and kick off your task!
     `, 'right', 'ob-step4d-next');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
 
     document.getElementById('ob-step4d-next').addEventListener('click', () => {
+      _obNavStack.push(showStep4d);
       clearOnboarding();
       _obAnimateCanToPatch();
     });
@@ -481,8 +498,10 @@ function _showStep4eSpotlight() {
     Water your crop to <strong>start the timer</strong> and begin growing.
   `, 'up', 'ob-step4e-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step4e-next').addEventListener('click', () => {
+    _obNavStack.push(() => { UI.hide(); showStep4d(); });
     clearOnboarding();
     // Programmatically water the crop, then wait for the animation to finish
     const btn = document.getElementById('water-yes-btn');
@@ -499,8 +518,10 @@ function _showStep4eFallback() {
     Hit <strong>Yes, let's grow!</strong> to start the timer and begin growing.
   `, 'none', 'ob-step4e-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step4e-next').addEventListener('click', () => {
+    _obNavStack.push(() => showStep4d());
     clearOnboarding();
     showStep4f();
   });
@@ -541,8 +562,10 @@ function showStep4f() {
         click again to <strong>resume</strong> anytime!
       `, 'right', 'ob-step4f-next');
       document.body.appendChild(bubble);
+      _obAddBackButton(bubble);
 
       document.getElementById('ob-step4f-next').addEventListener('click', () => {
+        _obNavStack.push(showStep4f);
         clearOnboarding();
         showStep4f2();
       });
@@ -561,8 +584,10 @@ function _showStep4fFallback() {
     click again to <strong>resume</strong> anytime. Your time is safe!
   `, 'none', 'ob-step4f-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step4f-next').addEventListener('click', () => {
+    _obNavStack.push(showStep4f);
     clearOnboarding();
     showStep4f2();
   });
@@ -596,8 +621,10 @@ function showStep4f2() {
         you can change this in <strong>Settings</strong>.
       `, 'right', 'ob-step4f2-next');
       document.body.appendChild(bubble);
+      _obAddBackButton(bubble);
 
       document.getElementById('ob-step4f2-next').addEventListener('click', () => {
+        _obNavStack.push(showStep4f2);
         clearOnboarding();
         showStep4g();
       });
@@ -616,8 +643,10 @@ function _showStep4f2Fallback() {
     you can change this in <strong>Settings</strong>.
   `, 'none', 'ob-step4f2-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step4f2-next').addEventListener('click', () => {
+    _obNavStack.push(showStep4f2);
     clearOnboarding();
     showStep4g();
   });
@@ -668,8 +697,10 @@ function showStep4g() {
         Click it, then hit <strong>Harvest</strong> to collect your reward and earn money.
       `, 'right', 'ob-step4g-next');
       document.body.appendChild(bubble);
+      _obAddBackButton(bubble);
 
       document.getElementById('ob-step4g-next').addEventListener('click', () => {
+        _obNavStack.push(showStep4g);
         clearOnboarding();
         _obDoHarvest();
         setTimeout(showStep5, 1200);
@@ -688,8 +719,10 @@ function _showStep4gFallback() {
     Click it, then hit <strong>Harvest</strong> to collect your reward and earn money.
   `, 'none', 'ob-step4g-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step4g-next').addEventListener('click', () => {
+    _obNavStack.push(showStep4g);
     clearOnboarding();
     _obDoHarvest();
     setTimeout(showStep5, 1200);
@@ -737,9 +770,11 @@ function showStep5() {
     decorate them, and unlock more features in the future!
   `, 'right', 'ob-step5-done');
   document.body.appendChild(bubble);
-  _obAddSkipButton(bubble, () => showStep6());
+  _obAddBackButton(bubble);
+  _obAddSkipButton(bubble, () => showStep6(), showStep5);
 
   document.getElementById('ob-step5-done').addEventListener('click', () => {
+    _obNavStack.push(showStep5);
     clearOnboarding();
     showStep6();
   });
@@ -766,9 +801,11 @@ function showStep6() {
     what's available for your farm.
   `, 'right', 'ob-step6a-next');
   document.body.appendChild(bubble);
-  _obAddSkipButton(bubble, () => showStep7a());
+  _obAddBackButton(bubble);
+  _obAddSkipButton(bubble, () => showStep7a(), showStep6);
 
   document.getElementById('ob-step6a-next').addEventListener('click', () => {
+    _obNavStack.push(showStep6);
     clearOnboarding();
     showStep6b();
   });
@@ -808,8 +845,10 @@ function showStep6b() {
       <strong>categorise your tasks</strong> — with more coming in the future!
     `, 'left', 'ob-step6b-done');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
 
     document.getElementById('ob-step6b-done').addEventListener('click', () => {
+      _obNavStack.push(showStep6b);
       clearOnboarding();
       if (typeof closeShop === 'function') closeShop();
       showStep7a();
@@ -1517,22 +1556,48 @@ function showStep11() {
 
 // Insert a "skip" button to the left of the exit button in a bubble.
 // onSkip() is called after clearOnboarding() so the next step starts clean.
-function _obAddSkipButton(bubble, onSkip) {
+function _obAddSkipButton(bubble, onSkip, currentFn) {
   const footer  = bubble.querySelector('.ob-bubble-footer');
   const exitBtn = footer.querySelector('.ob-btn-exit');
   const skipBtn = document.createElement('button');
   skipBtn.className   = 'ob-btn-skip';
   skipBtn.textContent = 'skip';
   skipBtn.addEventListener('click', () => {
+    if (currentFn) _obNavStack.push(currentFn);
     clearOnboarding();
     onSkip();
   });
-  // Group skip + exit side-by-side with a hair of space between them
+  // Group exit + skip side-by-side with a hair of space between them
   const group = document.createElement('div');
   group.style.cssText = 'display:flex; gap:4px; align-items:center;';
   footer.insertBefore(group, exitBtn);
   group.appendChild(exitBtn);
   group.appendChild(skipBtn);
+}
+
+function _obGoBack() {
+  const fn = _obNavStack.pop();
+  if (fn) fn();
+}
+
+// Insert a ‹ button to the left of › in a bubble, using the nav stack.
+// Only renders if there is history to go back to.
+function _obAddBackButton(bubble) {
+  if (_obNavStack.length === 0) return;
+  const nextBtn = bubble.querySelector('.ob-btn-next');
+  if (!nextBtn) return;
+  const backBtn = document.createElement('button');
+  backBtn.className = 'ob-btn-back';
+  backBtn.textContent = '‹';
+  backBtn.addEventListener('click', () => {
+    clearOnboarding();
+    _obGoBack();
+  });
+  const group = document.createElement('div');
+  group.style.cssText = 'display:flex; gap:0.5px; align-items:center;';
+  nextBtn.parentNode.insertBefore(group, nextBtn);
+  group.appendChild(backBtn);
+  group.appendChild(nextBtn);
 }
 
 // Freeze all interactions inside the plant modal body (inputs, buttons).
