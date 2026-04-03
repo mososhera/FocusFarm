@@ -1408,6 +1408,35 @@ body.placement-active * {
   cursor: crosshair !important;
 }
 
+/* ============================================================
+   FIELD PLACEMENT — 1×5 soil plot ghost & hint bar
+   ============================================================ */
+
+/* The ghost lives inside #farm-map; no fixed positioning needed.
+   Visual styling (outline, overlay) is applied entirely via JS. */
+#fp-ghost {
+  image-rendering: pixelated;
+}
+
+/* Instruction bar shown at the bottom of the viewport during placement */
+#fp-hint {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(30, 18, 8, 0.88);
+  color: #f5e6d0;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 10px 18px;
+  border: 2px solid #c8a87a;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 9000;
+  letter-spacing: 0.04em;
+}
+
 /* Placed decoration items on the farm-map */
 .deco-item {
   position: absolute;
