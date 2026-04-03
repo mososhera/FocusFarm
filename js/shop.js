@@ -23,7 +23,7 @@ const SHOP_ITEMS = [
   {
     id:    'soil-plot-1x5',
     name:  '1×5 Soil Plot',
-    price: 500,
+    price: 1000,
     icon:  'assets/images/terrain/soil-patch.png',
     desc:  'Expand your farm with a new row of 5 soil patches. Position the preview with your cursor and click to plant it — green means the spot is clear, red means something is in the way.',
     onBuy() { closeShop(); startFieldPlacement(); },
