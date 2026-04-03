@@ -907,9 +907,11 @@ function showStep7a() {
       <strong>research or explore later</strong>.
     `, 'left', 'ob-step7a-next');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
     _obAddSkipButton(bubble, () => showStep8a());
 
     document.getElementById('ob-step7a-next').addEventListener('click', () => {
+      _obNavStack.push(showStep7a);
       clearOnboarding();
       showStep7b();
     });
@@ -947,8 +949,10 @@ function showStep7b() {
       <strong>explore later</strong>. Add notes too!
     `, 'right', 'ob-step7b-next');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
 
     document.getElementById('ob-step7b-next').addEventListener('click', () => {
+      _obNavStack.push(showStep7b);
       clearOnboarding();
       UI.hide();
       _obSpawnDemoChicken();
@@ -1035,9 +1039,11 @@ function showStep7c() {
       unless you ask it to.
     `, 'left', 'ob-step7c-next');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
 
     document.getElementById('ob-step7c-next').addEventListener('click', () => {
       clearInterval(_obChickenTrackInterval);
+      _obNavStack.push(showStep7c);
       clearOnboarding();
       showStep7d();
     });
@@ -1054,7 +1060,9 @@ function _showStep7cFallback() {
     unless you ask it to.
   `, 'left', 'ob-step7c-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
   document.getElementById('ob-step7c-next').addEventListener('click', () => {
+    _obNavStack.push(showStep7c);
     clearOnboarding();
     showStep7d();
   });
@@ -1097,8 +1105,10 @@ function showStep7d() {
       anytime once you've finished exploring that thought.
     `, 'up', 'ob-step7d-next');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
 
     document.getElementById('ob-step7d-next').addEventListener('click', () => {
+      _obNavStack.push(showStep7d);
       clearOnboarding();
       // Trigger the sell — plays farewell blink + walk-to-barn animation
       const sellBtn = document.getElementById('sell-confirm-btn');
@@ -1156,11 +1166,13 @@ function showStep7e() {
 
     const bubble = makeBubble(bx, by, bw, bodyHtml, arrowDir, 'ob-step7e-done');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
 
     document.getElementById('ob-step7e-done').addEventListener('click', () => {
       // Trigger the egg sell animation (same as clicking it manually)
       const eggEl = document.querySelector('#pen-interior img[src*="egg"]');
       if (eggEl) eggEl.click();
+      _obNavStack.push(showStep7e);
       clearOnboarding();
       showStep8a();
     });
@@ -1207,9 +1219,11 @@ function showStep8a() {
       so you always know what you're working towards.
     `, 'left', 'ob-step8a-next');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
     _obAddSkipButton(bubble, () => showStep9a());
 
     document.getElementById('ob-step8a-next').addEventListener('click', () => {
+      _obNavStack.push(showStep8a);
       clearOnboarding();
       showStep8b();
     });
@@ -1239,8 +1253,10 @@ function showStep8b() {
       so it reappears automatically on your schedule.
     `, 'left', 'ob-step8b-next');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
 
     document.getElementById('ob-step8b-next').addEventListener('click', () => {
+      _obNavStack.push(showStep8b);
       clearOnboarding();
       // Reveal recurring options so the next step can spotlight them
       const recurringBtn = document.getElementById('barn-type-recurring');
@@ -1276,8 +1292,10 @@ function showStep8b2() {
       Once you check it off, it reappears automatically on that schedule.
     `, 'left', 'ob-step8b2-next');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
 
     document.getElementById('ob-step8b2-next').addEventListener('click', () => {
+      _obNavStack.push(showStep8b2);
       clearOnboarding();
       _obAddDemoBarnTask();
       if (typeof UI !== 'undefined') UI.hide();
@@ -1338,8 +1356,10 @@ function showStep8c() {
       your reminder to drop in and check on your learning goals.
     `, 'left', 'ob-step8c-done');
     document.body.appendChild(bubble);
+    _obAddBackButton(bubble);
 
     document.getElementById('ob-step8c-done').addEventListener('click', () => {
+      _obNavStack.push(showStep8c);
       clearOnboarding();
       _obCleanupDemoBarnTask();
       showStep9a();
@@ -1368,9 +1388,11 @@ function showStep9a() {
     alerts, and settings all in one place.
   `, 'right', 'ob-step9a-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
   _obAddSkipButton(bubble, () => showStep9ab());
 
   document.getElementById('ob-step9a-next').addEventListener('click', () => {
+    _obNavStack.push(showStep9a);
     clearOnboarding();
     showStep9ab();
   });
@@ -1471,8 +1493,10 @@ function showStep9c() {
   `, 'right', 'ob-step9c-next');
   bubble.style.pointerEvents = 'auto';
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step9c-next').addEventListener('click', () => {
+    _obNavStack.push(showStep9c);
     clearOnboarding();
     const freeze = document.createElement('style');
     freeze.className = 'ob-el';
@@ -1504,8 +1528,10 @@ function showStep9d() {
   `, 'right', 'ob-step9d-next');
   bubble.style.pointerEvents = 'auto';
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step9d-next').addEventListener('click', () => {
+    _obNavStack.push(showStep9d);
     clearOnboarding();
     if (typeof closeNotebook === 'function') closeNotebook();
     setTimeout(showStep10, 200);
@@ -1544,9 +1570,11 @@ function showStep10() {
     or touchscreen to zoom.
   `, 'right', 'ob-step10-next');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
   _obAddSkipButton(bubble, () => showStep11());
 
   document.getElementById('ob-step10-next').addEventListener('click', () => {
+    _obNavStack.push(showStep10);
     clearOnboarding();
     showStep11();
   });
@@ -1573,6 +1601,7 @@ function showStep11() {
     just tap the <strong>? button</strong> anytime.
   `, 'right', 'ob-step11-done', '✓');
   document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
 
   document.getElementById('ob-step11-done').addEventListener('click', () => {
     clearOnboarding();
