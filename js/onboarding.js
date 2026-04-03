@@ -1594,7 +1594,7 @@ function _obAddBackButton(bubble) {
     _obGoBack();
   });
   const group = document.createElement('div');
-  group.style.cssText = 'display:flex; gap:0.5px; align-items:center;';
+  group.style.cssText = 'display:flex; gap:1px; align-items:center;';
   nextBtn.parentNode.insertBefore(group, nextBtn);
   group.appendChild(backBtn);
   group.appendChild(nextBtn);
