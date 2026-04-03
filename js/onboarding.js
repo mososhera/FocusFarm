@@ -383,11 +383,11 @@ function showStep4c() {
       ? JSON.parse(JSON.stringify(cropData[OB_PATCH_INDEX]))
       : null;
 
-    // Plant a demo crop at OB_PATCH_INDEX (30 s so the timer is visible)
+    // Plant a demo crop at OB_PATCH_INDEX (10 min so the timer looks realistic)
     cropData[OB_PATCH_INDEX] = {
       type:      'turnip',
       taskText:  'Focus session',
-      totalMs:   30 * 1000,
+      totalMs:   10 * 60 * 1000,
       startTime: null,
       stageIndex: 0,
       done:      false,
@@ -486,7 +486,7 @@ function _showStep4eSpotlight() {
   // Disable both water-modal buttons — only exit / › can advance
   const btnFreeze = document.createElement('style');
   btnFreeze.className = 'ob-el';
-  btnFreeze.textContent = '#water-yes-btn, #water-later-btn { pointer-events: none !important; opacity: 0.4 !important; }';
+  btnFreeze.textContent = '#water-yes-btn, #water-later-btn { pointer-events: none !important; }';
   document.head.appendChild(btnFreeze);
 
   const r  = yesBtn.getBoundingClientRect();
@@ -1368,9 +1368,40 @@ function showStep9a() {
     alerts, and settings all in one place.
   `, 'right', 'ob-step9a-next');
   document.body.appendChild(bubble);
-  _obAddSkipButton(bubble, () => showStep9b());
+  _obAddSkipButton(bubble, () => showStep9ab());
 
   document.getElementById('ob-step9a-next').addEventListener('click', () => {
+    clearOnboarding();
+    showStep9ab();
+  });
+}
+
+
+// ============================================================
+// STEP 9ab — Notebook overview bubble (before opening it)
+// ============================================================
+
+function showStep9ab() {
+  const infoBox = document.getElementById('info-box');
+  const r  = infoBox ? infoBox.getBoundingClientRect() : null;
+  const bw = 270;
+  const bx = r ? Math.max(8, r.left - bw - 16) : Math.max(8, window.innerWidth - bw - 24);
+  const by = r ? Math.max(8, r.top + r.height / 2 - 90) : Math.max(8, window.innerHeight / 2 - 90);
+  const bubble = makeBubble(bx, by, bw, `
+    Inside the notebook you'll find three tabs:<br><br>
+    <strong>History</strong> — every crop, chicken, and learning task you've completed.<br><br>
+    <strong>Alerts</strong> — notifications and reminders.<br><br>
+    <strong>Settings</strong> — display and timer preferences.
+  `, r ? 'right' : 'none', 'ob-step9ab-next');
+  document.body.appendChild(bubble);
+  _obAddBackButton(bubble);
+  _obAddSkipButton(bubble, () => {
+    if (typeof closeNotebook === 'function') closeNotebook();
+    showStep10();
+  });
+
+  document.getElementById('ob-step9ab-next').addEventListener('click', () => {
+    _obNavStack.push(showStep9ab);
     clearOnboarding();
     showStep9b();
   });
@@ -1405,7 +1436,7 @@ function showStep9b() {
     // Re-allow pointer on bubble itself
     bubble.style.pointerEvents = 'auto';
     document.body.appendChild(bubble);
-    _obAddSkipButton(bubble, () => { if (typeof closeNotebook === 'function') closeNotebook(); showStep10(); });
+    _obAddBackButton(bubble);
 
     document.getElementById('ob-step9b-next').addEventListener('click', () => {
       clearOnboarding();
@@ -1545,6 +1576,39 @@ function showStep11() {
 
   document.getElementById('ob-step11-done').addEventListener('click', () => {
     clearOnboarding();
+    showStepFinal();
+  });
+}
+
+
+// ============================================================
+// FINAL SPLASH — Congratulations screen
+// ============================================================
+
+function showStepFinal() {
+  const ov = document.createElement('div');
+  ov.className = 'ob-el';
+  ov.style.cssText = `
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 95;
+    display: flex; align-items: center; justify-content: center;
+  `;
+  ov.innerHTML = `
+    <div id="ob-welcome">
+      <div class="ob-welcome-emoji">🌾</div>
+      <h2 class="ob-welcome-title">You're all set!</h2>
+      <p class="ob-welcome-text">
+        You now know how the farm works.<br>Time to build your own!
+      </p>
+      <button class="ob-btn-primary" id="ob-final-btn">Let's start building <span class="ob-btn-arrow">→</span></button>
+    </div>
+  `;
+  document.body.appendChild(ov);
+
+  document.getElementById('ob-final-btn').addEventListener('click', () => {
+    ov.remove();
     _obFinish();
   });
 }
