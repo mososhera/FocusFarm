@@ -284,6 +284,12 @@ function getDragFrames(type) {
     : [`${prefix}-D2-01.png`, `${prefix}-D2-02.png`, `${prefix}-D2-01.png`, `${prefix}-D2-03.png`];
 }
 
+// Play a chicken sound effect once (silently ignores autoplay policy blocks)
+function _playChickenSound(src) {
+  const a = new Audio(src);
+  a.play().catch(() => {});
+}
+
 // Random number between min and max (inclusive)
 function rand(min, max) {
   return min + Math.random() * (max - min);
@@ -440,6 +446,9 @@ class Chicken {
         //   50% → D1 sequence (3 frames)
         //   50% → D2 sequence (4 frames, D2-01 repeated as bridge)
         const frames = getDragFrames(this.type);
+        _playChickenSound(frames.length === 3
+          ? 'assets/sound effect/Chicken-D1.mp3'
+          : 'assets/sound effect/Chicken.mp3');
         const fps    = frames.length === 3 ? DRAG_FPS : 2;
         let frameIdx = 0;
         const imgEl  = div.querySelector('img');
@@ -790,6 +799,7 @@ function addChicken() {
 
   // Spawn the chicken on the map
   new Chicken(id, x, y, text, note, type);
+  _playChickenSound('assets/sound effect/Chicken.mp3');
 
   // Brief confirmation flash before closing
   const body = document.getElementById('modal-body');
