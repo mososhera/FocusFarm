@@ -18,6 +18,11 @@
 // ============================================================
 
 
+function _playSound(src) {
+  const a = new Audio(src);
+  a.play().catch(() => {});
+}
+
 // ============================================================
 // SECTION 1: PLANT DEFINITIONS
 // ============================================================
@@ -870,6 +875,7 @@ function clearCrop(index, animate = true) {
     const sellPrice = PLANTS[type].sellPrice;
     earnMoney(sellPrice);
     showEarnAnimation(mapX + 34, mapY, sellPrice);
+    _playSound('assets/sound effect/cash in.mp3');
     addHistoryEntry('crop', taskText);
   }
 
@@ -1203,6 +1209,7 @@ function plantCrop(index, type, taskText, minutes, note = '', checklist = []) {
   cropData[index] = crop;
   saveCropData();
   updateCropSprite(index);
+  _playSound('assets/sound effect/seeding.mp3');
 }
 
 

@@ -898,6 +898,7 @@ function sellChicken(chicken) {
     const mapX = PEN_INTERIOR_X + eggLeft + 22; // centre of 44px egg
     const mapY = PEN_INTERIOR_Y + eggTop;        // top of egg
     showPenFloatAnimation(mapX, mapY, '+$5');
+    _playChickenSound('assets/sound effect/cash in.mp3');
     eggEl.remove();
   });
 
