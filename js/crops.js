@@ -80,7 +80,6 @@ const TIME_OPTIONS = [
 // Per-crop time presets shown in the planting modal
 const CROP_TIME_OPTIONS = {
   turnip: [
-    { label: '30 sec', minutes: 0.5 },
     { label: '5 min',  minutes: 5  },
     { label: '10 min', minutes: 10 },
     { label: '15 min', minutes: 15 },
@@ -88,7 +87,6 @@ const CROP_TIME_OPTIONS = {
     { label: '25 min', minutes: 25 },
   ],
   cauliflower: [
-    { label: '30 sec', minutes: 0.5 },
     { label: '45 min', minutes: 45  },
     { label: '50 min', minutes: 50  },
     { label: '1h',     minutes: 60  },
@@ -96,7 +94,6 @@ const CROP_TIME_OPTIONS = {
     { label: '2h',     minutes: 120 },
   ],
   watermelon: [
-    { label: '30 sec', minutes: 0.5 },
     { label: '1 hour',  minutes: 60  },
     { label: '2 hours', minutes: 120 },
     { label: '3 hours', minutes: 180 },
