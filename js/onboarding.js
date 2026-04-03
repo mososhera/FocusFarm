@@ -1389,41 +1389,13 @@ function showStep9a() {
   `, 'right', 'ob-step9a-next');
   document.body.appendChild(bubble);
   _obAddBackButton(bubble);
-  _obAddSkipButton(bubble, () => showStep9ab());
-
-  document.getElementById('ob-step9a-next').addEventListener('click', () => {
-    _obNavStack.push(showStep9a);
-    clearOnboarding();
-    showStep9ab();
-  });
-}
-
-
-// ============================================================
-// STEP 9ab — Notebook overview bubble (before opening it)
-// ============================================================
-
-function showStep9ab() {
-  const infoBox = document.getElementById('info-box');
-  const r  = infoBox ? infoBox.getBoundingClientRect() : null;
-  const bw = 270;
-  const bx = r ? Math.max(8, r.left - bw - 16) : Math.max(8, window.innerWidth - bw - 24);
-  const by = r ? Math.max(8, r.top + r.height / 2 - 90) : Math.max(8, window.innerHeight / 2 - 90);
-  const bubble = makeBubble(bx, by, bw, `
-    Inside the notebook you'll find three tabs:<br><br>
-    <strong>History</strong> — every crop, chicken, and learning task you've completed.<br><br>
-    <strong>Alerts</strong> — notifications and reminders.<br><br>
-    <strong>Settings</strong> — display and timer preferences.
-  `, r ? 'right' : 'none', 'ob-step9ab-next');
-  document.body.appendChild(bubble);
-  _obAddBackButton(bubble);
   _obAddSkipButton(bubble, () => {
     if (typeof closeNotebook === 'function') closeNotebook();
     showStep10();
   });
 
-  document.getElementById('ob-step9ab-next').addEventListener('click', () => {
-    _obNavStack.push(showStep9ab);
+  document.getElementById('ob-step9a-next').addEventListener('click', () => {
+    _obNavStack.push(showStep9a);
     clearOnboarding();
     showStep9b();
   });
