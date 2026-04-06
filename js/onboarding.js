@@ -212,8 +212,8 @@ function showStep2() {
     const bx = Math.max(12, r.x - 268);
     const by = r.y + r.h / 2 - 90;
     const bubble = makeBubble(bx, by, 230, `
-      In the soil patches, you can plant a seed (literally) of a task
-      you want to complete within a certain time frame.
+      Plant timed tasks in the <strong>soil patches</strong> —
+      set a time frame and grow them to completion.
     `, 'right', 'ob-step2-next');
     document.body.appendChild(bubble);
     _obAddBackButton(bubble);
@@ -302,7 +302,7 @@ function showStep4() {
   const by = Math.min(r.bottom + 16, window.innerHeight - 180);
   const bubble = makeBubble(bx, by, 280, `
     Choose a crop based on <strong>how long the task will take</strong>.
-    Longer, harder tasks sell for more money when harvested!
+    Longer tasks earn more money.
   `, 'up', 'ob-step4-next');
   document.body.appendChild(bubble);
   _obAddBackButton(bubble);
@@ -367,9 +367,7 @@ function showStep4c() {
   const bx = Math.max(8, r.left - 290);
   const by = r.top + r.height / 2 - 80;
   const bubble = makeBubble(bx, by, 270, `
-    Use <strong>Notes</strong> to add context, links, or thoughts.<br><br>
-    Switch to <strong>Checklist</strong> to break your task into
-    smaller steps you can tick off as you go!
+    Add <strong>Notes</strong> or a <strong>Checklist</strong> to your task.
   `, 'right', 'ob-step4c-next');
   document.body.appendChild(bubble);
   _obAddBackButton(bubble);
@@ -440,8 +438,7 @@ function showStep4d() {
     const bx = Math.max(8, cx - radius - 272);
     const by = Math.max(8, cy - 80);
     const bubble = makeBubble(bx, by, 252, `
-      This is your <strong>watering can</strong>.<br><br>
-      Drag it onto a planted crop to water the seed and kick off your task!
+      Drag the <strong>watering can</strong> onto a crop to start the timer.
     `, 'right', 'ob-step4d-next');
     document.body.appendChild(bubble);
     _obAddBackButton(bubble);
@@ -495,7 +492,7 @@ function _showStep4eSpotlight() {
   const bw     = 280;
   const bx     = Math.max(8, r.left + r.width / 2 - bw / 2);
   const bubble = makeBubble(bx, r.bottom + 16, bw, `
-    Water your crop to <strong>start the timer</strong> and begin growing.
+    Hit this to <strong>start the timer</strong> and begin growing.
   `, 'up', 'ob-step4e-next');
   document.body.appendChild(bubble);
   _obAddBackButton(bubble);
@@ -514,8 +511,7 @@ function _showStep4eFallback() {
   const bx = Math.max(8, window.innerWidth  / 2 - 160);
   const by = Math.max(8, window.innerHeight / 2 - 110);
   const bubble = makeBubble(bx, by, 320, `
-    Dropping the can on a planted crop opens a window.<br><br>
-    Hit <strong>Yes, let's grow!</strong> to start the timer and begin growing.
+    Drop the can on a crop, then hit <strong>Yes, let's grow!</strong> to start.
   `, 'none', 'ob-step4e-next');
   document.body.appendChild(bubble);
   _obAddBackButton(bubble);
@@ -557,9 +553,7 @@ function showStep4f() {
       const bx = Math.max(8, r.left - 272);
       const by = Math.max(8, r.top + r.height / 2 - 80);
       const bubble = makeBubble(bx, by, 252, `
-        This countdown runs while your task is active.<br><br>
-        Click it to <strong>pause</strong> for a break —
-        click again to <strong>resume</strong> anytime!
+        Click the timer to <strong>pause</strong> — click again to <strong>resume</strong>.
       `, 'right', 'ob-step4f-next');
       document.body.appendChild(bubble);
       _obAddBackButton(bubble);
@@ -579,9 +573,8 @@ function _showStep4fFallback() {
   const bx = Math.max(8, window.innerWidth  / 2 - 160);
   const by = Math.max(8, window.innerHeight / 2 - 110);
   const bubble = makeBubble(bx, by, 320, `
-    Once started with a timer, a countdown appears on the crop.<br><br>
-    Click it to <strong>pause</strong> for a break —
-    click again to <strong>resume</strong> anytime. Your time is safe!
+    A countdown appears on the crop.
+    Click to <strong>pause</strong>, click again to <strong>resume</strong>.
   `, 'none', 'ob-step4f-next');
   document.body.appendChild(bubble);
   _obAddBackButton(bubble);
@@ -693,8 +686,8 @@ function showStep4g() {
       const bx = Math.max(8, r.left - 280);
       const by = Math.max(8, r.top + r.height / 2 - 80);
       const bubble = makeBubble(bx, by, 260, `
-        Once your task is done, the crop is <strong>fully grown</strong>!<br><br>
-        Click it, then hit <strong>Harvest</strong> to collect your reward and earn money.
+        When done, the crop is <strong>fully grown</strong> —
+        click it and hit <strong>Harvest</strong> to earn money.
       `, 'right', 'ob-step4g-next');
       document.body.appendChild(bubble);
       _obAddBackButton(bubble);
@@ -715,8 +708,8 @@ function _showStep4gFallback() {
   const bx = Math.max(8, window.innerWidth  / 2 - 160);
   const by = Math.max(8, window.innerHeight / 2 - 100);
   const bubble = makeBubble(bx, by, 320, `
-    Once your task is done, the crop is <strong>fully grown</strong>!<br><br>
-    Click it, then hit <strong>Harvest</strong> to collect your reward and earn money.
+    When done, the crop is <strong>fully grown</strong> —
+    click it and hit <strong>Harvest</strong> to earn money.
   `, 'none', 'ob-step4g-next');
   document.body.appendChild(bubble);
   _obAddBackButton(bubble);
@@ -765,9 +758,7 @@ function showStep5() {
   const bx = Math.max(8, r.left - bw - 20);
   const by = r.top + r.height / 2 - 80;
   const bubble = makeBubble(bx, by, bw, `
-    Money earned from harvests can be used to
-    <strong>upgrade your farm animals</strong>,
-    decorate them, and unlock more features in the future!
+    Use your earnings to <strong>upgrade and expand</strong> the farm.
   `, 'right', 'ob-step5-done');
   document.body.appendChild(bubble);
   _obAddBackButton(bubble);
@@ -840,9 +831,8 @@ function showStep6b() {
     const by = Math.max(8, r.top + r.height / 2 - 90);
     // makeBubble sets z-index:201 — already above the shop overlay
     const bubble = makeBubble(bx, by, bw, `
-      Browse and <strong>buy items</strong> here to decorate your farm,
-      add new types of farm features, and
-      <strong>categorise your tasks</strong> — with more coming in the future!
+      <strong>Buy items</strong> to decorate your farm,
+      add features, and categorise tasks.
     `, 'left', 'ob-step6b-done');
     document.body.appendChild(bubble);
     _obAddBackButton(bubble);
@@ -901,10 +891,8 @@ function showStep7a() {
     const bx = Math.max(8, Math.min(r.x + r.w + 20, window.innerWidth - bw - 8));
     const by = Math.max(8, r.y + r.h / 2 - 90);
     const bubble = makeBubble(bx, by, bw, `
-      In the <strong>yard</strong>, you can add a chicken representing
-      small thoughts or random ideas that don't need to be completed
-      in any particular timeframe — things you want to
-      <strong>research or explore later</strong>.
+      The <strong>yard</strong> is for ideas and things to
+      explore later — no deadlines, no pressure.
     `, 'left', 'ob-step7a-next');
     document.body.appendChild(bubble);
     _obAddBackButton(bubble);
@@ -944,9 +932,8 @@ function showStep7b() {
     const bx = Math.max(8, r.left - bw - 16);
     const by = Math.max(8, r.top + r.height / 2 - 80);
     const bubble = makeBubble(bx, by, bw, `
-      <strong>What can wait until later?</strong><br><br>
-      Tasks you don't have to do right now but want to
-      <strong>explore later</strong>. Add notes too!
+      Jot down ideas you want to <strong>explore later</strong>.
+      Add notes too!
     `, 'right', 'ob-step7b-next');
     document.body.appendChild(bubble);
     _obAddBackButton(bubble);
@@ -1101,8 +1088,7 @@ function showStep7d() {
       by = r.bottom + 12;
     }
     const bubble = makeBubble(bx, by, bw, `
-      You can <strong>send the chicken back to the barn</strong>
-      anytime once you've finished exploring that thought.
+      Done exploring? <strong>Send the chicken back to the barn.</strong>
     `, 'up', 'ob-step7d-next');
     document.body.appendChild(bubble);
     _obAddBackButton(bubble);
@@ -1136,9 +1122,8 @@ function showStep7e() {
   setTimeout(() => {
     const bw  = 280;
     const bodyHtml = `
-      Once you send a chicken back to the barn, it will
-      <strong>lay an egg</strong> — that's your reward!<br><br>
-      Click the egg to <strong>sell it</strong> and generate more income.
+      Retiring a chicken leaves an <strong>egg</strong> —
+      click it to sell for more coins.
     `;
 
     const eggEl = document.querySelector('#pen-interior img[src*="egg"]');
@@ -1215,8 +1200,7 @@ function showStep8a() {
     const bx = Math.max(8, Math.min(r.x + r.w + 20, window.innerWidth - bw - 8));
     const by = Math.max(8, r.y + r.h / 2 - 90);
     const bubble = makeBubble(bx, by, bw, `
-      In the <strong>barn</strong>, you can add your learning goals and tasks —
-      so you always know what you're working towards.
+      The <strong>barn</strong> is for learning goals and recurring tasks.
     `, 'left', 'ob-step8a-next');
     document.body.appendChild(bubble);
     _obAddBackButton(bubble);
@@ -1248,9 +1232,8 @@ function showStep8b() {
     const bx = Math.max(8, Math.min(r.right + 16, window.innerWidth - bw - 8));
     const by = Math.max(8, r.top + r.height / 2 - 100);
     const bubble = makeBubble(bx, by, bw, `
-      Add a task here — it'll show up in the list for you to check off.<br><br>
-      Choose <strong>one-time only</strong>, or set it to <strong>recurring</strong>
-      so it reappears automatically on your schedule.
+      Add a task — <strong>one-time</strong> or
+      <strong>recurring</strong> on your schedule.
     `, 'left', 'ob-step8b-next');
     document.body.appendChild(bubble);
     _obAddBackButton(bubble);
@@ -1287,9 +1270,8 @@ function showStep8b2() {
     const bx = Math.max(8, Math.min(r.right + 16, window.innerWidth - bw - 8));
     const by = Math.max(8, r.top + r.height / 2 - 100);
     const bubble = makeBubble(bx, by, bw, `
-      For recurring tasks, pick how often it should come back —
-      <strong>daily</strong>, <strong>weekly</strong>, or <strong>monthly</strong>.<br><br>
-      Once you check it off, it reappears automatically on that schedule.
+      Choose <strong>daily</strong>, <strong>weekly</strong>, or <strong>monthly</strong>
+      — it reappears automatically when checked off.
     `, 'left', 'ob-step8b2-next');
     document.body.appendChild(bubble);
     _obAddBackButton(bubble);
@@ -1424,8 +1406,7 @@ function showStep9b() {
     const bx = Math.max(8, r.left - bw - 20);
     const by = Math.max(8, r.top + r.height / 2 - 90);
     const bubble = makeBubble(bx, by, bw, `
-      The <strong>History</strong> tab shows everything you've completed —
-      crops harvested, chickens retired, and learning goals ticked off.
+      <strong>History</strong> shows everything you've completed.
     `, 'right', 'ob-step9b-next');
     // Re-allow pointer on bubble itself
     bubble.style.pointerEvents = 'auto';
@@ -1460,8 +1441,7 @@ function showStep9c() {
   const bx = Math.max(8, r.left - bw - 20);
   const by = Math.max(8, r.top + r.height / 2 - 90);
   const bubble = makeBubble(bx, by, bw, `
-    In <strong>Alerts</strong>, control when you get notified —
-    set reminders for crops ready to harvest, chickens waiting, and more.
+    Set <strong>reminders</strong> for harvests, chickens, and more.
   `, 'right', 'ob-step9c-next');
   bubble.style.pointerEvents = 'auto';
   document.body.appendChild(bubble);
@@ -1494,9 +1474,7 @@ function showStep9d() {
   const bx = Math.max(8, r.left - bw - 20);
   const by = Math.max(8, r.top + r.height / 2 - 90);
   const bubble = makeBubble(bx, by, bw, `
-    In <strong>Settings</strong>, choose how dates and times display,
-    and set the default minutes added each time you press
-    <strong>+</strong> on a crop timer.
+    Adjust date formats and the default time added by the <strong>+</strong> button.
   `, 'right', 'ob-step9d-next');
   bubble.style.pointerEvents = 'auto';
   document.body.appendChild(bubble);
@@ -1536,10 +1514,7 @@ function showStep10() {
   const bx = Math.max(8, r.x - bw - 16);
   const by = Math.max(8, r.y + r.h / 2 - 90);
   const bubble = makeBubble(bx, by, bw, `
-    Use the <strong>zoom bar</strong> to zoom in and out of your farm.
-    The default is 20%.<br><br>
-    You can also <strong>pinch with two fingers</strong> on a trackpad
-    or touchscreen to zoom.
+    Zoom with the <strong>slider</strong>, or pinch on a trackpad.
   `, 'right', 'ob-step10-next');
   document.body.appendChild(bubble);
   _obAddBackButton(bubble);
@@ -1569,8 +1544,7 @@ function showStep11() {
   const bx = Math.max(8, r.left - bw - 16);
   const by = Math.max(8, r.top + r.height / 2 - 80);
   const bubble = makeBubble(bx, by, bw, `
-    That's everything! If you ever want to revisit these instructions,
-    just tap the <strong>? button</strong> anytime.
+    Tap <strong>?</strong> anytime to replay this tour.
   `, 'right', 'ob-step11-done', '✓');
   document.body.appendChild(bubble);
   _obAddBackButton(bubble);
